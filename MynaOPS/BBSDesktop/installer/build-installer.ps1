@@ -14,7 +14,7 @@ param(
     [string] $AppVersion = "",
     [switch] $SkipEngineBuild,
     [switch] $SkipPublish,
-    # Folder that holds app\ODraft.WinUi.exe (MynaCAD's portable layout): builds the combined MynaOpsCAD-Setup instead of the MynaOps-only Setup
+    # Extracted Windows x64 MynaCAD portable folder, or a suite stage with the payload under app\.
     [string] $CadStage = ""
 )
 
@@ -56,6 +56,18 @@ if (-not $AppVersion) {
     $AppVersion = Get-AppVersionFromCsproj -Csproj $AppProj
 }
 
+$CadPayload = ""
+if ($CadStage) {
+    $stage = (Resolve-Path -LiteralPath $CadStage).ProviderPath
+    $CadPayload = @($stage, (Join-Path $stage "app")) | Where-Object {
+        (Test-Path -LiteralPath (Join-Path $_ "ODraft.WinUi.exe") -PathType Leaf) -and
+        (Test-Path -LiteralPath (Join-Path $_ "aad_host.dll") -PathType Leaf)
+    } | Select-Object -First 1
+    if (-not $CadPayload) {
+        throw "MynaCAD payload missing in '$stage'. Pass the extracted Windows x64 portable folder containing ODraft.WinUi.exe and aad_host.dll."
+    }
+}
+
 Write-Host "=== AQC-Core Setup.exe installer ===" -ForegroundColor Cyan
 Write-Host "Version : $AppVersion"
 Write-Host "Publish : $PublishDir"
@@ -63,6 +75,11 @@ Write-Host ""
 
 if (-not (Test-Path -LiteralPath $LicensePath)) {
     throw "LICENSE file missing at $LicensePath"
+}
+
+$iscc = Find-ISCC
+if (-not $iscc) {
+    throw "Inno Setup 6 not found (ISCC.exe). Install it from https://jrsoftware.org/isdl.php and rerun this script."
 }
 
 # --- Engine DLL ---
@@ -157,19 +174,11 @@ Write-Host "Assistant runtime : llama.cpp $LlamaRelease bundled in runtime\"
 # The model (4.5 GB) is not in the installer: Setup offers to download it, verified, into %LocalAppData%\HumanCentricWorks\models.
 
 # --- Inno Setup ---
-$iscc = Find-ISCC
-if (-not $iscc) {
-    throw @"
-Inno Setup 6 not found (ISCC.exe).
-Install from https://jrsoftware.org/isdl.php then re-run this script.
-"@
-}
-
 Write-Host "Compiling installer with $iscc ..." -ForegroundColor Yellow
 New-Item -ItemType Directory -Path $InstallerOutDir -Force | Out-Null
 
 $isccArgs = @("/DAppVersion=$AppVersion")
-if ($CadStage) { $isccArgs += @("/DWithCad", "/DCadStage=$CadStage") }
+if ($CadPayload) { $isccArgs += @("/DWithCad", "/DCadPayload=$CadPayload") }
 & $iscc @isccArgs $IssPath
 if ($LASTEXITCODE -ne 0) { throw "ISCC failed ($LASTEXITCODE)" }
 

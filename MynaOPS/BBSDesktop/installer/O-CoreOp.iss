@@ -1,7 +1,6 @@
 ; MynaOps — Inno Setup script (per-user, no admin)
 ; Build via: powershell -File build-installer.ps1
-; With /DWithCad /DCadStage=<folder holding app\ODraft.WinUi.exe> it builds the combined Setup, MynaOpsCAD-Setup, which installs MynaOps and MynaCAD
-; together (they depend on each other and share the project file). build-all.ps1 in the MynaHub repository does that.
+; Build the combined Setup with build-installer.ps1 -CadStage <extracted Windows x64 MynaCAD portable folder>.
 
 #ifndef AppVersion
   #define AppVersion "1.0.0"
@@ -9,8 +8,11 @@
 
 #define MyAppName "MynaOps"
 #ifdef WithCad
-  #ifndef CadStage
-    #error WithCad needs /DCadStage=<folder that holds app\ODraft.WinUi.exe>
+  #ifndef CadPayload
+    #ifndef CadStage
+      #error WithCad needs /DCadPayload=<folder containing ODraft.WinUi.exe>
+    #endif
+    #define CadPayload CadStage + "\app"
   #endif
   #define MyBundleName "MynaOps and MynaCAD"
   #define MyOutName "MynaOpsCAD-Setup-" + AppVersion
@@ -70,7 +72,7 @@ Name: "model"; Description: "Download the assistant model (Olmo 3 7B, 4.5 GB, ru
 Source: "..\artifacts\publish\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 #ifdef WithCad
 ; MynaCAD: the portable layout. The folder keeps the old name O-Draft on purpose (an identifier), so an earlier install is replaced in place.
-Source: "{#CadStage}\app\*"; DestDir: "{localappdata}\Programs\O-Draft"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#CadPayload}\*"; DestDir: "{localappdata}\Programs\O-Draft"; Flags: ignoreversion recursesubdirs createallsubdirs
 #endif
 
 [Registry]
@@ -80,21 +82,17 @@ Root: HKCU; Subkey: "Software\Classes\.osp"; ValueType: string; ValueName: ""; V
 Root: HKCU; Subkey: "Software\Classes\OSAS.Project"; ValueType: string; ValueName: ""; ValueData: "Myna Suite project"
 Root: HKCU; Subkey: "Software\Classes\OSAS.Project\shell"; ValueType: string; ValueName: ""; ValueData: "open"
 Root: HKCU; Subkey: "Software\Classes\OSAS.Project\shell\open"; ValueType: string; ValueName: ""; ValueData: "Open"; Flags: uninsdeletekey
-Root: HKCU; Subkey: "Software\Classes\OSAS.Project\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{localappdata}\Programs\O-CoreOp\{#MyAppExeName}"" ""%1"""
+Root: HKCU; Subkey: "Software\Classes\OSAS.Project\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""
 ; The verb of earlier installs ("Open in MynaOps") is now the default verb above; remove the duplicate.
 Root: HKCU; Subkey: "Software\Classes\OSAS.Project\shell\ocoreop"; Flags: deletekey dontcreatekey
 
 [Icons]
-Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"
-Name: "{group}\{cm:UninstallProgram,{#MyAppName}}"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; Tasks: desktopicon
-#ifdef WithCad
-Name: "{group}\MynaCAD"; Filename: "{localappdata}\Programs\O-Draft\ODraft.WinUi.exe"; WorkingDir: "{localappdata}\Programs\O-Draft"
-Name: "{autodesktop}\MynaCAD"; Filename: "{localappdata}\Programs\O-Draft\ODraft.WinUi.exe"; WorkingDir: "{localappdata}\Programs\O-Draft"; Tasks: desktopicon
-#endif
+Name: "{group}\{#MyBundleName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"
+Name: "{group}\{cm:UninstallProgram,{#MyBundleName}}"; Filename: "{uninstallexe}"
+Name: "{autodesktop}\{#MyBundleName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#MyAppName}}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#MyBundleName}}"; Flags: nowait postinstall skipifsilent
 
 [InstallDelete]
 ; Earlier versions installed as AQC-Core / AQCCore.exe. Remove that program so an upgrade leaves one MynaOps behind.
@@ -110,6 +108,11 @@ Type: files; Name: "{userdesktop}\Falcon.lnk"
 Type: files; Name: "{app}\office.dll"
 Type: files; Name: "{app}\AQCCore.*"
 #ifdef WithCad
+Type: files; Name: "{group}\MynaOps.lnk"
+Type: files; Name: "{group}\MynaCAD.lnk"
+Type: files; Name: "{group}\{cm:UninstallProgram,{#MyAppName}}.lnk"
+Type: files; Name: "{userdesktop}\MynaOps.lnk"
+Type: files; Name: "{userdesktop}\MynaCAD.lnk"
 ; The two apps used to be installed separately: remove their old Start menu folders and shortcuts (names MynaOps, MynaCAD, Tren, O-Draft).
 Type: filesandordirs; Name: "{userprograms}\MynaOps"
 Type: filesandordirs; Name: "{userprograms}\MynaCAD"
@@ -117,11 +120,6 @@ Type: files; Name: "{userprograms}\MynaCAD.lnk"
 Type: files; Name: "{userprograms}\Tren.lnk"
 Type: files; Name: "{userprograms}\O-Draft.lnk"
 Type: files; Name: "{userdesktop}\Tren.lnk"
-#endif
-
-#ifdef WithCad
-[UninstallDelete]
-Type: filesandordirs; Name: "{localappdata}\Programs\O-Draft"
 #endif
 
 [Code]
