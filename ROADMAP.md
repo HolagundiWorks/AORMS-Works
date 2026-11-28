@@ -23,6 +23,10 @@ From the prototype folder, run `./build.ps1`. Place a matching Windows x64 `aad_
 
 A successful harness run qualifies the native boundary only. The next change belongs in the WinUI shell: host the viewport under its real window handle with DPI-aware placement, preserve the host across navigation and exercise it beside an actual operations page.
 
-## Status at kickoff
+## Milestone 1 progress
 
-The harness compiles as a 64-bit executable. Its missing-library check has been exercised. A live GPU rendering result, baseline WinUI builds, shared saves and estimate integration are pending. Schedule estimates follow the viewport and storage experiments.
+### WinUI viewport checkpoint
+
+The Drafting ribbon exposes a Drafting preview when a matching Windows x64 aad_host.dll is beside the operations executable. To stage the DLL, build BBSApp with the MSBuild property `-p:MynaWorksCadHost=<absolute DLL path>`. The preview uses a separate scratch drawing for the lifetime of the window. Switching to Home or Take-off should hide the native child and pause rendering. Returning should restore the same view. Close the shell to discard the scratch drawing. Test at 100% and 150% display scale, with the navigation pane open and closed. Project-file editing belongs to the storage milestone.
+
+The standalone harness compiles as a 64-bit executable and its missing-library check passes. The operations WinUI shell now builds with the embedded preview on .NET SDK 8.0.428. All 110 CAD import tests passed. The seven managed calls have matching Rust exports. Live viewport rendering and navigation still require a matching Windows x64 aad_host.dll. The CAD baseline build, shared saves and estimate integration remain pending. Schedule estimates follow the viewport and storage experiments.

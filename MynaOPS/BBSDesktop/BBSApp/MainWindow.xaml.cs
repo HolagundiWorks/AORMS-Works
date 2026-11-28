@@ -33,6 +33,7 @@ public sealed partial class MainWindow : Window, IAppCommandBus, IAssistantConfi
     private readonly HashSet<string> _navTags = new(StringComparer.Ordinal);
     private string _activeTab = "project";
     private string _activeTag = "home";
+    private DraftingPreview? _draftingPreview;
     private DispatcherTimer? _toastTimer;
     private int _toastGeneration;
     private AssistantService? _assistant;
@@ -76,6 +77,7 @@ public sealed partial class MainWindow : Window, IAppCommandBus, IAssistantConfi
         ProjectStore.Current.Changed += OnStoreChanged;
         Closed += (_, _) =>
         {
+            _draftingPreview?.Dispose();
             O.Ui.SuiteAppearance.Changed -= OnSuiteThemeChanged;
             AppNotify.Raised -= OnAppNotify;
             ProjectStore.Current.Changed -= OnStoreChanged;
@@ -205,6 +207,8 @@ public sealed partial class MainWindow : Window, IAppCommandBus, IAssistantConfi
             Cmd("takeoff", "Take-off (MynaCAD)", Glyph("\uE8A5")),
             Cmd("projectdb", "Project database", Glyph("\uE1D3")),
         }));
+        if (System.IO.File.Exists(System.IO.Path.Combine(AppContext.BaseDirectory, "aad_host.dll")))
+            _tabs.Add(new RibbonTab("drafting", "Drafting", new[] { Cmd("draft_preview", "Drafting preview", Glyph("\uE8A7")) }));
         _tabs.Add(new RibbonTab("rcc", "RCC steel", new[]
         {
             Cmd("columns", "Columns", NavIcon("columns")),
@@ -547,6 +551,7 @@ public sealed partial class MainWindow : Window, IAppCommandBus, IAssistantConfi
         ContentFrame.Content = tag switch
         {
             "home" => new ProjectHomePage(),
+            "draft_preview" => _draftingPreview ??= new DraftingPreview(this),
             "dashboard" => new DashboardPage(),
             "levels" => new LevelsPage(),
             "columns" => new ElementPage(ElementSpecs.Columns(), ProjectStore.Current.Columns),

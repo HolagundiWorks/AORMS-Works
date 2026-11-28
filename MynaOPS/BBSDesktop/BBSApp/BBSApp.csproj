@@ -49,6 +49,11 @@
     <Manifest Include="$(ApplicationManifest)" />
   </ItemGroup>
 
+  <!-- Opt into the MynaWorks viewport spike with -p:MynaWorksCadHost=<absolute path>. -->
+  <ItemGroup Condition="'$(MynaWorksCadHost)' != ''">
+    <Content Include="$(MynaWorksCadHost)" Link="aad_host.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <ItemGroup Condition="'$(WindowsPackageType)' != 'None'">
     <AppxManifest Include="Package.appxmanifest" />
   </ItemGroup>
