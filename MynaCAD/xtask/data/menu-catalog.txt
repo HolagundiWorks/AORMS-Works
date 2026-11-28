@@ -1,0 +1,365 @@
+File
+    New Drawing...
+    New Sheet Set...
+    Open...
+    Open Sheet Set...
+    Open Recent
+        Clear Menu
+    Close
+    Close All
+    Import...
+    Attach...
+    Save
+    Save As...
+    Export...
+    Export to PDF...
+    Export Layout to Model...
+    Package Drawing...
+    DWG Compare...
+    Markup Import...
+    Page Setup Manager...
+    Plot Styles...
+    Print...
+    Batch Publish...
+    Share...
+Edit
+    Undo Group of commands
+    Redo
+    Cut
+    Cut with Base Point
+    Copy
+    Copy with Base Point
+    Paste
+    Paste as Block
+    Paste to Original Coordinates
+    Clear
+    Select All
+    Quick Select...
+    Find...
+View
+    Zoom
+        Realtime
+        Previous
+        Window
+        Dynamic
+        Scale
+        Center
+        Object
+        In
+        Out
+        All
+        Extents
+    Pan
+        Realtime
+        Point
+        Left
+        Right
+        Up
+        Down
+    Viewports
+        Named Viewports...
+        New Viewports...
+        1 Viewport
+        2 Viewports
+        3 Viewports
+        4 Viewports
+        Polygonal Viewport
+        Object
+        Join
+    Show Annotative Objects
+        Current Scale Only
+        All Scales
+    Hide
+    UCS Icon
+        On
+        Origin
+        Properties...
+    Attribute Display
+        Normal
+        On
+        Off
+    Redraw
+    Regen
+    Regen All
+    Enter Full Screen
+Insert
+    Block...
+    DWG Reference...
+    PDF Underlay...
+    Raster Image Reference...
+    Field...
+    Data Link...
+    Layout
+        New Layout
+        Layout from Template...
+    ACIS File...
+    Drawing Exchange Binary...
+    Reference Manager
+Format
+    Layers
+    Layer States Manager...
+    Layer Tools
+        Make Current
+        Layer Match
+        Change to Current Layer
+        Previous Layer
+        Isolate Layer
+        Unisolate Layer
+        Freeze Layer
+        Layer Off
+        Lock Layer
+        Unlock Layer
+    Color...
+    Linetype...
+    Lineweight...
+    Transparency
+    Scale List...
+    Text Style...
+    Dimension Style...
+    Multileader Style...
+    Plot Style...
+    Point Style...
+    Units...
+    Thickness
+    Drawing Limits
+    Rename...
+Tools
+    Spelling
+    Draw Order
+        Bring to Front
+        Send to Back
+        Bring Above Objects
+        Send Under Objects
+        Bring Annotations to Front
+            Text Objects Only
+            Dimension Objects Only
+            Leaders Only
+            All Annotation Objects
+        Send Hatches to Back
+    Isolate
+        Isolate Objects
+        Hide Objects
+        End Object Isolation
+    Inquiry
+        Quick
+        Distance
+        Radius
+        Angle
+        Area
+        Volume
+        List
+        ID Point
+        Time
+        Status
+        Set Variable
+    Update Fields
+    Count
+    Block Editor
+    Edit Xref in Place
+    Open Xref
+    Load Application...
+    New UCS
+        World
+        Previous
+        Face
+        Object
+        View
+        Origin
+        Z Axis Vector
+        3 Point
+        X
+        Y
+        Z
+    Named UCS...
+    Drafting Settings...
+    Customize
+        Interface (CUI)...
+        Edit Command Aliases (PGP)...
+    Import Settings
+    Export Settings
+    Express Tools
+        Convert Text to Mtext
+        Break-line Symbol
+        Explode Attributes to Text
+        Move/Copy/Rotate
+        Replace Block...
+        Super Hatch
+            Image...
+            Block...
+            Xref...
+            Wipeout
+            Select Existing Object
+Draw
+    Line
+    Polyline
+    Spline
+        Fit Points
+        Control Vertices
+    Ray
+    Construction Line
+    Multiline
+    Arc
+        3 Points
+        Start, Center, End
+        Start, Center, Angle
+        Start, Center, Length
+        Start, End, Angle
+        Start, End, Direction
+        Start, End, Radius
+        Center, Start, End
+        Center, Start, Angle
+        Center, Start, Length
+        Continue
+    Circle
+        Center, Radius
+        Center, Diameter
+        2 Points
+        3 Points
+        Tan, Tan, Radius
+        Tan, Tan, Tan
+    Ellipse
+        Center
+        Axis, End
+        Arc
+    Polygon
+    Rectangle
+    Revision Cloud
+        Rectangular
+        Polygonal
+        Freehand
+    Point
+        Single Point
+        Multiple Point
+        Divide
+        Measure
+    Hatch...
+    Boundary...
+    Region
+    Wipeout
+    Block
+        Make...
+        Base
+        Define Attributes...
+    Text
+        Multiline Text...
+        Single Line Text
+Dimension
+    Dimension
+    Quick Dimension
+    Linear
+    Aligned
+    Radius
+    Jogged
+    Diameter
+    Angular
+    Baseline
+    Continue
+    Dimension Break
+    Multileader
+    Tolerance...
+    Inspection
+    Jogged Linear
+    Oblique
+    Align Text
+        Home
+        Angle
+        Left
+        Center
+        Right
+    Dimension Style...
+    Override
+    Update
+    Reassociate Dimensions
+Modify
+    Properties
+    Match Properties
+    Object
+        External Reference
+            Bind...
+            Frame
+        Image
+            Adjust...
+            Quality
+            Transparency
+            Frame
+        Hatch...
+        Polyline
+        Spline
+        Array
+        Multileader
+            Add Leader
+            Remove Leader
+            Align
+            Collect
+        Multiline...
+        Attribute
+            Single...
+            Global
+            Block Attribute Manager...
+        Block Description...
+        Edit Text...
+    Clip
+        Image
+        Xref
+        Viewport
+    Annotative Object Scale
+        Add Current Scale
+        Delete Current Scale
+        Add/Delete Scales...
+        Synchronize Multiple-scale Positions
+    Erase
+    Copy
+    Mirror
+    Offset
+    Array
+        Rectangular Array
+        Path Array
+        Polar Array
+    Delete Duplicate Objects
+    Move
+    Rotate
+    Scale
+    Stretch
+    Lengthen
+    Trim
+    Extend
+    Break
+    Break At Point
+    Join
+    Chamfer
+    Fillet
+    Align
+    Change Space
+    Explode
+Window
+    Minimize
+    Minimize All
+    Zoom
+    Tool Bar
+    File Tab
+    Tool Sets
+    Status Bar
+    Command Line
+    Blocks
+    Count
+    Layers
+    Properties Inspector
+    Reference Manager
+    Traces
+    Sheet Set Manager
+    Activity Insights
+    Geometry Cleanup
+    Hide Palettes
+    Reset Palettes
+    Start
+    Drawing1.dwg
+Help
+    AutoCAD Help
+    Autodesk Assistant
+    Download Offline Help
+    What's New
+    Highlight New Features
+    Recover Files
+    Send Feedback
+    Privacy Settings...
+
