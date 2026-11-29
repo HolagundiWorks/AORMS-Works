@@ -132,11 +132,9 @@ public static class OpsProject
         return true;
     }
 
-    /// <summary>After a publish: the page's storeys learn the <c>cid</c> the configuration gave them (a new storey gets one on its first publish).</summary>
-    private static void RememberCids(ProjectStore store, OdpFile odp)
+    /// <summary>After a save: the page's storeys learn the <c>cid</c> the configuration gave them (a new storey gets one on its first publish).</summary>
+    private static void RememberCids(ProjectStore store, IReadOnlyList<ConfigLevelItem> items)
     {
-        var items = ProjectConfig.Read(odp).Read.Config.Levels?.Items;
-        if (items is null) return;
         foreach (var l in store.Levels.Where(l => l.Id != "Lvl0" && l.ConfigCid is null))
             if (items.FirstOrDefault(i => string.Equals(i.Name, l.Name.Trim(), StringComparison.OrdinalIgnoreCase)) is { } item) l.ConfigCid = item.Cid;
     }
@@ -146,17 +144,17 @@ public static class OpsProject
             store.Parties.Active == PartyRole.Contractor ? "Contractor" : "Project Manager");
 
     /// <summary>
-    /// Save's second half: put the page values into <c>config.*</c> (one revision, nothing when nothing differs). Returns null for a file without
-    /// configuration or a project that is not a project file.
+    /// Save an existing project file: the project document and the Settings and Levels values in <c>config.*</c> as one revision
+    /// (<see cref="ProjectSave.Commit"/>; docs/PROJECT-FILE.md, "Save"). Throws, with nothing written, when either part cannot be written. Runs on
+    /// the UI thread so the store is not edited between taking its values and clearing its dirty flag; the caller clears the flag after this returns.
     /// </summary>
-    public static ConfigWritten? PublishConfig(ProjectStore store, string path)
+    public static ProjectSaved SaveProject(ProjectStore store, string path)
     {
-        if (!ProjectFiles.IsOdp(path)) return null;
         using var odp = OdpFile.Open(path);
-        var written = ConfigPublisher.Publish(odp, StoreDetailsOf(store), StoreLevels(store));
-        if (written is not null) RememberCids(store, odp);
-        if (written is { Changed.Count: > 0 }) Services.Odp.ServedProject.NoteOwnRevision(path, written.Revision);
-        return written;
+        var saved = ProjectSave.Commit(odp, store.ToJson().ToJsonString(), StoreDetailsOf(store), StoreLevels(store));
+        RememberCids(store, saved.Levels);
+        Services.Odp.ServedProject.NoteOwnRevision(path, saved.Revision);
+        return saved;
     }
 
     /// <summary>

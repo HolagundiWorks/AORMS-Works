@@ -230,17 +230,57 @@ CREATE INDEX IF NOT EXISTS change_revision ON change (revision);";
         Log(rev, "drawing", name, "put");
     });
 
+    // Set while a Batch runs: the revision its writes share, and whether any write happened.
+    long? _batchRev;
+    bool _batchWrote;
+
+    /// <summary>
+    /// Run <paramref name="body"/> as <b>one</b> transaction and at most one revision: every write it makes through this file (<see cref="SetProjectDoc"/>,
+    /// <see cref="WriteMeta"/>, <see cref="SetTakeoffRow"/>, <see cref="SetDrawing"/>) shares the revision, and reads inside it see the file under the
+    /// write lock. When <paramref name="body"/> throws, nothing is written and the exception propagates. When it writes nothing, the revision does not
+    /// move. Returns the revision of the file afterwards. Batches do not nest.
+    /// </summary>
+    public long Batch(Action body)
+    {
+        if (_batchRev is not null) throw new InvalidOperationException("A batch is already running on this project file.");
+        Exec("BEGIN IMMEDIATE");                  // takes the write lock now; another writer makes this wait, up to the timeout
+        try
+        {
+            var before = Revision();
+            _batchRev = before + 1;
+            _batchWrote = false;
+            body();
+            if (!_batchWrote)
+            {
+                Exec("ROLLBACK");
+                return before;
+            }
+            FinishRevision(_batchRev.Value);
+            Exec("COMMIT");
+            return _batchRev.Value;
+        }
+        catch
+        {
+            try { Exec("ROLLBACK"); } catch (SqliteException) { }
+            throw;
+        }
+        finally { _batchRev = null; }
+    }
+
     long Write(Action<long> body)
     {
+        if (_batchRev is { } shared)              // inside a Batch: its transaction and its revision
+        {
+            body(shared);
+            _batchWrote = true;
+            return shared;
+        }
         Exec("BEGIN IMMEDIATE");                  // takes the write lock now; another writer makes this wait, up to the timeout
         try
         {
             var rev = Revision() + 1;
             body(rev);
-            Exec("UPDATE meta SET value = $v WHERE key = 'revision'", ("$v", rev.ToString(CultureInfo.InvariantCulture)));
-            // Who wrote this revision and when, in the same transaction (MynaCAD docs/live-sync.md).
-            var last = System.Text.Json.JsonSerializer.Serialize(new { app = OdpSync.App, revision = rev, time = DateTime.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture) });
-            Exec("INSERT INTO meta (key, value) VALUES ('sync.last', $v) ON CONFLICT(key) DO UPDATE SET value = $v", ("$v", last));
+            FinishRevision(rev);
             Exec("COMMIT");
             return rev;
         }
@@ -249,6 +289,14 @@ CREATE INDEX IF NOT EXISTS change_revision ON change (revision);";
             try { Exec("ROLLBACK"); } catch (SqliteException) { }
             throw;
         }
+    }
+
+    void FinishRevision(long rev)
+    {
+        Exec("UPDATE meta SET value = $v WHERE key = 'revision'", ("$v", rev.ToString(CultureInfo.InvariantCulture)));
+        // Who wrote this revision and when, in the same transaction (MynaCAD docs/live-sync.md).
+        var last = System.Text.Json.JsonSerializer.Serialize(new { app = OdpSync.App, revision = rev, time = DateTime.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture) });
+        Exec("INSERT INTO meta (key, value) VALUES ('sync.last', $v) ON CONFLICT(key) DO UPDATE SET value = $v", ("$v", last));
     }
 
     void Log(long rev, string table, string key, string op) =>

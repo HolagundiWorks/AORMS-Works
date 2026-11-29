@@ -347,30 +347,46 @@ public sealed partial class MainWindow
             firstSave = true;
         }
         var path = store.FilePath!;
-        if (!ProjectFiles.Save(path, store.ToJson(), out var err))
+        if (firstSave || !File.Exists(path))
         {
-            AppNotify.Error("Save failed", err ?? "Could not save.");
-            return false;
-        }
-        store.IsDirty = false;
-        try
-        {
+            // A file that does not exist yet: the document first. A file MynaOps just made is then configured from this project's own details
+            // (adoption, with its backup); a file that went missing is recreated with the document only, as before.
+            if (!ProjectFiles.Save(path, store.ToJson(), out var err))
+            {
+                AppNotify.Error("Save failed", err ?? "Could not save.");
+                return false;
+            }
+            store.IsDirty = false;
             if (firstSave)
             {
-                // a file MynaOps just made has no configuration: it is configured from this project's own details, with nothing to ask
-                var opened = OpsProject.TryOpen(path);
-                if (opened.Session is not null)
+                try
                 {
-                    await Task.Run(() => ProjectAdoption.Adopt(path, ProjectAdoption.Propose(path).Config));
-                    OpsProject.Commit(opened.Session);
+                    var opened = OpsProject.TryOpen(path);
+                    if (opened.Session is not null)
+                    {
+                        await Task.Run(() => ProjectAdoption.Adopt(path, ProjectAdoption.Propose(path).Config));
+                        OpsProject.Commit(opened.Session);
+                    }
+                }
+                catch (Exception ex) when (ex is ConfigException or InvalidOperationException or IOException or Microsoft.Data.Sqlite.SqliteException or InvalidDataException)
+                {
+                    AppNotify.Error("Configuration not written", ex.Message);
                 }
             }
-            else if (await Task.Run(() => OpsProject.PublishConfig(store, path)) is { Changed.Count: > 0 } w && !quiet)
-                AppNotify.Info("Configuration", $"Project configuration revision {w.Rev} written; MynaCAD applies it.");
         }
-        catch (Exception ex) when (ex is ConfigException or InvalidOperationException or IOException or Microsoft.Data.Sqlite.SqliteException or InvalidDataException)
+        else
         {
-            AppNotify.Error("Configuration not written", ex.Message);
+            // An existing file: the document and the configuration in one transaction, or nothing. Dirty clears only after the commit.
+            ProjectSaved saved;
+            try { saved = OpsProject.SaveProject(store, path); }
+            catch (Exception ex) when (ex is ConfigException or IOException or UnauthorizedAccessException or Microsoft.Data.Sqlite.SqliteException or InvalidDataException)
+            {
+                AppNotify.Error("Save failed", "Nothing was saved: " + ex.Message);
+                return false;
+            }
+            store.IsDirty = false;
+            if (saved.Config is { Changed.Count: > 0 } w && !quiet)
+                AppNotify.Info("Configuration", $"Project configuration revision {w.Rev} written; MynaCAD applies it.");
         }
         RefreshWindowTitle();
         if (!quiet) AppNotify.Success("Saved", Path.GetFileName(path));

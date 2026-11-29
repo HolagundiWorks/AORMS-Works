@@ -43,7 +43,7 @@ Code: `Office.Shared/ProjectLease.cs`, `ProjectSession.cs`, `OdpFile.Session.cs`
 | Database online | MynaOps holds the project: its lease and the holder record |
 | Database offline | MynaCAD was asked to close and has; the write-ahead log is folded into the file (`wal_checkpoint(TRUNCATE)`); the holder record is cleared and the lease released. Compact, Restore and copying the file are then safe. Project > Home has the button |
 | Adoption | A file without `config.schema` goes through the Adopt window; **Adopt** makes a `manual` backup, then writes the `config.*` keys in one revision and nothing else, so every `drawing` row stays byte for byte as it was (`ProjectAdoptionTests`). The proposal comes from MynaCAD's `config.proposal`, the take-off header's levels (`id`, `elevation_mm`, `height_mm`), and the MynaOps project document, in that order; same-named levels are one entry and keep MynaCAD's id as `cid` |
-| Save | The project document is written, then the Settings and Levels page values are merged into `config.*` (`ConfigPublisher`): one more revision, none when nothing differs |
+| Save | The project document and the Settings and Levels page values merged into `config.*` are written in **one transaction and one revision** (`ProjectSave.Commit`; MynaWorks `docs/WRITE-OWNERSHIP.md`, gap 1). The configuration is read inside the write lock, so a configuration MynaCAD wrote just before is merged, not overwritten. If either part fails (an invalid level list, a locked file, a full disk) nothing is written and the project stays marked unsaved. The first save of a new file still writes the document first and adopts the file in a second step |
 
 ## Project configuration (`meta.config.*`)
 

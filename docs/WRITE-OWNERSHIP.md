@@ -1,6 +1,6 @@
 # Project file writers and ownership
 
-Status: **inventory, Phase 2 task 2.1.** Traced from source at MynaWorks 7d4e65f. No code was changed for this page. Owner decisions are marked
+Status: **inventory, Phase 2 task 2.1; gap 1 fixed by task 2.2.** Traced from source at MynaWorks 7d4e65f. No code was changed for this page. Owner decisions are marked
 **Decision**. Line references are to that revision.
 
 ## The file
@@ -51,10 +51,13 @@ route for Save As. Evidence for or against comes from task 2.6.
 
 ## Gaps against the implementation plan
 
-1. **Ops Save is two revisions.** `SaveProjectAsync` (`BBSApp/MainWindow.Project.cs` 337) writes `project_doc` (one revision), sets
-   `store.IsDirty = false` (355), then publishes `config.*` in a second revision (368). A failure in the second leaves the file with the new
-   document and the old configuration while the window reports the project as clean. The plan requires dirty flags to clear only after durable
-   success. Task 2.2.
+1. **Ops Save was two revisions. Fixed for existing files (task 2.2).** `SaveProjectAsync` (`BBSApp/MainWindow.Project.cs`) wrote `project_doc`,
+   cleared the dirty flag, then published `config.*` in a second revision; a failure in the second left the new document with the old
+   configuration while the window showed the project as saved. It now calls `OpsProject.SaveProject` → `Office.Shared/ProjectSave.Commit`, which
+   writes both inside `OdpFile.Batch` (one `BEGIN IMMEDIATE` transaction, one revision, configuration read under the write lock). The dirty flag
+   clears only after the commit. **Behavior change:** an invalid level list used to save the document and report "Configuration not written"; now
+   nothing is saved and the user sees "Save failed: Nothing was saved: …". **Still two steps:** the first save of a file MynaOps creates (document,
+   then adoption with its backup). A failure there leaves an unadopted file, which the open path already handles.
 2. **No Save As in MynaOps.** A save chooses a path only when the project has no `.osp` yet (341). The plan requires Save As to carry geometry,
    take-off, attachments, rates and operations records and to switch only after validating the copy. Task 2.4.
 3. **Annotated PDFs live beside the file.** A copy of the `.osp` alone loses them. Task 2.5.
