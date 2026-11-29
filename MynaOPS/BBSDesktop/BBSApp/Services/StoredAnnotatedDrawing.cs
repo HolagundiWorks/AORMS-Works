@@ -3,6 +3,7 @@
 
 using System.Security.Cryptography;
 using System.Text.Json.Nodes;
+using Office.Shared;
 
 namespace BBSApp.Services;
 
@@ -41,15 +42,34 @@ public sealed class StoredAnnotatedDrawing
 
 public static class AnnotatedStore
 {
-    /// <summary>Folder for the project's annotated drawings: beside the saved project (<c>&lt;name&gt;.assets\annotated</c>), or under %LocalAppData%\O-CoreOp until it is saved.</summary>
-    public static string FolderFor(ProjectStore store)
+    /// <summary>Folder for the project's annotated drawings: beside the saved project (<c>&lt;name&gt;.assets\annotated</c>), or under the app data folder until it is saved.</summary>
+    public static string FolderFor(ProjectStore store) => FolderOf(store.FilePath);
+
+    /// <summary>The annotated folder of a project path (<see cref="AnnotatedFolder.For"/>); the app data folder for a project without one.</summary>
+    public static string FolderOf(string? projectPath) => AnnotatedFolder.For(projectPath, Path.Combine(Branding.AppDataDirectory, "annotated"));
+
+    /// <summary>
+    /// The project is getting a file or a new one (MynaOps docs/PROJECT-FILE.md, "Annotated drawings"): copy its annotated PDFs from the folder of
+    /// <paramref name="fromProjectPath"/> to the folder of <paramref name="toProjectPath"/>, verified, and point the entries at the copies. Call
+    /// <see cref="AnnotatedFolder.Commit"/> after the save that holds the new paths, or <see cref="Undo"/> when it failed. Null when there is nothing to move.
+    /// Throws <see cref="IOException"/> (nothing changed) when a copy cannot be made.
+    /// </summary>
+    public static AnnotatedMove? MoveTo(ProjectStore store, string? fromProjectPath, string toProjectPath)
     {
-        if (!string.IsNullOrWhiteSpace(store.FilePath))
-        {
-            var dir = Path.GetDirectoryName(store.FilePath)!;
-            return Path.Combine(dir, Path.GetFileNameWithoutExtension(store.FilePath) + ".assets", "annotated");
-        }
-        return Path.Combine(Branding.AppDataDirectory, "annotated");
+        var list = store.Info.AnnotatedDrawings;
+        if (list.Count == 0) return null;
+        var move = AnnotatedFolder.Copy(list.Select(a => new AnnotatedFile(a.DrawingId, a.File, a.Sha256)).ToList(), FolderOf(fromProjectPath), FolderOf(toProjectPath));
+        foreach (var a in list)
+            if (move.NewPath(a.DrawingId) is { } p) a.File = p;
+        return move;
+    }
+
+    /// <summary>The save after <see cref="MoveTo"/> failed: the entries point at their old files again and the copies are removed.</summary>
+    public static void Undo(ProjectStore store, AnnotatedMove move)
+    {
+        foreach (var a in store.Info.AnnotatedDrawings)
+            if (move.Copied.FirstOrDefault(c => c.Key == a.DrawingId) is { } c) a.File = c.From;
+        AnnotatedFolder.Abandon(move);
     }
 
     /// <summary>Stores a verified PDF and records it on the project, replacing the earlier copy for the same drawing.</summary>

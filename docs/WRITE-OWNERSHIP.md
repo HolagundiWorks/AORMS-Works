@@ -60,7 +60,10 @@ route for Save As. Evidence for or against comes from task 2.6.
    then adoption with its backup). A failure there leaves an unadopted file, which the open path already handles.
 2. **No Save As in MynaOps.** A save chooses a path only when the project has no `.osp` yet (341). The plan requires Save As to carry geometry,
    take-off, attachments, rates and operations records and to switch only after validating the copy. Task 2.4.
-3. **Annotated PDFs live beside the file.** A copy of the `.osp` alone loses them. Task 2.5.
+3. **Annotated PDFs live beside the file. Kept there (owner decision, 2026-11-29); task 2.5 moves them with the project.** MynaOps' verified
+   copies stay in `<name>.assets/annotated/`; the `.osp` format does not change and a copy of the `.osp` alone still loses them. Before a project
+   has a file they are kept in the app data folder; the first save now moves them beside the new file, and Save As (2.4) will move them to
+   `<newname>.assets/annotated/`. The move is copy, verify, save, then delete the old copies (`Office.Shared/AnnotatedFolder.cs`).
 4. **No save serialization in MynaOps. Fixed (task 2.3).** Save is invoked from the File menu, the Home page, Sync now and before launching
    MynaCAD. Every call now goes through `ProjectStore.Saves` (`Office.Shared/ProjectSaveCoordinator.cs`): one save body at a time; a request made
    while a save runs waits, and is answered by that save when it already read every edit made before the request. `ProjectStore.IsDirty` is

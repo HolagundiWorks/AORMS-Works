@@ -355,6 +355,7 @@ public sealed partial class MainWindow
     async Task<SaveOutcome> SaveOnceAsync(ProjectStore store, SaveTicket ticket)
     {
         var firstSave = false;
+        var previousPath = store.FilePath;           // where the annotated drawings are kept until the project gets its file
         if (string.IsNullOrEmpty(store.FilePath) || !ProjectFiles.IsOdp(store.FilePath))
         {
             var chosen = await ChooseNewProjectFileAsync();
@@ -368,9 +369,30 @@ public sealed partial class MainWindow
         {
             // A file that does not exist yet: the document first. A file MynaOps just made is then configured from this project's own details
             // (adoption, with its backup); a file that went missing is recreated with the document only, as before.
+            // The annotated drawings move beside the new file: copied and verified first, the old copies removed only after the save.
+            AnnotatedMove? move = null;
+            if (firstSave)
+            {
+                try { move = AnnotatedStore.MoveTo(store, previousPath, path); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    return SaveOutcome.Failed(SavePart.File, "Nothing was saved: the annotated drawings could not be copied beside the project file (" + ex.Message + ").");
+                }
+            }
             ticket.Capture();
             if (!ProjectFiles.Save(path, store.ToJson(), out var err))
+            {
+                if (move is not null) AnnotatedStore.Undo(store, move);
                 return SaveOutcome.Failed(SavePart.File, "Nothing was saved: " + (err ?? "the project file could not be written."));
+            }
+            if (move is not null)
+            {
+                var left = AnnotatedFolder.Commit(move);
+                if (move.Skipped.Count > 0)
+                    AppNotify.Warning("Annotated drawings", $"{move.Skipped.Count} annotated drawing(s) were not moved beside the project: " + string.Join("; ", move.Skipped.Select(k => k.Reason).Distinct()) + ".");
+                if (left.Count > 0)
+                    AppNotify.Warning("Annotated drawings", $"{left.Count} earlier copy(ies) could not be removed from {AnnotatedStore.FolderOf(previousPath)}.");
+            }
             if (!firstSave) return SaveOutcome.Ok();
             try
             {
