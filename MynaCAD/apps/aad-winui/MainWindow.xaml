@@ -216,7 +216,7 @@
             <StackPanel Spacing="{StaticResource SpaceMd}" VerticalAlignment="Bottom">
                 <!-- Pill input only; height stays content-sized (no empty card below). -->
                 <Border
-                    x:Name="AskInputPill"
+                    x:Name="AskInputPill" Visibility="Collapsed"
                     Height="{StaticResource AskPillHeight}"
                     MinHeight="{StaticResource AskPillHeight}"
                     MaxHeight="{StaticResource AskPillHeight}"
@@ -388,7 +388,7 @@
                 <Button x:Name="ThemeButton" Style="{StaticResource IconButtonStyle}" Click="OnThemeButton" AutomationProperties.Name="Theme" ToolTipService.ToolTip="Dark or light theme">
                     <local:DrawnIcon x:Name="ThemeIcon" Kind="moon" />
                 </Button>
-                <Border x:Name="AiChipHost" CornerRadius="{StaticResource CornerRadiusButton}" BorderThickness="1.5" BorderBrush="Transparent" VerticalAlignment="Center">
+                <Border x:Name="AiChipHost" Visibility="Collapsed" CornerRadius="{StaticResource CornerRadiusButton}" BorderThickness="1.5" BorderBrush="Transparent" VerticalAlignment="Center">
                     <Button x:Name="AiChip" Style="{StaticResource IconButtonStyle}" Click="OnAiChip" AutomationProperties.Name="AI assistant" ToolTipService.ToolTip="AI assistant">
                         <local:DrawnIcon Kind="agent" />
                     </Button>

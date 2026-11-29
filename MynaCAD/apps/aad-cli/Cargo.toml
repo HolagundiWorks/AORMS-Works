@@ -22,6 +22,3 @@ aad-llm = { workspace = true }
 aad-odp = { workspace = true }
 
 [features]
-# The local language model runtime (llama.cpp). Off by default: building it needs CMake, a C++
-# toolchain and LLVM's libclang (see docs/BUILD_AND_DEVELOPMENT.md).
-assistant = ["aad-llm/llama"]

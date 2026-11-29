@@ -1,5 +1,7 @@
 # Implemented and planned functionality
 
+**MynaWorks integration update.** References below to the bundled assistant and MynaOps AI host describe the earlier suite. For current agent access use the [external MCP integration guide](../../docs/EXTERNAL-AGENTS.md).
+
 This page is the capability matrix for MynaCAD. Documentation rules and status vocabulary:
 [documentation-policy.md](documentation-policy.md). This page separates what exists (and is tested)
 from what is only planned. If a feature is not in the first table it is not implemented. Scope: 2D

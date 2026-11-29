@@ -147,33 +147,6 @@ if (-not (Test-Path -LiteralPath $pubEngine)) {
 
 Write-Host "Publish : O-CoreOp.exe + bbs_engine.dll ready"
 
-# --- llama.cpp runtime for the local assistant model (llama-server, Vulkan build, MIT) ---
-# Pinned release and SHA-256 as in Office.Ai\LocalModel.cs. LLAMA_RUNTIME_ZIP may name an already downloaded copy.
-$LlamaRelease = 'b11976'
-$LlamaSha256 = 'fd94feb540bb6dc3c95e2dac24ef5ced3bfeb7e09175db4d6291f898158b8c10'
-$LlamaUrl = "https://github.com/ggml-org/llama.cpp/releases/download/$LlamaRelease/llama-$LlamaRelease-bin-win-vulkan-x64.zip"
-$cacheDir = Join-Path $DesktopDir 'artifacts\cache'
-New-Item -ItemType Directory -Path $cacheDir -Force | Out-Null
-$llamaZip = if ($env:LLAMA_RUNTIME_ZIP) { $env:LLAMA_RUNTIME_ZIP } else { Join-Path $cacheDir "llama-$LlamaRelease-vulkan-x64.zip" }
-# A download that stops early (seen once: 10 of 37 MB) is thrown away and fetched again, up to three times.
-for ($try = 1; $try -le 3; $try++) {
-    if (-not (Test-Path -LiteralPath $llamaZip)) {
-        Write-Host "Downloading llama.cpp $LlamaRelease (try $try) ..." -ForegroundColor Yellow
-        Invoke-WebRequest -Uri $LlamaUrl -OutFile $llamaZip -UseBasicParsing
-    }
-    $got = (Get-FileHash -LiteralPath $llamaZip -Algorithm SHA256).Hash.ToLowerInvariant()
-    if ($got -eq $LlamaSha256) { break }
-    if ($env:LLAMA_RUNTIME_ZIP -or $try -eq 3) { throw "llama.cpp runtime zip has SHA-256 $got, expected $LlamaSha256" }
-    Remove-Item -LiteralPath $llamaZip -Force
-}
-$runtimeDir = Join-Path $PublishDir 'runtime'
-if (Test-Path -LiteralPath $runtimeDir) { Remove-Item -LiteralPath $runtimeDir -Recurse -Force }
-Expand-Archive -LiteralPath $llamaZip -DestinationPath $runtimeDir -Force
-if (-not (Test-Path -LiteralPath (Join-Path $runtimeDir 'llama-server.exe'))) { throw "llama-server.exe is not in $llamaZip" }
-Write-Host "Assistant runtime : llama.cpp $LlamaRelease bundled in runtime\"
-# The model (4.5 GB) is not in the installer: Setup offers to download it, verified, into %LocalAppData%\HumanCentricWorks\models.
-
-# --- Inno Setup ---
 Write-Host "Compiling installer with $iscc ..." -ForegroundColor Yellow
 New-Item -ItemType Directory -Path $InstallerOutDir -Force | Out-Null
 

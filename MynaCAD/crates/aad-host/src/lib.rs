@@ -19,7 +19,6 @@ mod gpu;
 pub mod managed;
 #[cfg(test)]
 mod managed_tests;
-mod osas_ai;
 mod overlay;
 mod panels;
 #[cfg(windows)]
@@ -3979,24 +3978,9 @@ mod tests {
     #[test]
     fn a_slash_request_reports_when_the_assistant_runtime_is_absent() {
         let mut host = Host::create(false);
-        if host.assistant.available() {
-            assert!(host.submit("/ layers").is_ok());
-            assert!(host.assistant.busy(), "slash ask should leave the assistant working");
-            host.assistant.stop(&mut host.session);
-        } else {
-            let err = host.submit("/ layers").expect_err("assistant runtime absent");
-            let lower = err.to_ascii_lowercase();
-            assert!(
-                lower.contains("assistant")
-                    || lower.contains("not included")
-                    || lower.contains("not ready")
-                    || lower.contains("olmo")
-                    || lower.contains("token")
-                    || lower.contains("model"),
-                "{err}"
-            );
-            assert_eq!(host.assistant.phase(), "idle");
-        }
+        let error = host.submit("/ layers").expect_err("legacy assistant disconnected");
+        assert!(error.contains("aad-cli mcp"));
+        assert_eq!(host.assistant.phase(), "idle");
     }
 
     #[test]
@@ -4246,24 +4230,9 @@ mod tests {
     fn ask_routes_natural_language_without_cad_cmdline() {
         let mut host = Host::create(false);
         let before = host.stats().entities;
-        if host.assistant.available() {
-            // Llama or OSAS AI Core is up — ask starts work without touching the CAD cmdline.
-            assert!(host.ask("what layers are locked").is_ok());
-            assert!(host.assistant.busy(), "ask should leave the assistant working");
-            host.assistant.stop(&mut host.session);
-        } else {
-            let err = host.ask("what layers are locked").expect_err("no assistant runtime");
-            let lower = err.to_ascii_lowercase();
-            assert!(
-                lower.contains("assistant")
-                    || lower.contains("not included")
-                    || lower.contains("not ready")
-                    || lower.contains("olmo")
-                    || lower.contains("token"),
-                "{err}"
-            );
-            assert_eq!(host.assistant.phase(), "idle");
-        }
+        let error = host.ask("what layers are locked").expect_err("legacy assistant disconnected");
+        assert!(error.contains("aad-cli mcp"));
+        assert_eq!(host.assistant.phase(), "idle");
         assert_eq!(host.stats().entities, before, "ask must not change the drawing");
         assert!(host.session.running.is_none());
         // Without a leading `/`, submit stays on the CAD path (unknown command), not ask.
@@ -4567,9 +4536,6 @@ mod tests {
         let t = std::time::Instant::now();
         let _ = aad_llm::find_model();
         eprintln!("llm find_model {:?}", t.elapsed());
-        let t = std::time::Instant::now();
-        let _ = osas_ai::status_label();
-        eprintln!("osas_ai status {:?}", t.elapsed());
         let t = std::time::Instant::now();
         let _ = assistant::Desk::new();
         eprintln!("Desk::new {:?}", t.elapsed());

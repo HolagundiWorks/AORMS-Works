@@ -24,13 +24,6 @@
 #define MyAppPublisherUrl "https://humancentic.works"
 #define MyAppExeName "O-CoreOp.exe"
 #define MyAppId "{{A8F3C2E1-9B4D-4E6A-8C1F-2D7E5A9B0C3D}"
-; The assistant model: Olmo-3-7B-Instruct Q4_K_M from unsloth/Olmo-3-7B-Instruct-GGUF (Apache-2.0), pinned revision. MynaOps hosts the AI agent
-; (llama-server from runtime\ beside O-CoreOp.exe) for itself and MynaCAD; MynaCAD starts "O-CoreOp.exe --ai-host" (no window) when no host answers.
-; MynaOps can also download or locate the model later (Edit > Assistant model).
-#define ModelFile "Olmo-3-7B-Instruct-Q4_K_M.gguf"
-#define ModelSha256 "0de0bc63fae8a73a48e167be48f149c9544bd4af61d223cd3f331c6ea664c5c4"
-#define ModelUrl "https://huggingface.co/unsloth/Olmo-3-7B-Instruct-GGUF/resolve/a2a9ae53f5a95087616b3f45ca96e9d2631344ee/" + ModelFile
-
 [Setup]
 AppId={#MyAppId}
 AppName={#MyBundleName}
@@ -66,10 +59,9 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
-Name: "model"; Description: "Download the assistant model (Olmo 3 7B, 4.5 GB, runs on this computer only; MynaOps hosts it for MynaOps and MynaCAD)"; GroupDescription: "Assistant:"
 
 [Files]
-Source: "..\artifacts\publish\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\artifacts\publish\*"; Excludes: "runtime\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 #ifdef WithCad
 ; MynaCAD: the portable layout. The folder keeps the old name O-Draft on purpose (an identifier), so an earlier install is replaced in place.
 Source: "{#CadPayload}\*"; DestDir: "{localappdata}\Programs\O-Draft"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -123,14 +115,6 @@ Type: files; Name: "{userdesktop}\Tren.lnk"
 #endif
 
 [Code]
-var
-  ModelPage: TDownloadWizardPage;
-
-function ModelPath: String;
-begin
-  Result := ExpandConstant('{localappdata}\HumanCentricWorks\models\{#ModelFile}');
-end;
-
 { MynaOps may be running without a window as the AI host (O-CoreOp.exe --ai-host, started by MynaCAD). It holds the program files open, so it is
   stopped before files are replaced or removed. A MynaOps window is left to Setup's usual "close the applications" step. }
 procedure StopHeadlessAiHost;
@@ -153,40 +137,4 @@ function InitializeUninstall(): Boolean;
 begin
   StopHeadlessAiHost;
   Result := True;
-end;
-
-procedure InitializeWizard;
-begin
-  ModelPage := CreateDownloadPage(SetupMessage(msgWizardPreparing), SetupMessage(msgPreparingDesc), nil);
-end;
-
-{ The model is fetched before files are copied, checked against its SHA-256, and moved into the folder both apps read. An existing file is kept. }
-function NextButtonClick(CurPageID: Integer): Boolean;
-begin
-  Result := True;
-  if (CurPageID = wpReady) and WizardIsTaskSelected('model') and (not FileExists(ModelPath)) then
-  begin
-    ModelPage.Clear;
-    ModelPage.Add('{#ModelUrl}', '{#ModelFile}', '{#ModelSha256}');
-    ModelPage.Show;
-    try
-      try
-        ModelPage.Download;
-        ForceDirectories(ExtractFileDir(ModelPath));
-        if not RenameFile(ExpandConstant('{tmp}\{#ModelFile}'), ModelPath) then
-        begin
-          CopyFile(ExpandConstant('{tmp}\{#ModelFile}'), ModelPath, False);
-          DeleteFile(ExpandConstant('{tmp}\{#ModelFile}'));
-        end;
-      except
-        if ModelPage.AbortedByUser then
-          Log('Model download aborted by the user.')
-        else
-          SuppressibleMsgBox(AddPeriod(GetExceptionMessage) + #13#10 + 'The assistant will not work until {#ModelFile} is in ' + ExtractFileDir(ModelPath) + '.', mbError, MB_OK, IDOK);
-        { not fatal: the app installs, and the Ask bar says where the file goes }
-      end;
-    finally
-      ModelPage.Hide;
-    end;
-  end;
 end;

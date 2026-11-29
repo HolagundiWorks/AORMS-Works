@@ -1,5 +1,7 @@
 # MynaOps
 
+MynaWorks uses external API-backed agents through MCP. See the [external agent guide](../docs/EXTERNAL-AGENTS.md).
+
 **MynaOps** is the quantities, estimates and billing app in the **Myna suite**. The project file extension `.bbsproj` keeps its name because saved projects use it. Earlier versions installed as `AQCCore.exe`; the installer replaces them and the app copies the settings from `%LocalAppData%\AQCCore` on first run.
 
 > **The suite:** names, roles, file formats, toolbars of every app and how they link in real time are in [docs/SUITE.md](docs/SUITE.md).
@@ -10,7 +12,7 @@ RCC bar bending schedules, civil BOQ, take-off read in from MynaCAD (through the
 
 One project can be operated as either a **Project Manager / PMC** or a **Contractor**: each persona has its own letterhead and numbering series, and every letter, bill and order is branded and numbered accordingly.
 
-**Linked-item derivation** derives one trade's quantity from another (plaster from masonry, painting from plaster, skirting from flooring), and an **opt-in AI assistant** can navigate the app, answer questions, run the deterministic engine, and make confirmed changes — all while the C++ engine stays the single source of truth for every number.
+**Linked-item derivation** derives one trade's quantity from another (plaster from masonry, painting from plaster, skirting from flooring).
 
 Quantities follow IS 456 / IS 1200–derived conventions — always cross-check against drawings.
 
@@ -28,7 +30,7 @@ MynaOps works on **one project at a time**, the shared project file (`.osp`) tha
 | Module tabs | **Project**, **RCC steel**, **Civil BOQ**, **Schedule**, **Contracts**, **Stores** and **Outputs**. Each opens its own row of sub-tabs below. |
 | Project | **Dashboard**, **Levels** and **Take-off (MynaCAD)**: the quantities MynaCAD recorded in the project file (`.osp`), read as they are. |
 | RCC steel | One sub-tab per member: **Columns**, **Beams**, **Pedestals**, **Lintels**, **Slabs**, **Footings**, **Retaining walls** and **Stairs**. The Beams, Columns, Slabs, Footings and Lintels pages also show the **structural details drawn in MynaCAD** (read only; see below). |
-| Status bar | A calculator, the light/dark theme, the AI assistant, and the open company (here "Company: not open"). |
+| Status bar | A calculator, the light/dark theme, and the open company (here "Company: not open"). |
 
 **Details from MynaCAD.** When MynaCAD saves a drawing into the project file it records every reinforced concrete block it contains, with the parameters it was drawn with. The element pages list those details, draw the chosen one in the same style as the drawing (bars by diameter, ties, dimensions, bar notation) and say so when there is none. MynaOps never edits a drawing: a detail changes in MynaCAD only.
 
@@ -115,7 +117,6 @@ Output: `BBSDesktop\artifacts\msix\*.msix`
 | Accounts | RA bills with retention + statutory deductions (GST, TDS 194C, labour cess, GST-TDS), certify & number, cash/bank book, per-contractor ledger |
 | Stores | Purchase orders, goods-receipt notes, inventory, supplier / warehouse masters |
 | HR & resources | Sites, resources, employees, attendance & payroll (payroll register PDF) |
-| AI assistant | Opt-in copilot on the command bar — navigate, summarise the project, run the engine (read-only), and (each confirmed) add RCC rows, change covers/markups, author/apply link rules. Needs an Anthropic API key (entered in-app, stored encrypted); inert without one |
 | Project file | `.bbsproj` (JSON, v17 — project info, personas, estimate markups, schedule, office, contracts, accounts, stores, HR, link rules) |
 
 ## Settings & data locations
@@ -123,7 +124,6 @@ Output: `BBSDesktop\artifacts\msix\*.msix`
 | Data | Path |
 |------|------|
 | Rate books / logos | `%LocalAppData%\O-CoreOp\` (reads legacy `%LocalAppData%\BOQCore\` if present) |
-| AI assistant API key | `%LocalAppData%\O-CoreOp\` — encrypted with Windows DPAPI (per-user); or the `ANTHROPIC_API_KEY` env var |
 | Project | User-chosen `.bbsproj` (also holds the take-off file path and the stored annotated drawings) |
 | Annotated drawings | `<project name>.assets\annotated\` beside the saved project, or `%LocalAppData%\O-CoreOp\annotated\` until it is saved |
 | Project file | `<project>.osp` (one SQLite file: drawing, take-off and project; MynaCAD and MynaOps both open it). See [docs/PROJECT-FILE.md](docs/PROJECT-FILE.md) |
@@ -151,5 +151,3 @@ See [LICENSING.md](LICENSING.md). Support / commercial: **support@hcworks.in** �
 ## Disclaimer
 
 Estimation tool only — not a substitute for structural design or site mix design (M30+).
-
-The AI assistant is **opt-in** and disabled unless you supply an Anthropic API key. When used, it sends the parts of your project it needs to Anthropic's API to answer — keep it off for confidential work if that is a concern. It never computes quantities itself: all numbers come from the deterministic C++ engine.

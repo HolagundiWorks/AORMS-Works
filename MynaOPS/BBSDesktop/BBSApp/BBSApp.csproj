@@ -40,9 +40,7 @@
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.26100.1742" />
     <PackageReference Include="CommunityToolkit.WinUI.UI.Controls.DataGrid" Version="7.1.2" />
     <PackageReference Include="QuestPDF" Version="2025.7.1" />
-    <PackageReference Include="Anthropic" Version="12.9.0" />
     <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="2.1.11" />
-    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
   </ItemGroup>
 
   <ItemGroup>
@@ -120,7 +118,6 @@
     <ProjectReference Include="..\..\..\MynaUI\O.Ui\O.Ui.csproj" />
     <ProjectReference Include="..\AQC.CadImport\AQC.CadImport.csproj" />
     <ProjectReference Include="..\Office.Shared\Office.Shared.csproj" />
-    <ProjectReference Include="..\Office.Ai\Office.Ai.csproj" />
   </ItemGroup>
 
 </Project>

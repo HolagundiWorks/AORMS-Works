@@ -24,8 +24,6 @@ name = "aad-dwg-worker"
 path = "src/bin/dwg_worker.rs"
 
 [features]
-# The local language model runtime (llama.cpp; needs CMake, a C++ toolchain and LLVM libclang).
-assistant = ["aad-llm/llama"]
 
 [dependencies]
 aad-color = { workspace = true }

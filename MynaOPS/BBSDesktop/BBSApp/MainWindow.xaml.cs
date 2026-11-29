@@ -22,7 +22,7 @@ using WinRT.Interop;
 
 namespace BBSApp;
 
-public sealed partial class MainWindow : Window, IAppCommandBus, IAssistantConfirm
+public sealed partial class MainWindow : Window, IAppCommandBus
 {
     private sealed record NavCmd(string Tag, string Label, object? Icon);
 
@@ -36,16 +36,6 @@ public sealed partial class MainWindow : Window, IAppCommandBus, IAssistantConfi
     private DraftingPreview? _draftingPreview;
     private DispatcherTimer? _toastTimer;
     private int _toastGeneration;
-    private AssistantService? _assistant;
-    private bool _assistantBusy;
-    private Office.Ai.AiCoreListener? _aiCore;
-    private O.Ui.Controls.SuiteAskBar? _askBar;
-
-    private TextBox AiInput => _askBar!.Input;
-    private Border AiReplyHost => _askBar!.ReplyHost;
-    private TextBlock AssistantReply => _askBar!.ReplyText;
-    private ProgressRing AssistantBusy => _askBar!.ReplyBusy;
-
     public MainWindow()
     {
         InitializeComponent();
@@ -81,16 +71,7 @@ public sealed partial class MainWindow : Window, IAppCommandBus, IAssistantConfi
             O.Ui.SuiteAppearance.Changed -= OnSuiteThemeChanged;
             AppNotify.Raised -= OnAppNotify;
             ProjectStore.Current.Changed -= OnStoreChanged;
-            _aiCore?.Dispose();
-            if (Office.Ai.SuiteAiCoordinator.IsHost)
-                Office.Ai.SuiteAiCoordinator.StopHost();
-            else
-                Office.Ai.LocalLlmHost.Shutdown();
         };
-        // MynaOps hosts the AI agent (for itself and MynaCAD) when no other MynaOps serves it yet; otherwise it is a client of that host.
-        if (!Office.Ai.SuiteAiCoordinator.PreferClient)
-            _aiCore = Office.Ai.SuiteAiCoordinator.StartHostIfNeeded(mode: "window");
-        StartAiStatus();
         ServedProject.Changed += () => DispatcherQueue.TryEnqueue(() => AppNotify.Info("Take-off", "MynaCAD updated the take-off. Open Take-off to review and import it."));
         StartActiveProjectWatch();
         if (Content is FrameworkElement root)
@@ -99,17 +80,10 @@ public sealed partial class MainWindow : Window, IAppCommandBus, IAssistantConfi
 
     private void WireBottomShell()
     {
-        _askBar = new O.Ui.Controls.SuiteAskBar("Ask about this project…") { OwnerWindow = WinRT.Interop.WindowNative.GetWindowHandle(this) };
-        _askBar.Send.Click += AiSend_Click;
-        _aiStatus.Click += (_, _) => Navigate("settings_assistant");
-        _askBar.Input.KeyDown += AiInput_KeyDown;
-        AskHost.Children.Add(_askBar);
-
         // An element can have one parent: adding one that still has its XAML parent throws a COMException ("No installed components were
         // detected"), which ended the app at start. Take each control out of BottomShellParts before it goes into the status strip.
         BottomShellParts.Children.Remove(NavCalcBtn);
         StatusStrip.Left.Children.Add(NavCalcBtn);
-        StatusStrip.Right.Children.Add(_aiStatus);
         foreach (var child in BottomShellRight.Children.ToList())
         {
             BottomShellRight.Children.Remove(child);
@@ -142,7 +116,6 @@ public sealed partial class MainWindow : Window, IAppCommandBus, IAssistantConfi
             BuildRibbonModel();
             BuildNavigation();
             ApplyBrandingChrome();
-            _askBar?.Retheme();
             StatusStrip.Retheme();
             // The pages are built in code and take their brushes when they are made, so the page that is showing is made again in the new theme.
             if (!string.IsNullOrEmpty(_activeTag))
@@ -277,7 +250,7 @@ public sealed partial class MainWindow : Window, IAppCommandBus, IAssistantConfi
         foreach (var cmd in _tabs.SelectMany(t => t.Commands))
             _navTags.Add(cmd.Tag);
         // Edit menu + sync actions (not duplicated in Outputs strip).
-        foreach (var tag in new[] { "settings_project", "settings_engineering", "settings_cost", "settings_assistant" })
+        foreach (var tag in new[] { "settings_project", "settings_engineering", "settings_cost" })
             _navTags.Add(tag);
     }
 
@@ -602,7 +575,6 @@ public sealed partial class MainWindow : Window, IAppCommandBus, IAssistantConfi
             "settings" or "settings_project" => new SettingsPage(SettingsPage.SettingsTab.Project),
             "settings_engineering" => new SettingsPage(SettingsPage.SettingsTab.Engineering),
             "settings_cost" => new SettingsPage(SettingsPage.SettingsTab.CostPercent),
-            "settings_assistant" => new AssistantModelPage(),
             "projectdb" => new ProjectDatabasePage(),
             _ => new ProjectHomePage()
         };
@@ -675,7 +647,6 @@ public sealed partial class MainWindow : Window, IAppCommandBus, IAssistantConfi
         }
     }
 
-    private void AiChip_Click(object sender, RoutedEventArgs e) => _askBar?.Input.Focus(FocusState.Programmatic);
 
     private void CalcFab_Click(object sender, RoutedEventArgs e)
     {
@@ -725,157 +696,6 @@ public sealed partial class MainWindow : Window, IAppCommandBus, IAssistantConfi
             }
             e.Handled = true;
         }
-    }
-
-    private void AiSend_Click(object sender, RoutedEventArgs e) => SubmitAiBar();
-
-    private void AiInput_KeyDown(object sender, KeyRoutedEventArgs e)
-    {
-        if (e.Key == VirtualKey.Enter)
-        {
-            e.Handled = true;
-            SubmitAiBar();
-        }
-        else if (e.Key == VirtualKey.Escape)
-        {
-            e.Handled = true;
-            if (!string.IsNullOrEmpty(AiInput.Text)) AiInput.Text = "";
-            else { AssistantReply.Text = ""; AiReplyHost.Visibility = Visibility.Collapsed; }
-        }
-    }
-
-    private void SubmitAiBar()
-    {
-        var text = (AiInput.Text ?? "").Trim();
-        if (text.Length > 0) _ = AskAssistantAsync(text);
-    }
-
-    private async Task AskAssistantAsync(string prompt)
-    {
-        if (_assistantBusy) return;
-
-        _assistantBusy = true;
-        AssistantReply.Text = _assistant is null ? "Starting the assistant model…" : "";
-        AiReplyHost.Visibility = Visibility.Visible;
-        AssistantBusy.IsActive = true;
-        AssistantBusy.Visibility = Visibility.Visible;
-        try
-        {
-            _assistant ??= await AssistantService.TryCreateAsync(this, this, DispatcherQueue);
-            if (_assistant is null)
-            {
-                ShowAssistantReply(AssistantService.LastProblem ?? "The assistant is not available.");
-                return;
-            }
-            AssistantReply.Text = "";
-            // Words appear as the model writes them; a function call is not shown, only that work is going on.
-            var partial = new Progress<string>(t =>
-                AssistantReply.Text = t.Contains("<function", StringComparison.Ordinal) ? "Working…" : t);
-            string reply = await _assistant.AskAsync(prompt, partial);
-            ShowAssistantReply(string.IsNullOrWhiteSpace(reply) ? "(no reply)" : reply);
-        }
-        catch (Exception ex) when (LooksLikeAuthError(ex))
-        {
-            // A stored key was rejected — clear it so the next ask re-prompts.
-            AssistantSettings.ApiKey = null;
-            _assistant = null;
-            ShowAssistantReply("That API key was rejected. Ask again to re-enter it.");
-        }
-        catch (Exception ex)
-        {
-            ShowAssistantReply($"Assistant error: {ex.Message}");
-        }
-        finally
-        {
-            AssistantBusy.IsActive = false;
-            AssistantBusy.Visibility = Visibility.Collapsed;
-            _assistantBusy = false;
-        }
-    }
-
-    private void ShowAssistantReply(string text)
-    {
-        AiReplyHost.Visibility = Visibility.Visible;
-        AssistantReply.Text = text;
-    }
-
-    // IAssistantConfirm — modal gate for any assistant-driven change to project state.
-    public async Task<bool> ConfirmAsync(string title, string details)
-    {
-        try
-        {
-            var dlg = new ContentDialog
-            {
-                Title = title,
-                Content = new TextBlock { Text = details, TextWrapping = TextWrapping.Wrap },
-                PrimaryButtonText = "Apply",
-                CloseButtonText = "Cancel",
-                DefaultButton = ContentDialogButton.Close,
-                XamlRoot = Content.XamlRoot
-            };
-            return await dlg.ShowAsync() == ContentDialogResult.Primary;
-        }
-        catch
-        {
-            // e.g. another ContentDialog is already open — treat as declined.
-            return false;
-        }
-    }
-
-    /// <summary>Prompt for and store the Anthropic API key. Returns true if a key was saved.</summary>
-    private async Task<bool> PromptForKeyAsync()
-    {
-        var box = new PasswordBox { PlaceholderText = "sk-ant-…" };
-        var panel = new StackPanel { Spacing = 8, MinWidth = 320 };
-        panel.Children.Add(new TextBlock
-        {
-            Text = "Paste your Anthropic API key to enable the assistant. "
-                 + "It is stored locally under your Windows user profile.",
-            TextWrapping = TextWrapping.Wrap
-        });
-        panel.Children.Add(box);
-        try
-        {
-            var dlg = new ContentDialog
-            {
-                Title = "Enable assistant",
-                Content = panel,
-                PrimaryButtonText = "Save",
-                CloseButtonText = "Cancel",
-                DefaultButton = ContentDialogButton.Primary,
-                XamlRoot = Content.XamlRoot
-            };
-            if (await dlg.ShowAsync() != ContentDialogResult.Primary) return false;
-            var key = box.Password?.Trim();
-            if (string.IsNullOrWhiteSpace(key)) return false;
-            AssistantSettings.ApiKey = key;
-            return true;
-        }
-        catch
-        {
-            return false;
-        }
-    }
-
-    /// <summary>Heuristic: does this exception (or an inner one) look like an API-key/auth failure?
-    /// Uses only the exception type name and message so it needs no SDK type references.</summary>
-    private static bool LooksLikeAuthError(Exception ex)
-    {
-        for (Exception? e = ex; e is not null; e = e.InnerException)
-        {
-            string name = e.GetType().Name;
-            if (name.Contains("Unauthorized", StringComparison.OrdinalIgnoreCase)
-                || name.Contains("Authentication", StringComparison.OrdinalIgnoreCase)
-                || name.Contains("Forbidden", StringComparison.OrdinalIgnoreCase))
-                return true;
-            string m = e.Message ?? "";
-            if (m.Contains("api key", StringComparison.OrdinalIgnoreCase)
-                || m.Contains("x-api-key", StringComparison.OrdinalIgnoreCase)
-                || m.Contains("authentication", StringComparison.OrdinalIgnoreCase)
-                || m.Contains("401"))
-                return true;
-        }
-        return false;
     }
 
     private void CalcInput_TextChanged(object sender, TextChangedEventArgs e) =>

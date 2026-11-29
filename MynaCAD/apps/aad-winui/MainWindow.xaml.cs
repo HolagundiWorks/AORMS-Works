@@ -410,32 +410,8 @@ public sealed partial class MainWindow : Window
             return;
         }
         var text = CommandInput.Text ?? "";
-        if (Native.SlashTransfer(_host, text))
-        {
-            TransferSlashToAi(text);
-            return;
-        }
         Native.Draft(_host, text);
         RefreshSuggestions();
-    }
-
-    private void TransferSlashToAi(string cadText)
-    {
-        var payload = Native.SlashPayload(cadText);
-        CommandInput.Text = "";
-        if (_host != IntPtr.Zero)
-        {
-            Native.Draft(_host, "");
-        }
-        if (SuggestList != null)
-        {
-            SuggestList.Items.Clear();
-            SuggestList.Visibility = Visibility.Collapsed;
-        }
-        AiInput.Text = payload;
-        AiInput.SelectionStart = payload.Length;
-        AiInput.Focus(FocusState.Programmatic);
-        UpdateDyn();
     }
 
     private void OnAskSend(object sender, RoutedEventArgs e) => SubmitAiAsk();
@@ -6719,9 +6695,9 @@ public sealed partial class MainWindow : Window
         }
         _armSpace = false;
         SetHistoryOpen(false);
-        AiInput.Text = line;
-        AiInput.SelectionStart = line.Length;
-        AiInput.Focus(FocusState.Programmatic);
+        CommandInput.Text = line;
+        CommandInput.SelectionStart = line.Length;
+        CommandInput.Focus(FocusState.Programmatic);
     }
 
     private void OnClearHistory(object sender, RoutedEventArgs e)
@@ -6943,7 +6919,7 @@ public sealed partial class MainWindow : Window
         }
         // Hide Ask while a CAD command runs so it does not cover the lower drawing (UX-007).
         // Keep it when Allow/Decline is showing so the user can answer the assistant.
-        if (!string.IsNullOrEmpty(_command) && AssistantButtons.Visibility != Visibility.Visible)
+        if (!_historyOpen || !string.IsNullOrEmpty(_command))
         {
             chrome.ShowBar(false);
             _lastBarX = int.MinValue;

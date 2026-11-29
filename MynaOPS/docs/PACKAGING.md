@@ -60,11 +60,8 @@ Open or create an `.osp` project there, then launch MynaCAD from the project. My
 For a release smoke test, install the bundle in a clean Windows user account and verify the shortcut, double-clicking an `.osp` file,
 launching CAD from the project, and seeing a saved CAD take-off in MynaOps. Uninstall and check that the installed files are removed and the project still opens after reinstalling.
 
-The installer bundles the llama.cpp runtime in
-`runtime\` and offers the task "Download the assistant model". MynaOps hosts the AI agent for itself and MynaCAD (the Myna
-launcher that hosted it was removed on 2026-11-11). Setup and the uninstaller stop a MynaOps that runs without a window as the
-AI host (`O-CoreOp.exe --ai-host`, matched by its command line) before they replace or remove files; a MynaOps window is left
-to Setup's usual close-applications step.
+External clients own agent API connections. Setup stops legacy headless AI hosts during upgrades.
+
 The `.osp` association belongs to MynaOps only (`O-CoreOp.iss`, [ops-first-workflow.md](ops-first-workflow.md) 16.2): the default verb **Open** runs `O-CoreOp.exe "%1"`, written on every install so an upgrade replaces the old MynaCAD default, and the earlier `ocoreop` verb is deleted.
 
 ## Update channel (check-only)

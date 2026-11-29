@@ -71,10 +71,6 @@ pub fn classify(buffer: &str) -> Kind {
     if words && text.split_whitespace().count() >= 2 { Kind::Natural } else { Kind::Partial }
 }
 
-pub fn is_reference_marker(word: &str) -> bool {
-    PROVIDERS.iter().any(|provider| provider.name.eq_ignore_ascii_case(word.trim_end_matches([',', '.', ':', ';'])))
-}
-
 /// Whether Space should type a space rather than submit.
 ///
 /// Literal when: assistant `/` request; pure text prompt; open quote; otherwise CAD (Space runs)

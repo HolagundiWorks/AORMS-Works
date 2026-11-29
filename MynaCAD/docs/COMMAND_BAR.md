@@ -1,5 +1,7 @@
 # Dual-channel command UI (WinUI)
 
+**MynaWorks integration update.** References below to the bundled assistant and MynaOps AI host describe the earlier suite. For current agent access use the [external MCP integration guide](../../docs/EXTERNAL-AGENTS.md).
+
 WinUI exposes two input channels that share one CAD executor (`Session` / `cmdline`) and one
 assistant path (`aad-host` `assistant.ask`). Do not add a second command parser or AI-only geometry.
 

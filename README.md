@@ -1,5 +1,7 @@
 # MynaWorks
 
+MynaWorks uses external API-backed agents through MCP. See the [external agent guide](docs/EXTERNAL-AGENTS.md).
+
 MynaWorks brings the drafting, quantity and estimating projects into one Windows development repository. The integrated application is in development. See the [implementation roadmap](ROADMAP.md) and [implementation plan](docs/MynaWorks%20Implementation%20Plan.docx).
 
 | Folder | Contents |

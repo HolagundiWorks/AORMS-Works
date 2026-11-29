@@ -377,12 +377,4 @@ public sealed partial class MainWindow
         return true;
     }
 
-    // ---- AI
-
-    /// <summary>The AI agent was started or stopped from the Home page: keep the window's own handle and assistant in step.</summary>
-    internal void AiHostChanged(Office.Ai.AiCoreListener? listener)
-    {
-        _aiCore = listener;
-        ForgetAssistant();
-    }
 }

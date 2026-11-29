@@ -1,5 +1,7 @@
 # MynaCAD
 
+MynaWorks uses external API-backed agents through MCP. See the [external agent guide](../docs/EXTERNAL-AGENTS.md).
+
 MynaCAD (formerly AAD, Accelerated Architecture Drafting) is the drafting app alongside **MynaHub** (office and suite hub) and **MynaOps** (quantities, estimates and billing). It is a 2D computer-aided drafting application written in Rust, aimed at architectural and civil
 drafting. It reads and writes DXF and DWG and can be driven from scripts and agents. **Windows is
 the only supported platform for now**; macOS, Linux and the web build come in later phases (the
@@ -25,14 +27,13 @@ documentation describes a feature as available unless it exists and has tests.
 | Area | What it is |
 |---|---|
 | Title bar and tabs | One drawing per window (the open drawing's tab), and a **Take-off** tab that opens the quantity take-off toolbar (walls, openings, columns, beams, floors, phases). |
-| Menus | File, Edit, View, Insert, Format, Tools, Draw, Dimension, Modify, **Architecture**, Help, Window. Every item is an engine command, so the command line, scripts, MCP and the AI assistant run the same code. |
+| Menus | File, Edit, View, Insert, Format, Tools, Draw, Dimension, Modify, **Architecture**, Help, Window. Every item is an engine command, so the command line, scripts and MCP run the same code. |
 | Layer bar | The current layer. |
 | Tool strip (left) | Draw, modify and annotate tools in two columns, then the architecture group (doors, windows, rooms, axis grid, stairs) and the **structural tools**: RCC column, Round column, RCC beam, Footing, Slab and Lintel. |
-| Canvas | The drawing, drawn on the GPU. **Design** and **Drawing tabs** switch between the model and the sheets; the level bar underneath holds the levels (L0, +) and the Ask bar floats at the bottom. |
+| Canvas | The drawing, drawn on the GPU. **Design** and **Drawing tabs** switch between the model and the sheets; the level bar underneath holds the levels (L0, +). |
 | Side panels (right) | **Properties**, **Layers**, **Blocks**, **Project**, **History** and **Revisions**, chosen from the rail on the right edge. Properties shows what is under the pointer; for a parametric block it lists the type and every parameter. |
-| Status bar | Pointer coordinates and the drafting switches (object snap, ortho, polar, snap tracking, dynamic input), lineweight and transparency display, drawing units, the layer manager, plot preview, the theme, and the state of the AI assistant. |
+| Status bar | Pointer coordinates and the drafting switches (object snap, ortho, polar, snap tracking, dynamic input), lineweight and transparency display, drawing units, the layer manager, plot preview, and the theme. |
 
-**Ask bar.** The pill at the bottom of the canvas takes plain-language requests for the local AI agent (Olmo 3 7B on this computer), hosted by MynaOps: when no MynaOps hosts it, MynaCAD starts MynaOps without a window on the first question and shows "starting MynaOps…" meanwhile. It asks before it changes anything (Allow or Decline). Typed commands (`line`, `zoom`, `smartblock.insert ...`) go to the command line, which opens as you type.
 
 ### Structural details
 
@@ -125,10 +126,6 @@ Nameplate L or Nameplate P ([docs/sheets.md](docs/sheets.md)). A calculator for 
 lengths, areas and volumes and a Pomodoro timer are floating widgets under Tools
 ([docs/widgets.md](docs/widgets.md)).
 
-## Local AI assistant
-
-An offline assistant can call a fixed set of validated tools (summary, flatten, audit, purge, recover, units, plot configuration). It runs a local Qwen3-1.7B model through llama.cpp and is **not part of the default build**: build with `--features assistant` (`cargo build --release -p aad --features assistant`; needs CMake, a C++ toolchain and LLVM) and put the model file in `%APPDATA%\MynaCAD\models`. Type a request in the command bar (a leading `/`, a `/reference` such as `/layers`, or a plain sentence; see [docs/COMMAND_BAR.md](docs/COMMAND_BAR.md)), or use `aad-cli ask "request"`. A tool that changes the drawing asks first. The Windows **AI installer** bundles the runtime and model: `powershell -NoProfile -ExecutionPolicy Bypass -File packaging/windows/package.ps1 -Arch x64 -Assistant` (needs the model at `%APPDATA%\MynaCAD\models\Qwen3-1.7B-Q4_K_M.gguf` or `AAD_MODEL_FILE`). Output: `dist/release/o-draft-ai-<version>-windows-x64.msi` and a portable zip. The plain installer (`package.ps1` without `-Assistant`) stays drafting-only. Both are open source (MIT OR Apache-2.0); the wizard shows `packaging/windows/EULA.rtf`. See [docs/ai-agent.md](docs/ai-agent.md).
-
 ## Configuration
 
 - Fonts: MynaCAD ships none and uses the TrueType/OpenType fonts installed on the system. SHX fonts
@@ -161,7 +158,6 @@ An offline assistant can call a fixed set of validated tools (summary, flatten, 
 | [docs/units-annotation.md](docs/units-annotation.md) | Drawing and display units, plot scale, annotation sizing and layout |
 | [docs/workspaces.md](docs/workspaces.md) | Pro and Classic workspaces, panels, text editing, hatch selection |
 | [docs/maintenance.md](docs/maintenance.md) | Flatten on import, `PURGE`, `AUDIT`, `RECOVER`, backups, DWG worker |
-| [docs/ai-agent.md](docs/ai-agent.md) | Local AI agent: tools, validation, confirmation, loop limits |
 | [docs/status.md](docs/status.md) | Implemented and planned functionality (capability matrix) |
 | [docs/documentation-policy.md](docs/documentation-policy.md) | Documentation maintenance and change management (required for all contributors and agents) |
 | [docs/hcw-kit-port.md](docs/hcw-kit-port.md) | Architectural tools ported from hcwCAD-KIT |

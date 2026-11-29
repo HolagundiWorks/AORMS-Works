@@ -13,15 +13,8 @@ public static class Program
     [STAThread]
     static int Main(string[] args)
     {
-        // MynaOps hosts the AI agent for itself and MynaCAD. Without a window: O-CoreOp.exe --ai-host (MynaCAD starts it when no host answers;
-        // it ends by itself when idle). --ai-host-stop asks a running one to end (the installer uses it). Neither starts WinUI.
-        if (Office.Ai.HeadlessAiHost.IsStopArgument(args))
-        {
-            Office.Ai.HeadlessAiHost.RequestStop();
+        if (args.Any(arg => arg.Equals("--ai-host", StringComparison.OrdinalIgnoreCase) || arg.Equals("--ai-host-stop", StringComparison.OrdinalIgnoreCase)))
             return 0;
-        }
-        if (Office.Ai.HeadlessAiHost.IsHostArgument(args))
-            return Office.Ai.HeadlessAiHost.Run();
 
         // A project file or a drawing given to a second MynaOps goes to the one that already runs (docs/ops-first-workflow.md 16.4): no second window.
         var request = Office.Shared.StartupRequest.Parse(args);

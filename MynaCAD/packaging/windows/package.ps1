@@ -23,10 +23,7 @@
 #>
 param(
   [ValidateSet('x64', 'x86', 'arm64')] [string] $Arch = 'x64',
-  [switch] $SkipBuild,
-  # Build with the local language model runtime and ship the model file (needs CMake, a C++ toolchain
-  # and LLVM libclang; the model comes from $env:AAD_MODEL_FILE or the AAD models folder in APPDATA).
-  [switch] $Assistant
+  [switch] $SkipBuild
 )
 $ErrorActionPreference = 'Stop'
 $Root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
@@ -67,17 +64,7 @@ if (-not $SkipBuild) {
   [Environment]::SetEnvironmentVariable($flagVar, '-C target-feature=+crt-static')
   # Fail the build (rather than warn) if the icon/VERSIONINFO can't be embedded.
   $env:AAD_REQUIRE_WINRES = '1'
-  $Features = @()
-  if ($Assistant) {
-    # WinUI loads aad_host.dll; the CLI and optional egui host need their own feature flags.
-    $Features = @('--features', 'aad/assistant,aad-cli/assistant,aad-host/assistant')
-    $Llvm = 'C:\Program Files\LLVM\bin'
-    if (-not $env:LIBCLANG_PATH -and (Test-Path $Llvm)) { $env:LIBCLANG_PATH = $Llvm }
-    # llama.cpp must use the same static C runtime as the rest of the program (+crt-static above).
-    $env:LLAMA_STATIC_CRT = '1'
-    $env:CMAKE_MSVC_RUNTIME_LIBRARY = 'MultiThreaded'
-  }
-  Invoke-Native "cargo build ($Target)" { cargo build --release --locked -p aad -p aad-cli -p aad-host --target $Target @Features }
+  Invoke-Native "cargo build ($Target)" { cargo build --release --locked -p aad -p aad-cli -p aad-host --target $Target }
   if ($Arch -eq 'x64') {
     $WinUiPublish = Join-Path $TargetDir "aad-winui-publish\$Arch"
     Remove-Item -Recurse -Force $WinUiPublish -ErrorAction SilentlyContinue
@@ -176,26 +163,8 @@ if ($env:AAD_FONTS_DIR) {
   Write-Output "fonts: $(@($files).Count) file(s) from $env:AAD_FONTS_DIR"
 }
 
-# The assistant's language model: copied beside the program (<install folder>\models), where the
-# application looks for it first after AAD_MODEL and the settings folder. Only with -Assistant.
-$ModelDefine = @()
-if ($Assistant) {
-  $ModelFile = if ($env:AAD_MODEL_FILE) { $env:AAD_MODEL_FILE } else { Join-Path $env:APPDATA 'AAD\models\Qwen3-1.7B-Q4_K_M.gguf' }
-  if (-not (Test-Path $ModelFile)) { throw "the model file $ModelFile is missing: download it or set AAD_MODEL_FILE" }
-  if ((Get-Item $ModelFile).Length -lt 100MB) { throw "$ModelFile is too small to be the model" }
-  $Models = Join-Path $Stage 'models'
-  New-Item -ItemType Directory -Force -Path $Models | Out-Null
-  Copy-Item $ModelFile (Join-Path $Models 'Qwen3-1.7B-Q4_K_M.gguf') -Force
-  $ModelDefine = @('-d', "ModelDir=$Models")
-  Write-Output "assistant: model $([math]::Round((Get-Item $ModelFile).Length / 1MB)) MB from $ModelFile"
-}
-
-# ---- MSI ---------------------------------------------------------------------------------------
-# Two editions: o-draft-<version> (the drafting application) and o-draft-ai-<version> (also the local
-# assistant and its model). They are alternatives of one product: installing either replaces the
-# other in the same folder.
-$Edition = if ($Assistant) { "o-draft-ai" } else { "o-draft" }
-$ProductName = if ($Assistant) { "MynaCAD with AI assistant" } else { "MynaCAD" }
+$Edition = "o-draft"
+$ProductName = "MynaCAD"
 $Msi = Join-Path $Dist "$Edition-$Version-windows-$Arch.msi"
 $LicenseRtf = Join-Path $PSScriptRoot 'EULA.rtf'
 $DialogBmp = Join-Path $PSScriptRoot 'WixUIDialogBmp.bmp'
@@ -209,7 +178,7 @@ Invoke-Native 'wix build' {
   wix build (Join-Path $PSScriptRoot 'aad.wxs') -arch $Arch -ext WixToolset.UI.wixext `
     -d "Version=$MsiVersion" -d "ProductName=$ProductName" -d "BinDir=$Stage" -d "IconPath=$(Join-Path $Root 'assets\app-icon\aad.ico')" `
     -d "LicenseRtf=$LicenseRtf" -d "DialogBmp=$DialogBmp" -d "BannerBmp=$BannerBmp" `
-    @FontsDefine @ModelDefine @WinUiDefine -o $Msi
+    @FontsDefine @WinUiDefine -o $Msi
 }
 # wix writes its debug symbols (.wixpdb) next to the MSI; keep them out of the release assets.
 Remove-Item -Force -ErrorAction SilentlyContinue ([IO.Path]::ChangeExtension($Msi, '.wixpdb'))

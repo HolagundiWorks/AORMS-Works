@@ -15,7 +15,7 @@ namespace BBSApp.Views;
 /// <summary>
 /// Project &gt; Home (docs/ops-first-workflow.md 1.1, step 4): the front door. With no project open it offers Open project, New project and the recent
 /// list. With one open it shows the project and its configuration, <b>MynaCAD</b> (state and <b>Open MynaCAD</b>), <b>Database</b> (online or offline),
-/// the <b>AI agent</b> (<b>Start</b> or <b>Stop</b>) and the sync status. It reads the file's configuration with a read-only probe every two seconds
+/// and the sync status. It reads the file's configuration with a read-only probe every two seconds
 /// while the database is online, and writes nothing.
 /// </summary>
 public sealed class ProjectHomePage : Page
@@ -23,10 +23,10 @@ public sealed class ProjectHomePage : Page
     readonly StackPanel _page = new() { Spacing = 12, Padding = new Thickness(4, 4, 4, 24), MaxWidth = 980, HorizontalAlignment = HorizontalAlignment.Left };
     readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(2) };
     readonly TextBlock _cadState = OpsUi.Text(""), _cadApplied = OpsUi.Text("", "CaptionSecondaryStyle"), _dbState = OpsUi.Text(""), _dbNote = OpsUi.Text("", "CaptionSecondaryStyle"),
-        _aiState = OpsUi.Text(""), _aiDetail = OpsUi.Text("", "CaptionSecondaryStyle"), _syncState = OpsUi.Text(""), _busy = OpsUi.Text("", "CaptionSecondaryStyle");
+        _syncState = OpsUi.Text(""), _busy = OpsUi.Text("", "CaptionSecondaryStyle");
     readonly StackPanel _facts = new();
     readonly StackPanel _config = new();
-    Button? _openCad, _dbToggle, _aiToggle, _cancelWait, _syncToggle, _syncNow, _cadSyncToggle, _cadSyncNow;
+    Button? _openCad, _dbToggle, _cancelWait, _syncToggle, _syncNow, _cadSyncToggle, _cadSyncNow;
     TextBlock _cadSyncState = OpsUi.Text("", "CaptionSecondaryStyle");
     StackPanel _cadSyncRow = new() { Orientation = Orientation.Horizontal, Spacing = 8, Visibility = Visibility.Collapsed };
     bool _cadSyncOn = true;
@@ -164,15 +164,6 @@ public sealed class ProjectHomePage : Page
             db.Children.Add(_busy);
             _page.Children.Add(OpsUi.Card("Database", db, "Home.DbCard"));
 
-            // AI
-            var ai = new StackPanel { Spacing = 8 };
-            AutomationProperties.SetAutomationId(_aiState, "Home.AiState");
-            ai.Children.Add(_aiState);
-            ai.Children.Add(_aiDetail);
-            _aiToggle = OpsUi.Button("Stop", false, "Home.AiToggle", () => _ = ToggleAiAsync());
-            ai.Children.Add(_aiToggle);
-            _page.Children.Add(OpsUi.Card("AI agent", ai, "Home.AiCard"));
-
             // Sync
             var sync = new StackPanel { Spacing = 8 };
             AutomationProperties.SetAutomationId(_syncState, "Home.SyncState");
@@ -290,37 +281,13 @@ public sealed class ProjectHomePage : Page
                 _dbToggle.Content = online ? "Take database offline" : "Take database online";
                 AutomationProperties.SetName(_dbToggle, (string)_dbToggle.Content);
             }
-            var (ai, detail, running) = await Task.Run(async () =>
-            {
-                // Stopped here: nothing is asked of the port (a closed listener can leave a request waiting for its timeout).
-                if (Office.Ai.SuiteAiCoordinator.StoppedByUser && !Office.Ai.SuiteAiCoordinator.IsHost)
-                {
-                    var off = Office.Ai.AiStatus.Describe(new Office.Ai.AiStatus.Snapshot(false, false, false, true, true, null, StoppedByUser: true));
-                    return (off.Short, off.Detail, false);
-                }
-                try
-                {
-                    using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(3));
-                    var (a, d) = await Office.Ai.AiStatus.CheckAsync(cts.Token);
-                    var up = Office.Ai.SuiteAiCoordinator.IsHost || await Office.Ai.RemoteLlm.IsAvailableAsync(cts.Token);
-                    return (a, d, up);
-                }
-                catch (OperationCanceledException) { return ("AI: checking…", "The AI agent did not answer within three seconds.", false); }
-            }).ConfigureAwait(true);
-            _aiState.Text = ai;
-            _aiDetail.Text = detail;
-            if (_aiToggle is not null)
-            {
-                _aiToggle.Content = running ? "Stop" : "Start";
-                AutomationProperties.SetName(_aiToggle, running ? "Stop the AI agent" : "Start the AI agent");
-            }
             await RefreshCadSyncAsync(path, cadHeld);
             if (_syncState.Text.Length == 0) _syncState.Text = SyncStatusService.Current.Text.Length > 0 ? SyncStatusService.Current.Text : "Synced";
         }
         catch (Exception ex)
         {
             // a failed look is shown, never swallowed: the page stays usable and the next tick tries again
-            _aiDetail.Text = "Could not read the state: " + ex.Message;
+            _busy.Text = "Could not read the state: " + ex.Message;
         }
         finally { _refreshing = false; }
     }
@@ -375,29 +342,4 @@ public sealed class ProjectHomePage : Page
         await RefreshAsync();
     }
 
-    async Task ToggleAiAsync()
-    {
-        if (_aiToggle is null) return;
-        _aiToggle.IsEnabled = false;
-        try
-        {
-            if ((string)_aiToggle.Content == "Stop")
-            {
-                Office.Ai.SuiteAiCoordinator.StopByUser();
-                App.MainWindow?.AiHostChanged(null);
-                AppNotify.Info("AI agent", "The AI agent is stopped.");
-            }
-            else
-            {
-                var l = Office.Ai.SuiteAiCoordinator.StartByUser();
-                App.MainWindow?.AiHostChanged(l);
-                if (l is null && !await Office.Ai.RemoteLlm.IsAvailableAsync(CancellationToken.None))
-                    AppNotify.Warning("AI agent", "The AI agent could not be started here (the port is not free, or this MynaOps only uses a host started elsewhere).");
-                else
-                    AppNotify.Success("AI agent", "The AI agent is running.");
-            }
-        }
-        finally { _aiToggle.IsEnabled = true; }
-        await RefreshAsync();
-    }
 }

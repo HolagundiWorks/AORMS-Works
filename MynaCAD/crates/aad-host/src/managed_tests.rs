@@ -163,13 +163,13 @@ fn an_unadopted_project_is_not_configured_by_the_host() {
 }
 
 #[test]
-fn a_managed_host_starts_the_ai_host_only_after_mynaops_closed() {
+fn closing_ops_never_starts_a_model_host() {
     let dir = std::env::temp_dir().join(format!("aad-opsclosed-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    // a standalone host always may
+    // External clients own the provider connection.
     let mut alone = Host::create(false);
-    assert!(alone.ai_autostart_allowed());
+    assert!(!alone.ai_autostart_allowed());
     assert_eq!(alone.ops_closed(&json!({ "closed": true }))["managed"], false);
     // a managed host may not while MynaOps runs
     let project = dir.join("house.osp");
@@ -179,8 +179,8 @@ fn a_managed_host_starts_the_ai_host_only_after_mynaops_closed() {
     let mut host = Host::create(false);
     host.set_managed(&project.to_string_lossy(), None).unwrap();
     assert!(!host.ai_autostart_allowed());
-    assert_eq!(host.ops_closed(&json!({ "closed": true }))["aiAutostart"], true);
-    assert!(host.ai_autostart_allowed());
+    assert_eq!(host.ops_closed(&json!({ "closed": true }))["aiAutostart"], false);
+    assert!(!host.ai_autostart_allowed());
     // MynaOps is back (re-attach): the host is not started by MynaCAD again
     assert_eq!(host.ops_closed(&json!({ "closed": false }))["aiAutostart"], false);
     // hostile parameters never panic and mean "not closed"
