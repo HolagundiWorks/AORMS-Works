@@ -113,7 +113,6 @@ owner. The integrated installer and any source moves wait on those answers.
 
 ## Next steps
 
-1. Storage owner reviews [WRITE-OWNERSHIP.md](WRITE-OWNERSHIP.md) and decides the Save As project ID policy.
-2. Build `BBSApp` on Windows to compile-check task 2.2, then Save once normally and once with two levels of the same name.
-3. Task 2.4 (Save As) needs the project ID decision first; The Linux part of Phase 2 is done. Next: the Windows run of 2.2 to 2.7 (build `BBSApp`, run `Office.Shared.Tests`, the manual checks in each row), then the Phase 2 exit evidence on Windows.
-4. Run 1.2 and 1.3 on a Windows machine and record the results on this page.
+1. The Windows run, in order: [WINDOWS-CHECKLIST.md](WINDOWS-CHECKLIST.md). Record each result in the task rows above.
+2. Phase 1 tasks 1.3 and 1.4 on the same machine.
+3. The release owner's answers to [LICENSING-REVIEW.md](LICENSING-REVIEW.md).
