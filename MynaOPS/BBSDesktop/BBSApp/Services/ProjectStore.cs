@@ -5,6 +5,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Text.Json.Nodes;
 using BBSApp.Services;
+using Office.Shared;
 
 namespace BBSApp.Services;
 
@@ -21,7 +22,17 @@ public sealed class ProjectStore
     public string? FilePath { get; set; }
 
     /// <summary>Set when this project lives in the shared company file; saving then writes there. Not part of the project data.</summary>
-    public bool IsDirty { get; set; }
+    public bool IsDirty
+    {
+        get => Saves.IsDirty;
+        set { if (value) Saves.MarkEdited(); else Saves.MarkClean(); }
+    }
+
+    /// <summary>
+    /// Saves of this project run one at a time and own its unsaved state (<see cref="ProjectSaveCoordinator"/>): setting <see cref="IsDirty"/> to true
+    /// records an edit, to false marks the project as matching its file (open, reset); a save clears only the edits it read.
+    /// </summary>
+    public ProjectSaveCoordinator Saves { get; } = new();
 
     /// <summary>Project identity: client, company, prepared-by, logo.</summary>
     public ProjectInfo Info { get; } = new();

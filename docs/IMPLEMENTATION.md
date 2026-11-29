@@ -41,7 +41,7 @@ the project depends on, and the gaps against the plan. The tasks below follow fr
 |---|---|---|---|
 | 2.1 | Writer inventory and owner per table | docs | Reviewed by the storage owner |
 | 2.2 | **Done for existing files.** Ops save is one revision: `project_doc` and `config.*` in one `BEGIN IMMEDIATE` transaction (`OdpFile.Batch`, `ProjectSave.Commit`); the dirty flag clears only after the commit | `Office.Shared/OdpFile.cs`, `ProjectSave.cs`, `BBSApp/Services/OpsProject.cs`, `BBSApp/MainWindow.Project.cs` | `ProjectSaveTests` (6 tests, Linux, pass). `BBSApp` not compiled: the WinUI XAML compiler only runs on Windows. Needs a Windows build and a manual Save with an invalid level list |
-| 2.3 | `ProjectSaveCoordinator` in `Office.Shared`: serializes saves per project path, owns the dirty state, and reports which part failed | `Office.Shared` | Concurrent save requests from two tasks commit in order; a failed save keeps dirty set |
+| 2.3 | **Done.** `ProjectSaveCoordinator` in `Office.Shared`: serializes saves of the open project, owns the dirty state as an edit generation (a save clears only the edits it read), coalesces a request already covered by the running save, and reports which part failed (`SavePart`, `ProjectSaveException`) | `Office.Shared/ProjectSaveCoordinator.cs`, `ProjectSave.cs`; `BBSApp/Services/ProjectStore.cs`, `MainWindow.Project.cs` | `ProjectSaveCoordinatorTests` (7) and 4 more `ProjectSaveTests` pass on Linux. `BBSApp` not compiled (Windows-only XAML compiler). Windows check: press Save twice quickly on a new project (one file picker), and Save while MynaCAD writes the file |
 | 2.4 | Save As for Ops: copy with `VACUUM INTO`, write the document into the copy, validate it (open, format, project ID policy, row counts), then switch the session | `Office.Shared`, `BBSApp` | Test: Save As carries drawing, take-off, assets, details, history and project document; a failed validation leaves the session on the old path |
 | 2.5 | Move annotated PDFs from `<name>.assets/annotated` into the `.osp` `asset` table (or record them so Save As copies them) | `BBSApp/Services/StoredAnnotatedDrawing.cs` | Save As to another folder; the annotated drawing still opens |
 | 2.6 | Failure injection: disk full, locked file, process killed between CAD's drawing commit and Ops' document commit | `Office.Shared.Tests`, `crates/engine` | Reopen the last good file and compare drawing SHA-256, estimate JSON, assets and revision |
@@ -75,5 +75,5 @@ is AGPL-3.0-or-later and MynaCAD is Apache-2.0 or MIT with clean-room rules; the
 
 1. Storage owner reviews [WRITE-OWNERSHIP.md](WRITE-OWNERSHIP.md) and decides the Save As project ID policy.
 2. Build `BBSApp` on Windows to compile-check task 2.2, then Save once normally and once with two levels of the same name.
-3. Task 2.3 (save coordinator) next on Linux.
+3. Task 2.4 (Save As) needs the project ID decision first; task 2.5 (annotated PDFs into the file) can start on Linux.
 4. Run 1.2 and 1.3 on a Windows machine and record the results on this page.

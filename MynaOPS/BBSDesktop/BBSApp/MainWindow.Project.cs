@@ -330,18 +330,35 @@ public sealed partial class MainWindow
     // ---- save
 
     /// <summary>
-    /// Save: the project document into the project file, then the Settings and Levels page values into <c>config.*</c> (one revision of their own,
-    /// nothing when nothing differs). A project that has no file yet is saved to a new project file, which is then held and adopted. Returns false
-    /// when it was not saved.
+    /// Save (docs/PROJECT-FILE.md, "Save"): one save at a time (<see cref="ProjectSaveCoordinator"/>). An existing project file gets the project
+    /// document and the Settings and Levels values in one revision, or nothing. A project that has no file yet is saved to a new project file, which is
+    /// then held and adopted. Returns false when the edits were not saved (cancelled or failed; the failure says which part).
     /// </summary>
     internal async Task<bool> SaveProjectAsync(bool quiet = false)
     {
         var store = ProjectStore.Current;
+        var outcome = await store.Saves.SaveAsync(t => SaveOnceAsync(store, t));
+        if (!outcome.Saved)
+        {
+            if (outcome.FailedPart != SavePart.Cancelled) AppNotify.Error("Save failed", outcome.Message);
+            return false;
+        }
+        if (outcome.FailedPart == SavePart.Adoption && !outcome.Coalesced) AppNotify.Error("Configuration not written", outcome.Message);
+        else if (outcome.Config is { Changed.Count: > 0 } w && !quiet && !outcome.Coalesced)
+            AppNotify.Info("Configuration", $"Project configuration revision {w.Rev} written; MynaCAD applies it.");
+        RefreshWindowTitle();
+        if (!quiet && store.FilePath is { } saved) AppNotify.Success("Saved", Path.GetFileName(saved));
+        return true;
+    }
+
+    /// <summary>The save body: runs only while no other save of the project runs. <see cref="SaveTicket.Capture"/> is called where the store is read.</summary>
+    async Task<SaveOutcome> SaveOnceAsync(ProjectStore store, SaveTicket ticket)
+    {
         var firstSave = false;
         if (string.IsNullOrEmpty(store.FilePath) || !ProjectFiles.IsOdp(store.FilePath))
         {
             var chosen = await ChooseNewProjectFileAsync();
-            if (string.IsNullOrEmpty(chosen)) return false;
+            if (string.IsNullOrEmpty(chosen)) return SaveOutcome.Cancelled;
             store.FilePath = chosen;
             store.Info.OspPath = chosen;
             firstSave = true;
@@ -351,46 +368,33 @@ public sealed partial class MainWindow
         {
             // A file that does not exist yet: the document first. A file MynaOps just made is then configured from this project's own details
             // (adoption, with its backup); a file that went missing is recreated with the document only, as before.
+            ticket.Capture();
             if (!ProjectFiles.Save(path, store.ToJson(), out var err))
+                return SaveOutcome.Failed(SavePart.File, "Nothing was saved: " + (err ?? "the project file could not be written."));
+            if (!firstSave) return SaveOutcome.Ok();
+            try
             {
-                AppNotify.Error("Save failed", err ?? "Could not save.");
-                return false;
-            }
-            store.IsDirty = false;
-            if (firstSave)
-            {
-                try
+                var opened = OpsProject.TryOpen(path);
+                if (opened.Session is not null)
                 {
-                    var opened = OpsProject.TryOpen(path);
-                    if (opened.Session is not null)
-                    {
-                        await Task.Run(() => ProjectAdoption.Adopt(path, ProjectAdoption.Propose(path).Config));
-                        OpsProject.Commit(opened.Session);
-                    }
-                }
-                catch (Exception ex) when (ex is ConfigException or InvalidOperationException or IOException or Microsoft.Data.Sqlite.SqliteException or InvalidDataException)
-                {
-                    AppNotify.Error("Configuration not written", ex.Message);
+                    await Task.Run(() => ProjectAdoption.Adopt(path, ProjectAdoption.Propose(path).Config));
+                    OpsProject.Commit(opened.Session);
                 }
             }
+            catch (Exception ex) when (ex is ConfigException or InvalidOperationException or IOException or Microsoft.Data.Sqlite.SqliteException or InvalidDataException)
+            {
+                return new SaveOutcome(true, SavePart.Adoption, "The project was saved but its configuration was not written: " + ex.Message);
+            }
+            return SaveOutcome.Ok();
         }
-        else
+        // An existing file: the document and the configuration in one transaction, or nothing. Synchronous on the UI thread, so nothing edits the
+        // store between reading its values and the commit.
+        ticket.Capture();
+        try
         {
-            // An existing file: the document and the configuration in one transaction, or nothing. Dirty clears only after the commit.
-            ProjectSaved saved;
-            try { saved = OpsProject.SaveProject(store, path); }
-            catch (Exception ex) when (ex is ConfigException or IOException or UnauthorizedAccessException or Microsoft.Data.Sqlite.SqliteException or InvalidDataException)
-            {
-                AppNotify.Error("Save failed", "Nothing was saved: " + ex.Message);
-                return false;
-            }
-            store.IsDirty = false;
-            if (saved.Config is { Changed.Count: > 0 } w && !quiet)
-                AppNotify.Info("Configuration", $"Project configuration revision {w.Rev} written; MynaCAD applies it.");
+            var saved = OpsProject.SaveProject(store, path);
+            return SaveOutcome.Ok(saved.Revision, saved.Config);
         }
-        RefreshWindowTitle();
-        if (!quiet) AppNotify.Success("Saved", Path.GetFileName(path));
-        return true;
+        catch (ProjectSaveException ex) { return SaveOutcome.Failed(ex); }
     }
-
 }

@@ -1,6 +1,6 @@
 # Project file writers and ownership
 
-Status: **inventory, Phase 2 task 2.1; gap 1 fixed by task 2.2.** Traced from source at MynaWorks 7d4e65f. No code was changed for this page. Owner decisions are marked
+Status: **inventory, Phase 2 task 2.1; gap 1 fixed by task 2.2, gap 4 by task 2.3.** Traced from source at MynaWorks 7d4e65f. No code was changed for this page. Owner decisions are marked
 **Decision**. Line references are to that revision.
 
 ## The file
@@ -61,9 +61,12 @@ route for Save As. Evidence for or against comes from task 2.6.
 2. **No Save As in MynaOps.** A save chooses a path only when the project has no `.osp` yet (341). The plan requires Save As to carry geometry,
    take-off, attachments, rates and operations records and to switch only after validating the copy. Task 2.4.
 3. **Annotated PDFs live beside the file.** A copy of the `.osp` alone loses them. Task 2.5.
-4. **No save serialization in MynaOps.** Save is invoked from the File menu, the Home page (`Views/ProjectHomePage.cs` 323), sync
-   (`MainWindow.Sync.cs` 27) and before launching MynaCAD (`MainWindow.Project.cs` 80, 136, 307). They run on the UI thread with `await`
-   points between the document write and the configuration publish, so two can interleave. Task 2.3.
+4. **No save serialization in MynaOps. Fixed (task 2.3).** Save is invoked from the File menu, the Home page, Sync now and before launching
+   MynaCAD. Every call now goes through `ProjectStore.Saves` (`Office.Shared/ProjectSaveCoordinator.cs`): one save body at a time; a request made
+   while a save runs waits, and is answered by that save when it already read every edit made before the request. `ProjectStore.IsDirty` is
+   backed by the coordinator's edit generation, so a save clears only the edits it read. A failure names its part (`SavePart`: document,
+   configuration, file, adoption) with a user-facing message. **Not routed through it:** the document write inside `OpenCreatedAsync` (a project
+   being created, before any other save can be requested).
 5. **No MynaOps autosave.** Unsaved operations edits are lost on a crash. CAD has snapshots that never touch the file. **Decision:** whether the
    shell adds an equivalent for the project document. Not in the plan; listed so it is not assumed.
 6. **`config.*` has two writers.** MynaOps publishes on Save and MynaCAD writes from its project configuration commands. In one process the shell

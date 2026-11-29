@@ -145,13 +145,12 @@ public static class OpsProject
 
     /// <summary>
     /// Save an existing project file: the project document and the Settings and Levels values in <c>config.*</c> as one revision
-    /// (<see cref="ProjectSave.Commit"/>; docs/PROJECT-FILE.md, "Save"). Throws, with nothing written, when either part cannot be written. Runs on
-    /// the UI thread so the store is not edited between taking its values and clearing its dirty flag; the caller clears the flag after this returns.
+    /// (<see cref="ProjectSave.Commit"/>; docs/PROJECT-FILE.md, "Save"). Throws <see cref="ProjectSaveException"/>, naming the part, with nothing written. Runs on
+    /// the UI thread inside <see cref="ProjectSaveCoordinator.SaveAsync"/>, which clears the edits read here once it returns.
     /// </summary>
     public static ProjectSaved SaveProject(ProjectStore store, string path)
     {
-        using var odp = OdpFile.Open(path);
-        var saved = ProjectSave.Commit(odp, store.ToJson().ToJsonString(), StoreDetailsOf(store), StoreLevels(store));
+        var saved = ProjectSave.Commit(path, store.ToJson().ToJsonString(), StoreDetailsOf(store), StoreLevels(store));
         RememberCids(store, saved.Levels);
         Services.Odp.ServedProject.NoteOwnRevision(path, saved.Revision);
         return saved;

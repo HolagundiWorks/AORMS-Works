@@ -57,7 +57,9 @@ public sealed class ProjectSaveTests : OpsFirstTestBase
         var configBefore = ProjectConfig.Read(odp).Read.Config.ToTexts();
         var twins = new[] { new StoreLevel("Ground Floor", 3000, 150, 450), new StoreLevel("ground floor", 3000, 150, 450) };
 
-        Assert.Throws<ConfigException>(() => ProjectSave.Commit(odp, "{\"name\":\"new\"}", Details(), twins));
+        var ex = Assert.Throws<ProjectSaveException>(() => ProjectSave.Commit(odp, "{\"name\":\"new\"}", Details(), twins));
+        Assert.Equal(SavePart.Configuration, ex.Part);
+        Assert.StartsWith("Nothing was saved", ex.Message);
 
         Assert.Equal(before, odp.Revision());
         Assert.Equal("{\"name\":\"old\"}", odp.ProjectDoc());
@@ -122,5 +124,45 @@ public sealed class ProjectSaveTests : OpsFirstTestBase
         var before = odp.Revision();
         Assert.Throws<InvalidOperationException>(() => odp.Batch(() => odp.Batch(() => odp.SetProjectDoc("{}"))));
         Assert.Equal(before, odp.Revision());
+    }
+
+    [Fact]
+    public void A_document_that_is_not_json_is_the_document_part()
+    {
+        var path = Project();
+        using var odp = OdpFile.Open(path);
+        var before = odp.Revision();
+        var ex = Assert.Throws<ProjectSaveException>(() => ProjectSave.Commit(odp, "{not json", Details(), Array.Empty<StoreLevel>()));
+        Assert.Equal(SavePart.Document, ex.Part);
+        Assert.Equal(before, odp.Revision());
+    }
+
+    [Fact]
+    public void A_missing_file_is_the_file_part()
+    {
+        var ex = Assert.Throws<ProjectSaveException>(() => ProjectSave.Commit(Path.Combine(Dir, "gone.osp"), "{}", Details(), Array.Empty<StoreLevel>()));
+        Assert.Equal(SavePart.File, ex.Part);
+        Assert.Contains("no longer there", ex.Message);
+    }
+
+    [Fact]
+    public void A_file_another_program_is_writing_is_the_file_part_and_nothing_is_written()
+    {
+        var path = Project();
+        using var holder = new Microsoft.Data.Sqlite.SqliteConnection(new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder { DataSource = path, Pooling = false }.ToString());
+        holder.Open();
+        using (var begin = holder.CreateCommand()) { begin.CommandText = "BEGIN IMMEDIATE"; begin.ExecuteNonQuery(); }   // holds the write lock
+        long before;
+        using (var odp = OdpFile.Open(path))
+        {
+            before = odp.Revision();
+            var ex = Assert.Throws<ProjectSaveException>(() => ProjectSave.Commit(odp, "{}", Details(), Array.Empty<StoreLevel>()));   // waits the 5 s timeout
+            Assert.Equal(SavePart.File, ex.Part);
+            Assert.Contains("another program", ex.Message);
+        }
+        using (var rollback = holder.CreateCommand()) { rollback.CommandText = "ROLLBACK"; rollback.ExecuteNonQuery(); }
+        using var after = OdpFile.Open(path);
+        Assert.Equal(before, after.Revision());
+        Assert.Null(after.ProjectDoc());
     }
 }
