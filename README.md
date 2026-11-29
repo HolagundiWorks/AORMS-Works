@@ -13,4 +13,4 @@ MynaWorks brings the drafting, quantity and estimating projects into one Windows
 
 Clone this repository once. Keep the three component directories side by side so their project references resolve. Run each component’s build commands from its directory. Its developer instructions, licenses and notices are included there. Rebuild the viewport probe with PowerShell using ./prototype/build.ps1.
 
-The imported Git histories are reachable from main. The original component workflows are retained under their component directories. GitHub Actions discovers workflows at the repository root, so these archived definitions do not run automatically here.
+The imported Git histories are reachable from main. The original component workflows are retained under their component directories. GitHub Actions discovers workflows at the repository root, so these archived definitions do not run automatically here. The repository's own workflow, `.github/workflows/mynaworks-ci.yml`, checks the source layout (`tools/check-layout.sh`) and, on Windows x64, builds the CAD host, runs the three .NET test projects and builds the MynaOps shell with the host beside it.

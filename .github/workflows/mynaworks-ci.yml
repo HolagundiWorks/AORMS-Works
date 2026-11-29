@@ -1,0 +1,82 @@
+# MynaWorks repository CI (docs/IMPLEMENTATION.md, "Where work can be verified"; docs/WINDOWS-CHECKLIST.md, sections 1 and 2).
+# The component workflows under MynaCAD/.github and MynaOPS/.github are archived and do not run at the repository root; this one does.
+#   layout:  the source layout keeps the licences apart (docs/LICENSING-REVIEW.md, question 5).
+#   windows: the CAD host, the three .NET test projects (including the Windows-only tests that fail on Linux), and the MynaOps shell built with
+#            the host beside it (the WinUI XAML compiler runs only on Windows).
+# Manual checks in the running shell (WINDOWS-CHECKLIST.md, section 3) are not automated here.
+name: MynaWorks CI
+
+on:
+  push:
+    branches: [main, "claude/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mynaworks-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+
+jobs:
+  layout:
+    name: source layout and licences
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: MynaCAD and MynaUI carry no AGPL code and no MynaOps references
+        run: bash tools/check-layout.sh
+
+  windows:
+    name: CAD host, .NET tests, MynaOps shell (Windows x64)
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: MynaCAD
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Build the CAD host (aad_host.dll)
+        working-directory: MynaCAD
+        run: cargo build --release --locked -p aad-host
+
+      - name: Office.Shared tests
+        working-directory: MynaOPS/BBSDesktop
+        run: dotnet test Office.Shared.Tests --logger "trx;LogFileName=office-shared.trx" --results-directory ${{ github.workspace }}/test-results
+      - name: BBSApp logic tests (import, quantities, estimate)
+        if: success() || failure()
+        working-directory: MynaOPS/BBSDesktop
+        run: dotnet test BBSApp.Logic.Tests --logger "trx;LogFileName=bbsapp-logic.trx" --results-directory ${{ github.workspace }}/test-results
+      - name: AQC.CadImport tests
+        if: success() || failure()
+        working-directory: MynaOPS/BBSDesktop
+        run: dotnet test AQC.CadImport.Tests --logger "trx;LogFileName=cadimport.trx" --results-directory ${{ github.workspace }}/test-results
+
+      - name: Build the MynaOps shell with the CAD host beside it
+        if: success() || failure()
+        working-directory: MynaOPS/BBSDesktop
+        shell: pwsh
+        run: |
+          $dll = Join-Path $env:GITHUB_WORKSPACE 'MynaCAD/target/release/aad_host.dll'
+          if (-not (Test-Path $dll)) { throw "aad_host.dll was not built" }
+          dotnet build BBSApp/BBSApp.csproj -c Release -p:Platform=x64 -p:WindowsPackageType=None "-p:MynaWorksCadHost=$dll"
+
+      - name: Keep the test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: test-results/
+          if-no-files-found: ignore

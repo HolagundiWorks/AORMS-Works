@@ -3,6 +3,9 @@
 Everything implemented on Linux (2026-11-29) that still needs a Windows x64 machine, in the order to run it. Each item names the task in
 [IMPLEMENTATION.md](IMPLEMENTATION.md) and the expected result. Record results in that page's task rows.
 
+Sections 1 and 2 (without MynaCAD's own `cargo xtask ci`) also run in the repository's CI on a Windows runner,
+`.github/workflows/mynaworks-ci.yml`; its results stand in for them when it passes. Section 3 is manual.
+
 ## 1. Build
 
 1. MynaCAD host: from `MynaCAD`, `cargo build --release -p aad-host` (gives `target/release/aad_host.dll`).

@@ -15,6 +15,9 @@ roadmap.
 | `BBSApp` import, quantities and estimate logic (`BBSApp.Logic.Tests`, the files linked for net8.0) | `dotnet test BBSApp.Logic.Tests`: 11 of 11 pass | Yes |
 | `BBSApp` WinUI shell, `O.Ui`, `bbs_engine.dll` | Not buildable (the XAML compiler is a Windows program). A partial C# check is possible: compile `BBSApp/**/*.cs` and `O.Ui/**/*.cs` against the Windows App SDK reference assemblies with `EnableWindowsTargeting` and no XAML; only the XAML-generated names fail (2026-11-29: 1005 such errors, none in the files changed for 2.2 to 2.7; a planted error in `MainWindow.Project.cs` was reported) | Yes |
 
+The repository's CI (`.github/workflows/mynaworks-ci.yml`) runs the Windows part on a hosted Windows x64 runner: the CAD host build, the three
+.NET test projects and the MynaOps shell build with the host beside it, plus the source-layout check (`tools/check-layout.sh`) on Linux.
+
 The Linux results above were run on .NET SDK 8 and Rust 1.97 on 2026-11-29. Phase 2 storage work in `Office.Shared` and `aad-odp`, and the
 Phase 4 matching rules in `AQC.CadImport`, can be developed and tested without Windows. Everything that touches a window, a DLL or the shell's
 dispatcher requires a Windows run before its task is marked done.
