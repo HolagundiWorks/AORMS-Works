@@ -17,5 +17,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Office.Shared\Office.Shared.csproj" />
     <ProjectReference Include="..\Office.Ai\Office.Ai.csproj" />
+    <!-- Built beside the tests so FailureInjectionTests can start and kill it. -->
+    <ProjectReference Include="..\Office.Shared.CrashChild\Office.Shared.CrashChild.csproj" />
   </ItemGroup>
 </Project>

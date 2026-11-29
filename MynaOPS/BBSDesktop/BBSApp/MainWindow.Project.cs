@@ -396,11 +396,22 @@ public sealed partial class MainWindow
                 }
             }
             ticket.Capture();
-            if (!ProjectFiles.Save(path, store.ToJson(), out var err))
+            if (firstSave)
             {
-                if (move is not null) AnnotatedStore.Undo(store, move);
-                return SaveOutcome.Failed(SavePart.File, "Nothing was saved: " + (err ?? "the project file could not be written."));
+                // A new project file, never written into a file already at that name: that one is kept as a backup and replaced.
+                var json = store.ToJson().ToJsonString();
+                ProjectFirstSaved made;
+                try { made = await Task.Run(() => ProjectFirstSave.Write(path, Path.GetFileNameWithoutExtension(path), json)); }
+                catch (ProjectSaveException ex)
+                {
+                    if (move is not null) AnnotatedStore.Undo(store, move);
+                    return SaveOutcome.Failed(ex);
+                }
+                Services.Odp.ServedProject.NoteOwnRevision(path, made.Revision);
+                if (made.ReplacedBackup is { } b) AppNotify.Info("Save", $"The file that was replaced is kept as {Path.GetFileName(b)}.");
             }
+            else if (!ProjectFiles.Save(path, store.ToJson(), out var err))
+                return SaveOutcome.Failed(SavePart.File, "Nothing was saved: " + (err ?? "the project file could not be written."));
             if (move is not null)
             {
                 var left = AnnotatedFolder.Commit(move);

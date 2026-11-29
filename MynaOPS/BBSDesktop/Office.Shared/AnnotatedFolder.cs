@@ -45,6 +45,9 @@ public static class AnnotatedFolder
         return Convert.ToHexString(SHA256.HashData(f));
     }
 
+    /// <summary>The SHA-256 of a text's UTF-8 bytes, lower-case hex (as <see cref="OdpDrawing.Sha256"/> stores it).</summary>
+    public static string HashText(string text) => Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(text))).ToLowerInvariant();
+
     /// <summary>
     /// Copy every file to <paramref name="toFolder"/> under its own name and check the copy's hash. A file that is missing or does not match its recorded
     /// hash is skipped and keeps its path. A target that already holds the same bytes is reused; one that holds other bytes gets a numbered name. On an

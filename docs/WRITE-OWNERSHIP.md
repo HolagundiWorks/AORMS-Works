@@ -77,10 +77,21 @@ route for Save As. Evidence for or against comes from task 2.6.
 6. **`config.*` has two writers.** MynaOps publishes on Save and MynaCAD writes from its project configuration commands. In one process the shell
    should be the only publisher.
 
-7. **A first save to an existing file writes into it (pre-existing, not changed).** When a project without a `.osp` is saved (Save, or Save as
-   of such a project) and the user picks a file that already exists, the picker asks to replace it, but `ProjectFiles.Save` opens that file and
-   writes this project's record into it, keeping its drawing and take-off. **Decision:** replace the file (backup, then a new file), or refuse
-   an existing file for a first save.
+7. **A first save to an existing file wrote into it. Fixed (owner decision 2026-11-29: replace with a backup).** When a project without a
+   `.osp` is saved (Save, or Save as of such a project) to a file that already exists, a fresh project file is written under a temporary name
+   beside it, the existing file is kept as a `before-replace` backup in its `.backups` folder, and the new file is renamed over it. Refused while
+   the existing file is open in another program. `Office.Shared/ProjectFirstSave.cs`.
+
+## Failure injection results (task 2.6)
+
+| Failure | What the file holds afterwards |
+|---|---|
+| MynaOps killed inside its save transaction | The last good project: revision, record, drawing, take-off and assets unchanged; the next save succeeds at once |
+| Drawing write committed, then MynaOps killed inside its save | The new drawing (its revision only) and the record as last saved; the unsaved record is not partly in the file |
+| Killed inside Save as, after the copy is written | The original and the chosen name unchanged; the dead process's temporary copy is removed by the next Save as of that name |
+| Killed inside a first save over an existing file | The existing file whole; no backup made yet |
+| Killed just before the rename over a file a killed writer left with its log | The old file whole, including what was only in its log (the log is folded in before it is removed) |
+| Disk full (SQLite page limit) during a save | Nothing written; "the disk is full"; a retry with space succeeds |
 
 ## What was run
 

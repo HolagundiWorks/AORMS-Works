@@ -39,6 +39,18 @@ public sealed partial class OdpFile
     }
 
     /// <summary>
+    /// Failure-injection tests only: cap the file at its current size plus <paramref name="extraPages"/> pages on this connection
+    /// (<c>PRAGMA max_page_count</c>), so a write that needs more fails as a full disk does (<c>SQLITE_FULL</c>).
+    /// </summary>
+    internal void LimitPagesForTest(long extraPages)
+    {
+        using var cmd = Command("PRAGMA page_count");
+        var count = Convert.ToInt64(cmd.ExecuteScalar(), System.Globalization.CultureInfo.InvariantCulture);
+        using var set = Command($"PRAGMA max_page_count = {count + Math.Max(0, extraPages)}");
+        set.ExecuteNonQuery();
+    }
+
+    /// <summary>
     /// Fold the write-ahead log into the file and truncate it (<c>PRAGMA wal_checkpoint(TRUNCATE)</c>). Returns false when another connection kept it
     /// from finishing (a reader is open); the file is still sound.
     /// </summary>

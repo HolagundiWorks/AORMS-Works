@@ -37,11 +37,9 @@ public static class ProjectSaveAs
         if (ProjectLease.IsHeld(source, ProjectLease.AppCad))
             throw new ProjectSaveException(SavePart.File, "Nothing was saved: MynaCAD has this project open. Close it in MynaCAD, then use Save as.");
         openCheck ??= p => ProjectDatabase.OpenElsewhere(p);
-        CheckTarget(target, openCheck);
+        ProjectFilePlace.CheckTarget(target, openCheck);
 
-        var folder = System.IO.Path.GetDirectoryName(target) ?? throw new ProjectSaveException(SavePart.File, "Nothing was saved: the chosen file has no folder.");
-        var tmp = System.IO.Path.Combine(folder, $".{System.IO.Path.GetFileNameWithoutExtension(target)}.{Environment.ProcessId}.saveas-tmp");
-        RemoveFile(tmp);
+        var tmp = ProjectFilePlace.TempFor(target, "saveas");
         try
         {
             // ---- copy: one consistent state of the original, counted before and after so a write during the copy is caught
@@ -63,50 +61,20 @@ public static class ProjectSaveAs
             using (var odp = OdpFile.Open(tmp))
                 saved = ProjectSave.Commit(odp, projectJson, details, levels);
             afterWrite?.Invoke(tmp);
-            Settle(tmp);
+            ProjectFilePlace.Settle(tmp);
 
             // ---- check the copy before it takes the name
             Check(tmp, projectId, counts, projectJson);
 
             // ---- take the name
-            CheckTarget(target, openCheck);
-            string? backup = null;
-            if (File.Exists(target))
-            {
-                backup = ProjectDatabase.Backup(target, "before-save-as");
-                RemoveFile(target + "-wal");          // folded into the backup; a stale log must not be read against the new file
-                RemoveFile(target + "-shm");
-            }
-            File.Move(tmp, target, overwrite: true);
-            RemoveSidecars(tmp);
+            var backup = ProjectFilePlace.Place(tmp, target, "before-save-as", openCheck);
             return new ProjectSavedAs(target, saved, backup);
         }
         catch (Exception ex) when (ProjectSaveException.Expected(ex))
         {
-            RemoveFile(tmp);
-            RemoveSidecars(tmp);
+            ProjectFilePlace.RemoveWithSidecars(tmp);
             throw ProjectSaveException.From(ex);
         }
-    }
-
-    static void CheckTarget(string target, Func<string, OpenElsewhereResult> openCheck)
-    {
-        if (!File.Exists(target)) return;
-        if (openCheck(target) is { IsOpen: true } held)
-            throw new ProjectSaveException(SavePart.File, $"Nothing was saved: {System.IO.Path.GetFileName(target)} is open in {held.Who ?? "another program"}. Close it there or choose another name.");
-    }
-
-    /// <summary>Fold the copy's log into it so the rename moves one complete file.</summary>
-    static void Settle(string tmp)
-    {
-        SqliteConnection.ClearAllPools();
-        if (File.Exists(tmp + "-wal") && new FileInfo(tmp + "-wal").Length > 0)
-        {
-            using var odp = OdpFile.Open(tmp);
-            if (!odp.Checkpoint()) throw new ProjectSaveException(SavePart.File, "Nothing was saved: the copy could not be completed (its log could not be folded in).");
-        }
-        SqliteConnection.ClearAllPools();
-        RemoveSidecars(tmp);
     }
 
     static void Check(string tmp, string projectId, Dictionary<string, long> counts, string projectJson)
@@ -126,7 +94,7 @@ public static class ProjectSaveAs
         }
         if (ProjectDatabase.IntegrityCheck(tmp) is { Count: > 0 } problems) throw Bad("SQLite integrity check: " + problems[0]);
         SqliteConnection.ClearAllPools();
-        RemoveSidecars(tmp);
+        ProjectFilePlace.RemoveSidecars(tmp);
     }
 
     static Dictionary<string, long> Counts(SqliteConnection db)
@@ -170,18 +138,5 @@ public static class ProjectSaveAs
         cmd.CommandText = sql;
         foreach (var (n, v) in args) cmd.Parameters.AddWithValue(n, v);
         cmd.ExecuteNonQuery();
-    }
-
-    static void RemoveSidecars(string path)
-    {
-        RemoveFile(path + "-wal");
-        RemoveFile(path + "-shm");
-        RemoveFile(path + "-journal");
-    }
-
-    static void RemoveFile(string path)
-    {
-        try { if (File.Exists(path)) File.Delete(path); }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
     }
 }
