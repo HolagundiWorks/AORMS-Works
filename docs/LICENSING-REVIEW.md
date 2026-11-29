@@ -1,0 +1,43 @@
+# Licensing review: inventory for the integrated product
+
+Status: **inventory, roadmap item 6 ("start licensing review during milestone 1 before moving source between repositories").** This page records
+the licences as the repository declares them and the questions they raise for a combined MynaWorks installer. It is not legal advice; the release
+owner resolves the questions (plan, "Release ownership").
+
+## Components
+
+| Component | Licence (as declared) | Where declared |
+|---|---|---|
+| MynaCAD (engine, `aad_host.dll`, `aad-cli`, CAD WinUI shell) | MIT OR Apache-2.0 | `MynaCAD/Cargo.toml` (`license`), `LICENSE-MIT`, `LICENSE-APACHE`, `NOTICE`, `ATTRIBUTION.md` |
+| MynaCAD's Rust dependencies | 544 packages, all on MynaCAD's allow list; GPL, LGPL and AGPL never allowed | `MynaCAD/THIRD_PARTY_LICENSES.md`, checked by `cargo xtask licenses` (run 2026-11-29: passes, file unchanged) |
+| MynaOps (shell `BBSApp`, `Office.Shared`, `AQC.CadImport`, `bbs_engine.dll`) | AGPL-3.0-or-later, or a commercial licence from Human Centric Works that lifts the AGPL obligations | `MynaOPS/LICENSE`, `MynaOPS/LICENSING.md`, SPDX headers |
+| MynaUI (`O.Ui`, shared WinUI library) | MIT | `MynaUI/LICENSE` |
+| MynaOps NuGet dependencies | Microsoft.WindowsAppSDK, Microsoft.Windows.SDK.BuildTools, Microsoft.Data.Sqlite, SQLitePCLRaw.bundle_e_sqlite3, CommunityToolkit.WinUI (DataGrid 7.1.2; Segmented, SettingsControls, Sizers 8.2), **QuestPDF 2025.7.1** | `BBSApp.csproj`, `O.Ui.csproj`; `MynaOPS/NOTICE` names QuestPDF with "Community terms may apply" |
+
+## How they combine in MynaWorks
+
+The MynaWorks window is the MynaOps shell (`BBSApp`, AGPL). It loads MynaCAD's `aad_host.dll` (MIT OR Apache-2.0) through its C ABI and uses
+MynaUI (MIT). Permissively licensed parts can be distributed inside an AGPL program; the AGPL then governs the shell as distributed, with its
+source obligations, unless the commercial licence applies.
+
+The rule that matters for the source layout is the other direction: **MynaCAD must never contain or link AGPL code** (MynaCAD CLAUDE.md,
+"Clean-room"; enforced for Rust dependencies by `cargo xtask licenses`), and MynaOps' CLAUDE.md forbids copying code between MynaOps and MynaCAD
+(only the file contract is shared). In this repository both live side by side, so the risk is a move or copy of MynaOps code into `MynaCAD/`.
+
+**This session's changes against those rules.** Every code change of the MynaWorks work so far is under `MynaOPS/` (AGPL) or `docs/`. No file
+under `MynaCAD/` was changed. The shell's `ProjectDrafting.cs` declares the host's C functions from their signatures in
+`MynaCAD/crates/aad-host/src/ffi.rs` (calling an ABI); it does not copy MynaCAD's C# shell code.
+
+## Questions for the release owner
+
+1. **Licence of the MynaWorks installer.** With the shell AGPL, the installer distributes an AGPL program: is it released under the AGPL (with
+   the corresponding source offered), under the commercial licence, or both, as MynaOps is today?
+2. **QuestPDF.** Its Community licence depends on the licensee's annual revenue; above the threshold a paid licence is required. Which licence
+   covers MynaWorks' distribution and its users? (`MynaOPS/NOTICE` already flags it.)
+3. **MynaCAD inside an AGPL product.** MynaCAD stays MIT OR Apache-2.0 on its own. Confirm that shipping `aad_host.dll` inside the MynaWorks
+   installer needs only its notices (`NOTICE`, `ATTRIBUTION.md`, `THIRD_PARTY_LICENSES.md`) and that the standalone MynaCAD packages are
+   unchanged.
+4. **One notices file.** The installer needs the three components' notices together with the NuGet and Rust third-party lists; who generates it,
+   and from which sources (`cargo xtask licenses` covers Rust only)?
+5. **Repository rule.** Add a CI check that fails when a file under `MynaCAD/` carries an AGPL SPDX header or references a MynaOps project, so
+   the source layout cannot drift (the archived component workflows do not run at the repository root, README).

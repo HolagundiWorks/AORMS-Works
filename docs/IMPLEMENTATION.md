@@ -106,8 +106,10 @@ footings), which a wall-only case does not reach.
 
 ## Phases 5 and 6
 
-Module migration and release qualification are scheduled after the first user milestone. Licensing review starts now (roadmap item 6): MynaOps
-is AGPL-3.0-or-later and MynaCAD is Apache-2.0 or MIT with clean-room rules; the integrated installer and any source moves wait on that review.
+Module migration and release qualification are scheduled after the first user milestone. Licensing review started (roadmap item 6):
+[LICENSING-REVIEW.md](LICENSING-REVIEW.md) inventories the licences (MynaOps AGPL-3.0-or-later or commercial; MynaCAD MIT OR Apache-2.0 with
+clean-room rules, `cargo xtask licenses` passing; MynaUI MIT; QuestPDF's revenue-dependent licence) and lists five questions for the release
+owner. The integrated installer and any source moves wait on those answers.
 
 ## Next steps
 
