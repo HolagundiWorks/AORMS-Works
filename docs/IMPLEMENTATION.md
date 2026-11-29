@@ -27,11 +27,10 @@ dispatcher requires a Windows run before its task is marked done.
 | 1.2 | Scratch drafting preview in the Ops shell (`BBSApp/Views/DraftingPreview.cs`) | Builds on .NET SDK 8.0.428; not run with a live DLL | Draw, switch to Home and back, resize, close; at 100% and 150% |
 | 1.3 | Baseline builds of both shells on one machine; record revisions and toolchains | Pending | Build log and version table committed to this page |
 | 1.4 | Choose one Windows App SDK version (CAD 1.6.250205002, Ops 1.6.250108002) | Pending, after 1.3 | Both shells build and run on the chosen version |
-| 1.5 | Graphics-failure path: keep the project usable, show the error in Drafting, allow Retry | Not started | Force `aad_host_embed` failure; Retry succeeds after the cause is removed |
+| 1.5 | Graphics-failure path: keep the project usable, show the error in Drafting with the engine's reason (`aad_host_last_error`), and offer **Retry**, which destroys the failed host and starts a new one. Leaving Drafting and closing the window behave as before | Code done, not run (`BBSApp/Views/DraftingPreview.cs`) | Force an `aad_host_embed` failure (for example a missing or wrong-architecture `aad_host.dll`); Drafting shows the reason and Retry; navigate to other pages and save meanwhile; add the DLL and Retry succeeds |
 | 1.6 | Handle and memory counts across 50 show/hide and 20 create/destroy cycles | Not started | No sustained growth in GDI/USER handles or private bytes |
 
-`DraftingPreview` currently disposes the host on any error, so there is no retry. Task 1.5 replaces that with a retained error state and a Retry
-button. The preview uses its own scratch drawing; binding it to the open project belongs to Phase 3 after the session work in Phase 2.
+`DraftingPreview` used to dispose itself on any error, with no way back; task 1.5 keeps it alive in a failed state with a Retry button. The preview uses its own scratch drawing; binding it to the open project belongs to Phase 3 after the session work in Phase 2.
 
 ## Phase 2: one session saves the project
 
