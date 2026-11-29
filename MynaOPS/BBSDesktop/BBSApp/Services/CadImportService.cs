@@ -41,9 +41,13 @@ public static class CadImportService
     /// <summary>Which AQC level each of the take-off's levels would be imported into (the importer's own mapping; nothing is changed).</summary>
     public static IReadOnlyDictionary<string, TakeoffLevels.AqcLevel> AqcLevels(BridgeFile file) => TakeoffLevels.AqcLevels(file, BuildModel(ProjectStore.Current));
 
-    /// <summary>Applies the plan to the open project. One undo step via <see cref="Undo"/>.</summary>
+    /// <summary>
+    /// Applies the plan to the open project. One undo step via <see cref="Undo"/>. A plan with nothing to add or update changes nothing and is not an
+    /// undo step, so the last real import stays undoable (MynaOps docs/AADT.md, rule 9).
+    /// </summary>
     public static void Apply(Prepared p)
     {
+        if (!p.Plan.HasChanges) return;
         var undo = CadImporter.Apply(p.Plan, p.Model);
         WriteBack(ProjectStore.Current, p.Model);
         _undo = () => { undo(); WriteBack(ProjectStore.Current, p.Model); ProjectStore.Current.Notify(); };

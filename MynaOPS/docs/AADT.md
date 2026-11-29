@@ -48,8 +48,12 @@ Read the spec before changing the importer. The rules that matter most:
 5. **Never import** plaster, painting, skirting, shuttering, rebar, PCC, earthwork or waterproofing. They are not in the file. AQC derives the first four and owns the bar schedules.
 6. **Never touch** a row whose `source` is not this drawing's, or a row AQC derives (`source` starting `auto_`). A row in AQC that has this `source` but is no longer in the file is **not deleted**: list it for the user to decide.
 7. **Wall thickness:** a thickness of 120 mm or less is measured by AQC as its 110 mm wall, so the plugin's 4.5 in partition (114.3 mm) lands there. Do not change that rule for imports.
+   A measured thickness is kept as measured when the project is saved and opened again: the masonry sheet's "Wall build" label follows the row's
+   unit and thickness, and is left empty when no build in the list matches (a 200 mm brick wall, say). Only choosing a build in the sheet changes
+   the thickness. Before 2026-11-29 opening a project snapped such a wall to the first build of its unit (brick to 230 mm), which changed its
+   quantity and made later imports treat it as edited in AQC (`MasonryWallBuild.EnsureWallBuild`; test `WallToEstimateTests` in `BBSApp.Logic.Tests`).
 8. **Marks.** New rows get AQC's own `NextMark` marks (`MW-Lvl1-001`). Door and window marks are the plugin's standard marks (D1 800, D2 900, D3 1200; W1 600, W2 900, W3 1200, W4 1500, W5 2000; V1 600, a ventilator being a window).
-9. **The user sees a preview first** (adds, updates, unchanged, skipped, with reasons), and the whole import is one undo step. Nothing is written before the user accepts.
+9. **The user sees a preview first** (adds, updates, unchanged, skipped, with reasons), and the whole import is one undo step. Nothing is written before the user accepts. An import that changes nothing (all unchanged) is not an undo step: the last real import stays undoable.
 
 ## What is built in AQC, and what is next
 

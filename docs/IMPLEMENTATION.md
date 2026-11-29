@@ -12,6 +12,7 @@ roadmap.
 | `aad_host.dll`, swap chain, Win32 child window | No | Yes |
 | `Office.Shared` (.osp, session, lease, config, adoption) | `dotnet test Office.Shared.Tests`: 249 of 265 pass; the 16 failures are Windows-only (named mutexes, `C:\` path hashing, `powershell.exe`, CRLF fixture) | Yes |
 | `AQC.CadImport` (take-off import, matching) | `dotnet test AQC.CadImport.Tests`: 110 of 110 pass | Yes |
+| `BBSApp` import, quantities and estimate logic (`BBSApp.Logic.Tests`, the files linked for net8.0) | `dotnet test BBSApp.Logic.Tests`: 11 of 11 pass | Yes |
 | `BBSApp` WinUI shell, `O.Ui`, `bbs_engine.dll` | Not buildable (the XAML compiler is a Windows program). A partial C# check is possible: compile `BBSApp/**/*.cs` and `O.Ui/**/*.cs` against the Windows App SDK reference assemblies with `EnableWindowsTargeting` and no XAML; only the XAML-generated names fail (2026-11-29: 1005 such errors, none in the files changed for 2.2 to 2.7; a planted error in `MainWindow.Project.cs` was reported) | Yes |
 
 The Linux results above were run on .NET SDK 8 and Rust 1.97 on 2026-11-29. Phase 2 storage work in `Office.Shared` and `aad-odp`, and the
@@ -61,9 +62,30 @@ Starts after the Phase 1 and Phase 2 gates. First tasks, for scheduling only:
 ## Phase 4: wall to estimate
 
 The acceptance numbers are fixed by the plan: 4 × 3 × 0.20 m gives 2.40 m³; at 5,000 per m³ the line is 12,000; length 5 m gives 3.00 m³ and
-15,000; a repeated import keeps one line. The import side (`AQC.CadImport`, `OspTakeoff`) can get a fixture test on Linux before the GUI exists:
-build an `.osp` with one wall take-off row, import it twice, and assert one row with the expected quantity. The pricing side depends on
-`bbs_engine.dll` and needs Windows.
+15,000; a repeated import keeps one line; undoing the approved update gives the previous estimate while the drawing stays revised.
+
+| # | Task | Where | Check |
+|---|---|---|---|
+| 4.1 | **Done.** Test the shell's import and estimate logic without Windows: `BBSApp.Logic.Tests` compiles `BBSApp/Services`, `BBSApp/Models` and `Branding.cs` for net8.0 (linked, not copied), leaving out the files that need WinUI, Windows APIs or QuestPDF | `BBSDesktop/BBSApp.Logic.Tests` | Builds on Linux with no errors and runs in `dotnet test` (2026-11-29) |
+| 4.2 | **Done on Linux.** The worked acceptance case end to end: an `.osp` with one wall recorded the way MynaCAD records it (`takeoff_header`, `takeoff_row`), read through `OdpTakeoffAdapter` and `OspTakeoff`, previewed (`CadImportService.Prepare`), approved (`Apply`), priced (`EstimateCalculator.Build`) | `BBSApp.Logic.Tests/WallToEstimateTests.cs` | 2.40 m³ and 12,000; preview of 5 m shows one update; 3.00 m³ and 15,000 at the same rate; repeated import changes nothing; undo gives 12,000 and the file still holds 5 m; save and reopen keeps one priced line |
+| 4.3 | **Done on Linux.** The plan's further cases: a second drawing with the same local reference, a deleted source item, drawing units, an opening deduction | same | Each update reaches its own item exactly once; a deleted item is reported and its row kept; a take-off not in millimetres is refused, never misread; a door in the wall deducts its area |
+| 4.4 | Notify the session of a committed take-off revision and keep stale measurements visible (plan, Phase 4) | `BBSApp` | Windows, with the drafting view in the shell (Phase 3) |
+
+Results (2026-11-29, `BBSApp.Logic.Tests`: 7 in `WallToEstimateTests` and 4 in `MasonryWallBuildTests`, all passing). Two defects were found by the
+acceptance case and fixed; each test failed before its fix:
+
+- **Reopening a project changed measured wall thicknesses.** `MasonryWallBuild.EnsureWallBuild` snapped a wall whose unit and thickness are not in
+  the "Wall build" list to the first build of its unit, so the plan's 200 mm brick wall came back as 230 mm (5 m: 17,250 instead of 15,000), and
+  later imports treated the row as edited in MynaOps. A thickness that is present is now kept; the label follows it or is empty.
+- **A repeated import replaced the undo step.** `CadImportService.Apply` made an undo step even for an import that changed nothing, so the plan's
+  sequence (approve the update, repeat the import, undo the update) undid nothing. An import without changes is now not an undo step.
+
+**Decision needed:** `ProjectStore.Reset` (and so a project the wizard creates) seeds sample members: masonry wall `MW1` on the plinth, sample
+columns, beams and slabs. They are priced with the rest, so a new project's estimate is not only what was measured (the plan's "expect one priced
+line"). Keep the samples, drop them for projects created in the wizard, or mark them as samples. The tests clear them.
+
+Pricing uses the C# estimate (`EstimateCalculator`, `CivilBoqCalculator`); `bbs_engine.dll` is only called for reinforcement (columns, beams, slabs,
+footings), which a wall-only case does not reach.
 
 ## Phases 5 and 6
 

@@ -60,10 +60,31 @@ public static class MasonryWallBuild
         return DefaultLabel;
     }
 
+    /// <summary>
+    /// Give a row its "Wall build" label when it is read or made. A row without a thickness gets the build its label or unit names (or the
+    /// default). A row with a thickness keeps it, and its unit, as they are (an imported wall is measured, MynaOps docs/AADT.md, rule 7): the label
+    /// is the build that matches them, or none when no build in <see cref="Catalog"/> does. Only choosing a build (<see cref="Apply"/>) changes the
+    /// thickness.
+    /// </summary>
     public static void EnsureWallBuild(Dictionary<string, string> row)
     {
-        string label = FromRow(row);
-        Apply(row, label);
+        if (!(row.TryGetValue("thickness", out var t)
+              && double.TryParse(t, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var mm) && mm > 0))
+        {
+            Apply(row, FromRow(row));
+            return;
+        }
+        if (!row.TryGetValue("unit_type", out var u) || string.IsNullOrWhiteSpace(u)) row["unit_type"] = u = "Brick";
+        var match = Catalog.FirstOrDefault(o => o.UnitType.Equals(u.Trim(), StringComparison.OrdinalIgnoreCase)
+            && double.TryParse(o.ThicknessMm, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var c)
+            && Math.Abs(c - mm) < 0.5);
+        if (match is null)
+        {
+            row.Remove("wall_build");
+            return;
+        }
+        row["wall_build"] = match.Label;
+        if (!string.IsNullOrEmpty(match.BlockSize) && (!row.TryGetValue("block_size", out var b) || string.IsNullOrWhiteSpace(b))) row["block_size"] = match.BlockSize;
     }
 
     public static Option? Find(string? label)
