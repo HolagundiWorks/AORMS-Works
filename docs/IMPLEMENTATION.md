@@ -53,7 +53,7 @@ Decided 2026-11-29: Save As keeps `meta.project_id` (a moved project, not a copy
 
 Starts after the Phase 1 and Phase 2 gates. First tasks, for scheduling only:
 
-1. Inventory every Ops page and CAD command that a workspace must expose; record it here as a table before moving any page.
+1. **Done (inventory).** Every Ops page and CAD command a workspace must expose, the shortcuts that collide, and the integrations to keep: [WORKSPACE-INVENTORY.md](WORKSPACE-INVENTORY.md), with five owner decisions.
 2. Bind the drafting view to the session's project path through `aad_host_set_managed` / `aad_host_open_managed_start` instead of a scratch drawing.
 3. Keyboard routing: Escape to `aad_host_cancel` while the canvas has focus, Ctrl+S to the shell save from any workspace.
 4. Undo ownership per workspace, labelled as drawing or estimate.
