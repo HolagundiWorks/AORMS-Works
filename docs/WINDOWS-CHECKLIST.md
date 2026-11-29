@@ -9,6 +9,7 @@ Sections 1 and 2 (without MynaCAD's own `cargo xtask ci`) also run in the reposi
 ## 1. Build
 
 1. MynaCAD host: from `MynaCAD`, `cargo build --release -p aad-host` (gives `target/release/aad_host.dll`).
+1. Native engine, as the installer builds it: from `MynaOPS/BBSDesktop` in a Developer PowerShell, `cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release`, `cmake --build build`, then `build\bbs_tests.exe` (expected: 0 failures, as on Linux). `BBSApp` and `BBSApp.Logic.Tests` pick up `build\bbs_engine.dll`.
 2. MynaOps shell with the host beside it: from `MynaOPS/BBSDesktop`,
    `dotnet build BBSApp/BBSApp.csproj -c Release -p:Platform=x64 -p:WindowsPackageType=None -p:MynaWorksCadHost=<absolute path to aad_host.dll>`.
    Expected: builds. The C# was only type-checked on Linux without XAML; the XAML-generated names (`UndoImportItem` and the pages') are compiled
@@ -21,7 +22,7 @@ From `MynaOPS/BBSDesktop`:
 
 1. `dotnet test Office.Shared.Tests`. Expected: all pass. On Linux 306 pass and 16 fail, all Windows-only (named mutexes, Windows path hashing,
    `powershell.exe`, launcher paths, a CRLF fixture); those 16 should pass here.
-2. `dotnet test BBSApp.Logic.Tests`. Expected: 16 pass (as on Linux).
+2. `dotnet test BBSApp.Logic.Tests`. Expected: 17 pass (as on Linux), including the reference estimate (`EstimateBaselineTests`).
 3. `dotnet test AQC.CadImport.Tests`. Expected: 110 pass.
 
 From `MynaCAD`: `cargo xtask ci` (the CAD quality gate; no CAD file changed in this work, so this is the baseline).
