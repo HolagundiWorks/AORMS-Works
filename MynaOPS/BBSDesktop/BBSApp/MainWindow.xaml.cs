@@ -152,6 +152,14 @@ public sealed partial class MainWindow : Window, IAppCommandBus
 
     private void Window_KeyDown(object sender, KeyRoutedEventArgs e)
     {
+        // The drawing's child window never takes keyboard focus (crates/aad-host/src/window.rs: MA_NOACTIVATE, no SetFocus), so a key pressed
+        // after clicking the canvas arrives here. On the Drafting page, Escape cancels the running CAD command (task 3.3).
+        if (e.Key == VirtualKey.Escape && _activeTag == "draft_preview" && ProjectDrafting.Current.Ready)
+        {
+            ProjectDrafting.Current.Cancel();
+            e.Handled = true;
+            return;
+        }
         var ctrl = Microsoft.UI.Input.InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Control)
             .HasFlag(Windows.UI.Core.CoreVirtualKeyStates.Down);
         if (!ctrl) return;

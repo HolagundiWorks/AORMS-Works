@@ -111,10 +111,13 @@ the project from either workspace.
 | F2, F6; F3, F8, F10, F11, F12 | Shell: command history (F2), show and focus the command line (F6). Engine: object snap (F3), ortho (F8), polar tracking (F10), object snap tracking (F11), dynamic input (F12) | None | Drafting only, while the canvas or its command line has focus |
 | Ctrl+0 to Ctrl+7 | None | Switch ribbon tab: Project, RCC steel, Civil BOQ, Schedule, Contracts, Stores, Outputs; **Ctrl+0 Drafting** (added by R4; the Drafting tab had no key) | Keep |
 
-The native canvas is a Win32 child window of the main window. The CAD shell handles its function keys and drafting keys in the WinUI window's key
-handler (`apps/aad-winui/MainWindow.xaml.cs`) and passes them to the host (`aad_host_key_nudge`, `aad_host_cancel`, …); how keys pressed while
-the child window itself has focus reach that handler is not established here. Task 3.3 must confirm it on Windows, then make the shell's keys
-(Ctrl+S, Ctrl+Shift+S, Ctrl+N, Ctrl+O, Ctrl+W, Ctrl+1 to Ctrl+7) run the shell's command and never the drawing's own binding.
+The native canvas is a Win32 child window of the main window that **never takes keyboard focus**: its window procedure answers
+`WM_MOUSEACTIVATE` with `MA_NOACTIVATE` and never calls `SetFocus` (`MynaCAD/crates/aad-host/src/window.rs`). A click on the drawing leaves the
+keyboard focus on the WinUI element that had it, so every key reaches WinUI's handlers, and the CAD shell passes drawing keys to the host itself
+(its command box, `aad_host_key_nudge`, `aad_host_cancel`). In the MynaWorks shell the window key handler therefore sees Ctrl+S, Ctrl+Shift+S
+and Ctrl+0 to Ctrl+7 whatever was clicked, and handles Escape on the Drafting page by cancelling the CAD command (task 3.3). Read from the code;
+confirm on Windows. Still to do for typing into the drawing: a command box on the Drafting page (the CAD shell's `CommandChrome`), since keys
+other than these do not reach the drawing.
 
 ## Integrations to keep
 
