@@ -1,0 +1,44 @@
+name: Windows viewport build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  viewport:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: MynaCAD
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Build and test the CAD host
+        working-directory: MynaCAD
+        run: |
+          cargo test --locked -p aad-host --lib
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo build --release --locked -p aad-host
+      - name: Test CAD imports
+        run: dotnet test MynaOPS/BBSDesktop/AQC.CadImport.Tests -c Release
+      - name: Publish the viewport preview
+        shell: pwsh
+        run: |
+          $hostDll = (Resolve-Path MynaCAD/target/release/aad_host.dll).Path
+          dotnet publish MynaOPS/BBSDesktop/BBSApp/BBSApp.csproj -c Release -r win-x64 --self-contained true -p:Platform=x64 -p:WindowsPackageType=None "-p:MynaWorksCadHost=$hostDll" -o artifacts/viewport
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (!(Test-Path artifacts/viewport/O-CoreOp.exe)) { throw 'Operations executable missing' }
+          if (!(Test-Path artifacts/viewport/aad_host.dll)) { throw 'CAD host missing' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mynaworks-viewport-win-x64
+          path: artifacts/viewport
+          if-no-files-found: error
