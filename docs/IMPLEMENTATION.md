@@ -17,6 +17,9 @@ roadmap.
 
 The repository's CI (`.github/workflows/mynaworks-ci.yml`) runs the Windows part on a hosted Windows x64 runner: the CAD host build, the three
 .NET test projects and the MynaOps shell build with the host beside it, plus the source-layout check (`tools/check-layout.sh`) on Linux.
+First run (2026-11-29, run 46324292606): **neither job started.** Both, the Linux one included, completed in two seconds with no runner and no log,
+which points at the account's Actions billing or spending limit, or Actions being restricted for the repository, not at the workflow. Until that
+is resolved the Windows part stays a manual run ([WINDOWS-CHECKLIST.md](WINDOWS-CHECKLIST.md)).
 
 The Linux results above were run on .NET SDK 8 and Rust 1.97 on 2026-11-29. Phase 2 storage work in `Office.Shared` and `aad-odp`, and the
 Phase 4 matching rules in `AQC.CadImport`, can be developed and tested without Windows. Everything that touches a window, a DLL or the shell's
