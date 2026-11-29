@@ -145,12 +145,15 @@ public static class OpsProject
 
     /// <summary>
     /// Save an existing project file: the project document and the Settings and Levels values in <c>config.*</c> as one revision
-    /// (<see cref="ProjectSave.Commit"/>; docs/PROJECT-FILE.md, "Save"). Throws <see cref="ProjectSaveException"/>, naming the part, with nothing written. Runs on
+    /// (<see cref="ProjectSave.Commit(string, string, StoreDetails, IReadOnlyList{StoreLevel}, ProjectDocBase?, bool)"/>; docs/PROJECT-FILE.md, "Save").
+    /// A record another program wrote since <see cref="ProjectStore.DocBase"/> is a conflict unless <paramref name="overwrite"/>. Throws
+    /// <see cref="ProjectSaveException"/>, naming the part, with nothing written. Runs on
     /// the UI thread inside <see cref="ProjectSaveCoordinator.SaveAsync"/>, which clears the edits read here once it returns.
     /// </summary>
-    public static ProjectSaved SaveProject(ProjectStore store, string path)
+    public static ProjectSaved SaveProject(ProjectStore store, string path, bool overwrite = false)
     {
-        var saved = ProjectSave.Commit(path, store.ToJson().ToJsonString(), StoreDetailsOf(store), StoreLevels(store));
+        var saved = ProjectSave.Commit(path, store.ToJson().ToJsonString(), StoreDetailsOf(store), StoreLevels(store), store.DocBase, overwrite);
+        store.DocBase = saved.Base;
         RememberCids(store, saved.Levels);
         Services.Odp.ServedProject.NoteOwnRevision(path, saved.Revision);
         return saved;

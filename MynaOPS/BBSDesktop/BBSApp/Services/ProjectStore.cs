@@ -34,6 +34,12 @@ public sealed class ProjectStore
     /// </summary>
     public ProjectSaveCoordinator Saves { get; } = new();
 
+    /// <summary>
+    /// The project record as it was in the project file when this project was read or last saved (MynaOps docs/PROJECT-FILE.md, "Competing writer"):
+    /// a save that finds another record there writes nothing unless the user chooses to overwrite. Null for a project without a project file.
+    /// </summary>
+    public ProjectDocBase? DocBase { get; set; }
+
     /// <summary>Project identity: client, company, prepared-by, logo.</summary>
     public ProjectInfo Info { get; } = new();
 
@@ -622,6 +628,7 @@ public sealed class ProjectStore
 
     public void Reset()
     {
+        DocBase = null;
         Info.Reset();
         Parties.Reset();
         Parties.EnsureDefaults(Info);

@@ -4,7 +4,7 @@
 namespace Office.Shared;
 
 /// <summary>What <see cref="ProjectFirstSave.Write"/> did: the new file's revision, and the backup of a file it replaced (null when there was none).</summary>
-public sealed record ProjectFirstSaved(string Path, long Revision, string? ReplacedBackup);
+public sealed record ProjectFirstSaved(string Path, long Revision, string? ReplacedBackup, ProjectDocBase Base);
 
 /// <summary>
 /// The first save of a project that has no <c>.osp</c> (MynaOps docs/PROJECT-FILE.md, "First save"): a new project file holding the project record.
@@ -32,7 +32,7 @@ public static class ProjectFirstSave
             ProjectFilePlace.Settle(tmp);
             afterWrite?.Invoke(tmp);
             var backup = ProjectFilePlace.Place(tmp, target, "before-replace", openCheck);
-            return new ProjectFirstSaved(target, revision, backup);
+            return new ProjectFirstSaved(target, revision, backup, ProjectDocBase.Of(revision, projectJson));
         }
         catch (Exception ex) when (ProjectSaveException.Expected(ex))
         {

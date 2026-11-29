@@ -93,6 +93,14 @@ route for Save As. Evidence for or against comes from task 2.6.
 | Killed just before the rename over a file a killed writer left with its log | The old file whole, including what was only in its log (the log is folded in before it is removed) |
 | Disk full (SQLite page limit) during a save | Nothing written; "the disk is full"; a retry with space succeeds |
 
+## Competing writers (task 2.7)
+
+MynaCAD never writes `project_doc`, so a changed record means another MynaOps (standalone, older, or on another computer) or a tool that edits
+the file directly. Each save compares the record in the file with the one this window read or last wrote (`ProjectDocBase`, SHA-256) inside its
+write lock and writes nothing on a difference until the user chooses. `config.*` is still merged rather than compared: MynaCAD writes it too, and
+the merge keeps what MynaOps does not edit. With **Overwrite**, the record is replaced without comparing again, so a write that lands while the dialog
+is open is replaced too; Save as a new file never touches the original.
+
 ## What was run
 
 - `cargo test -p aad-odp` (Linux): all tests pass, including `four_writers_and_a_reader_on_one_file`.

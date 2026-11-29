@@ -23,10 +23,12 @@ public static class ProjectSaveAs
     /// <paramref name="source"/> open, when <paramref name="target"/> is <paramref name="source"/>, or when an existing target is open in another
     /// program (<paramref name="openCheck"/>, default <see cref="ProjectDatabase.OpenElsewhere"/>). An existing target is kept as a
     /// <c>before-save-as</c> backup and then replaced. <paramref name="afterWrite"/> is called with the temporary copy's path after the document is
-    /// written and before the copy is checked (tests use it to damage the copy). Every expected failure is a <see cref="ProjectSaveException"/>.
+    /// written and before the copy is checked (tests use it to damage the copy). <paramref name="expected"/> and <paramref name="overwrite"/> are as
+    /// for <see cref="ProjectSave.Commit(OdpFile, string, StoreDetails, IReadOnlyList{StoreLevel}, ProjectDocBase?, bool)"/>: the copy holds the original's
+    /// record, so a competing change there is found the same way. Every expected failure is a <see cref="ProjectSaveException"/>.
     /// </summary>
     public static ProjectSavedAs Run(string source, string target, string projectJson, StoreDetails details, IReadOnlyList<StoreLevel> levels,
-        Func<string, OpenElsewhereResult>? openCheck = null, Action<string>? afterWrite = null)
+        Func<string, OpenElsewhereResult>? openCheck = null, Action<string>? afterWrite = null, ProjectDocBase? expected = null, bool overwrite = false)
     {
         source = System.IO.Path.GetFullPath(source);
         target = System.IO.Path.GetFullPath(target);
@@ -59,7 +61,7 @@ public static class ProjectSaveAs
             // ---- write the project into the copy
             ProjectSaved saved;
             using (var odp = OdpFile.Open(tmp))
-                saved = ProjectSave.Commit(odp, projectJson, details, levels);
+                saved = ProjectSave.Commit(odp, projectJson, details, levels, expected, overwrite);
             afterWrite?.Invoke(tmp);
             ProjectFilePlace.Settle(tmp);
 

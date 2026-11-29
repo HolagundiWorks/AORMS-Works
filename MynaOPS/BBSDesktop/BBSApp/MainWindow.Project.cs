@@ -170,7 +170,8 @@ public sealed partial class MainWindow
             OpsProject.SeedStoreFromConfig(ProjectStore.Current, cfg);
             ProjectStore.Current.FilePath = path;
             ProjectStore.Current.Info.OspPath = path;
-            if (!ProjectFiles.Save(path, ProjectStore.Current.ToJson(), out var err)) throw new IOException(err ?? "The project could not be saved.");
+            if (!ProjectFiles.Save(path, ProjectStore.Current.ToJson(), out var err, out var written)) throw new IOException(err ?? "The project could not be saved.");
+            ProjectStore.Current.DocBase = written;
             ProjectStore.Current.IsDirty = false;
         }
         catch (Exception ex) when (ex is IOException or ConfigException or UnauthorizedAccessException or Microsoft.Data.Sqlite.SqliteException)
@@ -258,7 +259,9 @@ public sealed partial class MainWindow
             {
                 // a project file MynaCAD made (no MynaOps project in it yet): the project starts from the configuration
                 var cfg = ProjectConfig.Probe(path).Read.Config;
+                var read = ProjectStore.Current.DocBase;                                  // "no record" as read: seeding resets the store
                 OpsProject.SeedStoreFromConfig(ProjectStore.Current, cfg);
+                ProjectStore.Current.DocBase = read;
                 ProjectStore.Current.FilePath = path;
                 ProjectStore.Current.Info.OspPath = path;
                 ProjectStore.Current.IsDirty = true;
@@ -408,10 +411,11 @@ public sealed partial class MainWindow
                     return SaveOutcome.Failed(ex);
                 }
                 Services.Odp.ServedProject.NoteOwnRevision(path, made.Revision);
+                store.DocBase = made.Base;
                 if (made.ReplacedBackup is { } b) AppNotify.Info("Save", $"The file that was replaced is kept as {Path.GetFileName(b)}.");
             }
-            else if (!ProjectFiles.Save(path, store.ToJson(), out var err))
-                return SaveOutcome.Failed(SavePart.File, "Nothing was saved: " + (err ?? "the project file could not be written."));
+            else if (ProjectFiles.Save(path, store.ToJson(), out var err, out var written)) store.DocBase = written;
+            else return SaveOutcome.Failed(SavePart.File, "Nothing was saved: " + (err ?? "the project file could not be written."));
             if (move is not null)
             {
                 var left = AnnotatedFolder.Commit(move);
@@ -444,11 +448,63 @@ public sealed partial class MainWindow
             var saved = OpsProject.SaveProject(store, path);
             return SaveOutcome.Ok(saved.Revision, saved.Config);
         }
+        catch (ProjectSaveException ex) when (ex.Part == SavePart.Conflict)
+        {
+            // Another program changed the record since this window read it: nothing was written. The user decides.
+            switch (await AskConflictAsync(ex.Message, offerSaveAs: true))
+            {
+                case ConflictChoice.Overwrite:
+                    ticket.Capture();
+                    try
+                    {
+                        var saved = OpsProject.SaveProject(store, path, overwrite: true);
+                        return SaveOutcome.Ok(saved.Revision, saved.Config);
+                    }
+                    catch (ProjectSaveException again) { return SaveOutcome.Failed(again); }
+                case ConflictChoice.SaveAsNew:
+                    return await SaveAsOnceAsync(store, ticket, overwrite: true);
+                default:
+                    return SaveOutcome.Cancelled;
+            }
+        }
         catch (ProjectSaveException ex) { return SaveOutcome.Failed(ex); }
     }
 
+    enum ConflictChoice { Cancel, Overwrite, SaveAsNew }
+
+    /// <summary>A save found a project record another program wrote: overwrite it, save this one as a new file, or cancel (nothing changes).</summary>
+    async Task<ConflictChoice> AskConflictAsync(string message, bool offerSaveAs)
+    {
+        var dlg = new ContentDialog
+        {
+            Title = "The project was changed elsewhere",
+            Content = new TextBlock
+            {
+                Text = message + (offerSaveAs
+                    ? " Overwrite replaces their changes with yours. Save as a new file keeps their changes in this file and writes yours to another."
+                    : " Save mine anyway writes yours to the new file; this file keeps their changes."),
+                TextWrapping = TextWrapping.Wrap, MaxWidth = 460,
+            },
+            PrimaryButtonText = offerSaveAs ? "Overwrite" : "Save mine anyway",
+            SecondaryButtonText = offerSaveAs ? "Save as a new file…" : "",
+            CloseButtonText = "Cancel",
+            DefaultButton = ContentDialogButton.Close,
+            XamlRoot = Content.XamlRoot,
+        };
+        ContentDialogResult r;
+        try { r = await dlg.ShowAsync(); }
+        catch (Exception e) when (e is InvalidOperationException or COMException) { return ConflictChoice.Cancel; }
+        return r switch
+        {
+            ContentDialogResult.Primary => ConflictChoice.Overwrite,
+            ContentDialogResult.Secondary => ConflictChoice.SaveAsNew,
+            _ => ConflictChoice.Cancel,
+        };
+    }
+
     /// <summary>The Save as body (inside the coordinator): pick the file, copy and check it, then switch this window to it.</summary>
-    async Task<SaveOutcome> SaveAsOnceAsync(ProjectStore store, SaveTicket ticket)
+    /// <param name="overwrite">True when the user already chose to save their record as a new file over a competing change.</param>
+    async Task<SaveOutcome> SaveAsOnceAsync(ProjectStore store, SaveTicket ticket, bool overwrite = false)
     {
         var chosen = await ChooseNewProjectFileAsync();
         if (string.IsNullOrEmpty(chosen)) return SaveOutcome.Cancelled;
@@ -470,13 +526,32 @@ public sealed partial class MainWindow
         var json = store.ToJson().ToJsonString();
         var details = OpsProject.StoreDetailsOf(store);
         var levels = OpsProject.StoreLevels(store);
-        ProjectSavedAs done;
-        try { done = await Task.Run(() => ProjectSaveAs.Run(source, chosen, json, details, levels)); }
-        catch (ProjectSaveException ex)
+        var expected = store.DocBase;
+        ProjectSavedAs? done = null;
+        ProjectSaveException? failure = null;
+        try { done = await Task.Run(() => ProjectSaveAs.Run(source, chosen, json, details, levels, expected: expected, overwrite: overwrite)); }
+        catch (ProjectSaveException ex) { failure = ex; }
+        if (failure is { Part: SavePart.Conflict })
+        {
+            // Another program changed the original's record: the original keeps it either way; the user decides whether the new file gets this one.
+            if (await AskConflictAsync(failure.Message, offerSaveAs: false) == ConflictChoice.Overwrite)
+            {
+                failure = null;
+                try { done = await Task.Run(() => ProjectSaveAs.Run(source, chosen, json, details, levels, expected: expected, overwrite: true)); }
+                catch (ProjectSaveException again) { failure = again; }
+            }
+            else
+            {
+                store.Info.OspPath = oldOsp;
+                if (move is not null) AnnotatedStore.Undo(store, move);
+                return SaveOutcome.Cancelled;
+            }
+        }
+        if (failure is not null || done is null)
         {
             store.Info.OspPath = oldOsp;
             if (move is not null) AnnotatedStore.Undo(store, move);
-            return SaveOutcome.Failed(ex);
+            return failure is not null ? SaveOutcome.Failed(failure) : SaveOutcome.Failed(SavePart.File, "Nothing was saved.");
         }
 
         // The new file is complete and checked: hold it, then let go of the original.
@@ -492,6 +567,7 @@ public sealed partial class MainWindow
         }
         OpsProject.Commit(opened.Session);
         store.FilePath = done.Path;
+        store.DocBase = done.Saved.Base;
         OpsProject.RememberCids(store, done.Saved.Levels);
         Services.Odp.ServedProject.NoteOwnRevision(done.Path, done.Saved.Revision);
         if (move is not null)

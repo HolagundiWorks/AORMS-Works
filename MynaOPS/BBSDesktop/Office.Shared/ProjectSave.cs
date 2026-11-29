@@ -5,8 +5,30 @@ using Microsoft.Data.Sqlite;
 
 namespace Office.Shared;
 
-/// <summary>What <see cref="ProjectSave.Commit(OdpFile, string, StoreDetails, IReadOnlyList{StoreLevel})"/> wrote: the file's revision afterwards, and the configuration part (null for a file without configuration).</summary>
-public sealed record ProjectSaved(long Revision, ConfigWritten? Config, IReadOnlyList<ConfigLevelItem> Levels);
+/// <summary>
+/// What <see cref="ProjectSave.Commit(OdpFile, string, StoreDetails, IReadOnlyList{StoreLevel}, ProjectDocBase?, bool)"/> wrote: the file's revision
+/// afterwards, the configuration part (null for a file without configuration), and the record now in the file (<see cref="Base"/>, for the next save).
+/// </summary>
+public sealed record ProjectSaved(long Revision, ConfigWritten? Config, IReadOnlyList<ConfigLevelItem> Levels, ProjectDocBase Base);
+
+/// <summary>
+/// The project record MynaOps holds, as it was in the file when it was read or last written: the file's revision then and the SHA-256 of the record
+/// (empty for a file with no record). A save compares the file with it to find a competing writer (MynaOps docs/PROJECT-FILE.md, "Competing writer").
+/// </summary>
+public sealed record ProjectDocBase(long Revision, string Sha256)
+{
+    /// <summary>The SHA-256 of a record as stored (lower-case hex); empty for none.</summary>
+    public static string HashOf(string? json) => json is null ? "" :
+        Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(json))).ToLowerInvariant();
+
+    /// <summary>The record of <paramref name="odp"/> as it is now.</summary>
+    public static ProjectDocBase Of(OdpFile odp) => new(odp.Revision(), HashOf(odp.ProjectDoc()));
+
+    public static ProjectDocBase Of(long revision, string? json) => new(revision, HashOf(json));
+}
+
+/// <summary>Who changed the record since MynaOps read it: the revision of that change and <c>sync.last</c>'s program and time (null when unknown).</summary>
+public sealed record CompetingChange(long Revision, string? App, string? Time);
 
 /// <summary>The part of a save that failed (<see cref="SavePart.None"/> when nothing failed).</summary>
 public enum SavePart
@@ -22,12 +44,17 @@ public enum SavePart
     File,
     /// <summary>A new file was saved but could not be configured (adopted); the document is in the file.</summary>
     Adoption,
+    /// <summary>Another program changed the project record since MynaOps read it; nothing was written (<see cref="ProjectSaveException.Competing"/>).</summary>
+    Conflict,
 }
 
 /// <summary>A save that wrote nothing, and why (<see cref="Part"/>). <see cref="Exception.Message"/> is the sentence to show the user.</summary>
 public sealed class ProjectSaveException : Exception
 {
     public SavePart Part { get; }
+
+    /// <summary>For <see cref="SavePart.Conflict"/>: the change that competes.</summary>
+    public CompetingChange? Competing { get; init; }
 
     public ProjectSaveException(SavePart part, string message, Exception? inner = null) : base(message, inner) => Part = part;
 
@@ -63,12 +90,12 @@ public static class ProjectSave
     /// Open <paramref name="path"/> and <see cref="Commit(OdpFile, string, StoreDetails, IReadOnlyList{StoreLevel})"/>. Every expected failure, opening
     /// the file included, is a <see cref="ProjectSaveException"/> naming the part.
     /// </summary>
-    public static ProjectSaved Commit(string path, string projectJson, StoreDetails details, IReadOnlyList<StoreLevel> levels)
+    public static ProjectSaved Commit(string path, string projectJson, StoreDetails details, IReadOnlyList<StoreLevel> levels, ProjectDocBase? expected = null, bool overwrite = false)
     {
         try
         {
             using var odp = OdpFile.Open(path);
-            return Commit(odp, projectJson, details, levels);
+            return Commit(odp, projectJson, details, levels, expected, overwrite);
         }
         catch (Exception ex) when (ProjectSaveException.Expected(ex)) { throw ProjectSaveException.From(ex); }
     }
@@ -80,7 +107,7 @@ public static class ProjectSave
     /// configuration is not valid, or SQLite cannot commit. <see cref="ProjectSaved.Levels"/> is the configuration's level list after the save, for the
     /// caller to remember the <c>cid</c> of new storeys.
     /// </summary>
-    public static ProjectSaved Commit(OdpFile odp, string projectJson, StoreDetails details, IReadOnlyList<StoreLevel> levels)
+    public static ProjectSaved Commit(OdpFile odp, string projectJson, StoreDetails details, IReadOnlyList<StoreLevel> levels, ProjectDocBase? expected = null, bool overwrite = false)
     {
         ConfigWritten? config = null;
         IReadOnlyList<ConfigLevelItem> items = Array.Empty<ConfigLevelItem>();
@@ -89,6 +116,9 @@ public static class ProjectSave
         {
             revision = odp.Batch(() =>
             {
+                // Under the write lock: has another program changed the record since this one was read? Then nothing is written.
+                if (expected is not null && !overwrite && Competing(odp, expected) is { } other)
+                    throw new ProjectSaveException(SavePart.Conflict, Describe(other)) { Competing = other };
                 try { odp.SetProjectDoc(projectJson); }
                 catch (Exception ex) when (ex is System.Text.Json.JsonException or InvalidDataException)
                 {
@@ -104,6 +134,36 @@ public static class ProjectSave
         catch (Exception ex) when (ProjectSaveException.Expected(ex)) { throw ProjectSaveException.From(ex); }
         // A configuration that did not change reports the revision before the batch; the save's revision is the one that counts.
         if (config is not null) config = config with { Revision = revision };
-        return new ProjectSaved(revision, config, items);
+        return new ProjectSaved(revision, config, items, ProjectDocBase.Of(revision, projectJson));
+    }
+
+    /// <summary>The competing change when the record in the file is not the one <paramref name="expected"/> describes; null when it is.</summary>
+    public static CompetingChange? Competing(OdpFile odp, ProjectDocBase expected)
+    {
+        if (ProjectDocBase.HashOf(odp.ProjectDoc()) == expected.Sha256) return null;
+        // The revision of the latest logged change of the record (a writer that logs none: the file's revision).
+        var logged = odp.ChangesSince(expected.Revision).LastOrDefault(c => c.Table == "project_doc");
+        var revision = logged.Table is null ? odp.Revision() : logged.Revision;
+        // sync.last names the writer of the latest revision only: it is that change's writer only when it is that revision. A writer that logged
+        // nothing raised no revision either, so sync.last is someone else's (perhaps this window's own last save): no name then.
+        string? app = null, time = null;
+        try
+        {
+            if (logged.Table is not null && odp.MetaText("sync.last") is { Length: < 4096 } last && System.Text.Json.Nodes.JsonNode.Parse(last) is System.Text.Json.Nodes.JsonObject o
+                && o["revision"] is System.Text.Json.Nodes.JsonValue rv && rv.TryGetValue<long>(out var r) && r == revision)
+            {
+                app = o["app"]?.GetValue<string>();
+                time = o["time"]?.GetValue<string>();
+            }
+        }
+        catch (Exception ex) when (ex is System.Text.Json.JsonException or InvalidOperationException or FormatException) { }
+        return new CompetingChange(revision, app, time);
+    }
+
+    static string Describe(CompetingChange c)
+    {
+        var who = c.App switch { null or "" => "another program", "mynaops" => "another MynaOps", "mynacad" => "MynaCAD", var a => a };
+        var when = string.IsNullOrEmpty(c.Time) ? "" : $" at {c.Time}";
+        return $"Nothing was saved: the project record in the file was changed by {who} (revision {c.Revision}{when}) after this window read it. Saving now would overwrite those changes.";
     }
 }

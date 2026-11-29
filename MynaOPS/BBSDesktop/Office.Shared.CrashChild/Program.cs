@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // SPDX-FileCopyrightText: 2026 Human Centric Works, Hospet
 
-// Started by Office.Shared.Tests/FailureInjectionTests.cs. Each mode reaches a point inside a save, writes the `ready` file, and waits to be killed
+// Started by Office.Shared.Tests (FailureInjectionTests, ContentionTests). Each mode reaches a point inside a save, writes the `ready` file, and waits to be killed
 // (or, for leave-wal, ends itself without closing the file). Usage: Office.Shared.CrashChild <mode> <ready-file> <args...>
 using Office.Shared;
 
@@ -42,6 +42,12 @@ switch (mode)
         ProjectFilePlace.BeforeRenameForTest = _ => Hang();
         ProjectFirstSave.Write(args[2], "New", "{\"name\":\"new\"}", _ => OpenElsewhereResult.No);
         return 1;
+    case "write-doc":                    // a standalone MynaOps saving its own record into the file, then ending normally
+    {
+        using (var odp = OdpFile.Open(args[2])) odp.SetProjectDoc(args[3]);
+        File.WriteAllText(ready, "done");
+        return 0;
+    }
     case "leave-wal":                    // commits a project record and ends without closing: the file is left with its log
     {
         var odp = OdpFile.Open(args[2]);

@@ -19,7 +19,8 @@ public static class ProjectFiles
     public static bool IsOdp(string? path) =>
         !string.IsNullOrEmpty(path) && path.EndsWith(Extension, StringComparison.OrdinalIgnoreCase);
 
-    public sealed record Opened(JsonObject? Project, bool FromDrawingOnly);
+    /// <param name="Base">The record as read from a project file (<see cref="ProjectStore.DocBase"/>); null for an older format or a file not there.</param>
+    public sealed record Opened(JsonObject? Project, bool FromDrawingOnly, ProjectDocBase? Base = null);
 
     /// <summary>
     /// Read the project in a file. A project file that holds a take-off but no project yet (MynaCAD made it) opens as a new project
@@ -38,8 +39,9 @@ public static class ProjectFiles
             if (!File.Exists(path)) return new Opened(null, true);
             using var odp = OdpFile.Open(path);
             var doc = odp.ProjectDoc();
-            if (doc is null) return new Opened(null, true);
-            return JsonNode.Parse(doc) is JsonObject proj ? new Opened(proj, false) : throw new InvalidDataException("The project in this file is not a JSON object.");
+            var read = ProjectDocBase.Of(odp.Revision(), doc);
+            if (doc is null) return new Opened(null, true, read);
+            return JsonNode.Parse(doc) is JsonObject proj ? new Opened(proj, false, read) : throw new InvalidDataException("The project in this file is not a JSON object.");
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or System.Text.Json.JsonException or UnauthorizedAccessException or HttpRequestException or Microsoft.Data.Sqlite.SqliteException)
         {
@@ -48,14 +50,21 @@ public static class ProjectFiles
         }
     }
 
-    /// <summary>Write the project into a project file, keeping the drawing and take-off already in it.</summary>
-    public static bool Save(string path, JsonObject project, out string? error)
+    /// <summary>
+    /// Write the project into a project file, keeping the drawing and take-off already in it. Used where no competing record can be there: a file
+    /// the wizard just made, or one recreated because it had gone. <paramref name="written"/> is the record now in the file.
+    /// </summary>
+    public static bool Save(string path, JsonObject project, out string? error, out ProjectDocBase? written)
     {
         error = null;
+        written = null;
         try
         {
             using var odp = File.Exists(path) ? OdpFile.Open(path) : OdpFile.Create(path, Path.GetFileNameWithoutExtension(path));
-            ServedProject.NoteOwnRevision(path, odp.SetProjectDoc(project.ToJsonString()));
+            var json = project.ToJsonString();
+            var revision = odp.SetProjectDoc(json);
+            ServedProject.NoteOwnRevision(path, revision);
+            written = ProjectDocBase.Of(revision, json);
             return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or HttpRequestException or Microsoft.Data.Sqlite.SqliteException)
@@ -82,6 +91,7 @@ public static class ProjectFiles
             store.IsDirty = true;
         }
         store.FilePath = path;
+        store.DocBase = opened.Base;
         if (IsOdp(path)) store.Info.OspPath = path;
         return true;
     }
