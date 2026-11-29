@@ -98,7 +98,7 @@ internal sealed class AdoptWindow : OpsWindow
             }
             await Services.OpsProject.Launcher.RequestCloseAsync(_path, "discard");
             var gone = DateTime.UtcNow + TimeSpan.FromSeconds(30);
-            while (ProjectLease.IsHeld(_path, ProjectLease.AppCad) && DateTime.UtcNow < gone) await Task.Delay(200);
+            while (ProjectLease.IsHeldByOther(_path, ProjectLease.AppCad) && DateTime.UtcNow < gone) await Task.Delay(200);
             ReadFromCad = true;
             Close();
         }

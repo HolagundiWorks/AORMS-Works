@@ -276,7 +276,7 @@ public sealed class ProjectDatabasePage : Page
     /// </summary>
     async Task<bool> CloseCadFirstAsync(string action)
     {
-        if (_path is null || !ProjectLease.IsHeld(_path, ProjectLease.AppCad)) return true;
+        if (_path is null || !ProjectLease.IsHeldByOther(_path, ProjectLease.AppCad)) return true;
         if (!await Confirm("MynaCAD has this project open",
                 $"{action} needs the project closed in MynaCAD. MynaCAD is asked to close (it asks about unsaved work), then this continues.", "Close MynaCAD"))
             return false;
@@ -305,7 +305,7 @@ public sealed class ProjectDatabasePage : Page
             _result.Text = "Select a backup in the list first.";
             return;
         }
-        var reopenCad = _path is not null && ProjectLease.IsHeld(_path, ProjectLease.AppCad);
+        var reopenCad = _path is not null && ProjectLease.IsHeldByOther(_path, ProjectLease.AppCad);
         if (!await CloseCadFirstAsync("Restore")) return;
         bool ours = ProjectDatabase.SamePath(ProjectStore.Current.FilePath, _path);
         var lose = ours && ProjectStore.Current.IsDirty ? " Unsaved changes in MynaOps are discarded." : "";

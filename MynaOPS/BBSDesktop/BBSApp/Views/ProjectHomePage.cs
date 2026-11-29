@@ -229,11 +229,11 @@ public sealed class ProjectHomePage : Page
                     try
                     {
                         var fi = new FileInfo(path);
-                        return ((fi.Exists ? fi.Length : 0L, fi.Exists ? fi.LastWriteTime : default), (ConfigLoaded?)ProjectConfig.Probe(path), ProjectLease.IsHeld(path, ProjectLease.AppCad), (string?)null);
+                        return ((fi.Exists ? fi.Length : 0L, fi.Exists ? fi.LastWriteTime : default), (ConfigLoaded?)ProjectConfig.Probe(path), ProjectLease.IsHeldByOther(path, ProjectLease.AppCad), (string?)null);
                     }
-                    catch (Exception ex) when (ex is ConfigException or IOException or UnauthorizedAccessException) { return ((0L, default(DateTime)), null, ProjectLease.IsHeld(path, ProjectLease.AppCad), ex.Message); }
+                    catch (Exception ex) when (ex is ConfigException or IOException or UnauthorizedAccessException) { return ((0L, default(DateTime)), null, ProjectLease.IsHeldByOther(path, ProjectLease.AppCad), ex.Message); }
                 })
-                : ((0L, default(DateTime)), null, ProjectLease.IsHeld(path, ProjectLease.AppCad), null);
+                : ((0L, default(DateTime)), null, ProjectLease.IsHeldByOther(path, ProjectLease.AppCad), null);
 
             if (online)
             {
@@ -323,8 +323,8 @@ public sealed class ProjectHomePage : Page
         if (App.MainWindow is { } w) await w.SaveProjectAsync(quiet: true);
         _wait = new CancellationTokenSource();
         _dbToggle.IsEnabled = false;
-        _cancelWait!.Visibility = ProjectLease.IsHeld(s.Path, ProjectLease.AppCad) ? Visibility.Visible : Visibility.Collapsed;
-        _busy.Text = ProjectLease.IsHeld(s.Path, ProjectLease.AppCad) ? "Waiting for MynaCAD to close (it may ask about unsaved work)…" : "Folding the log into the file…";
+        _cancelWait!.Visibility = ProjectLease.IsHeldByOther(s.Path, ProjectLease.AppCad) ? Visibility.Visible : Visibility.Collapsed;
+        _busy.Text = ProjectLease.IsHeldByOther(s.Path, ProjectLease.AppCad) ? "Waiting for MynaCAD to close (it may ask about unsaved work)…" : "Folding the log into the file…";
         try
         {
             var r = await OpsProject.GoOfflineAsync(_wait.Token);

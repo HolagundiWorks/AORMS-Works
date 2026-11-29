@@ -155,14 +155,24 @@ public sealed class ProjectSaveAsTests : OpsFirstTestBase
     public void Save_as_is_refused_while_mynacad_has_the_project()
     {
         var src = Source();
-        using var cad = ProjectLease.TryAcquire(src, ProjectLease.AppCad);
-        Assert.NotNull(cad);
+        using var cad = FakeCad(src);                     // a MynaCAD in another process
         var target = Path.Combine(Dir, "Copy.osp");
 
         var ex = Assert.Throws<ProjectSaveException>(() => ProjectSaveAs.Run(src, target, "{}", Details(), Levels(src), NobodyHasIt));
 
         Assert.Contains("MynaCAD has this project open", ex.Message);
         Assert.False(File.Exists(target));
+    }
+
+    [Fact]
+    public void The_drafting_view_in_this_process_holding_the_cad_lease_is_not_a_running_mynacad()
+    {
+        var src = Source();
+        using var mine = ProjectLease.TryAcquire(src, ProjectLease.AppCad);   // the shell's own drafting view (MynaWorks docs/DRAFTING-WORKSPACE.md)
+        Assert.NotNull(mine);
+        var target = Path.Combine(Dir, "Copy.osp");
+        ProjectSaveAs.Run(src, target, "{}", Details(), Levels(src), NobodyHasIt);
+        Assert.True(File.Exists(target));
     }
 
     [Fact]

@@ -68,7 +68,7 @@ Decided 2026-11-29: Save As keeps `meta.project_id` (a moved project, not a copy
 Starts after the Phase 1 and Phase 2 gates. First tasks, for scheduling only:
 
 1. **Done (inventory).** Every Ops page and CAD command a workspace must expose, the shortcuts that collide, and the integrations to keep: [WORKSPACE-INVENTORY.md](WORKSPACE-INVENTORY.md), with five owner decisions.
-2. Bind the drafting view to the session's project path through `aad_host_set_managed` / `aad_host_open_managed_start` instead of a scratch drawing.
+2. **Code done, not run.** Bind the drafting view to the session's project path through `aad_host_set_managed` / `aad_host_open_managed_start` instead of a scratch drawing: [DRAFTING-WORKSPACE.md](DRAFTING-WORKSPACE.md) (design, lifecycle, saving, acceptance, what was built).
 3. Keyboard routing: Escape to `aad_host_cancel` while the canvas has focus, Ctrl+S to the shell save from any workspace. **Started:** MynaOps' window key handler now saves on Ctrl+S and runs Save as on Ctrl+Shift+S from every page (not run; check on Windows that a cell being edited is committed first, and that the keys reach the shell while the drafting canvas has focus).
 4. Undo ownership per workspace, labelled as drawing or estimate.
 

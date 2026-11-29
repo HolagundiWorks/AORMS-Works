@@ -24,13 +24,58 @@ public sealed partial class MainWindow
         AppWindow.Closing += (sender, e) =>
         {
             if (_closeConfirmed) return;
-            if (OpsProject.Session is { } s && ProjectLease.IsHeld(s.Path, ProjectLease.AppCad))
+            if (OpsProject.Session is { } s && ProjectLease.IsHeldByOther(s.Path, ProjectLease.AppCad))
             {
                 e.Cancel = true;
                 _ = AskCloseAsync(s.Path);
+                return;
+            }
+            // Unsaved project record or drawing: ask before the window goes (MynaWorks docs/DRAFTING-WORKSPACE.md, acceptance 5).
+            if (HasUnsavedWork())
+            {
+                e.Cancel = true;
+                _ = AskSaveBeforeCloseAsync();
             }
         };
-        Closed += (_, _) => OpsProject.Detach();
+        Closed += (_, _) => { ProjectDrafting.Current.Close(); OpsProject.Detach(); };
+    }
+
+    /// <summary>True when the project record or the drafting view's drawing has edits that are not saved.</summary>
+    static bool HasUnsavedWork() =>
+        (ProjectStore.Current.IsDirty && !string.IsNullOrEmpty(ProjectStore.Current.FilePath)) || ProjectDrafting.Current.IsDirty;
+
+    /// <summary>Save / Don't save / Cancel before closing. Cancel keeps both the record and the drawing as they are.</summary>
+    async Task AskSaveBeforeCloseAsync()
+    {
+        switch (await AskSaveChangesAsync())
+        {
+            case ContentDialogResult.Primary:
+                if (!await SaveProjectAsync(quiet: true)) return;
+                break;
+            case ContentDialogResult.Secondary:
+                break;
+            default:
+                return;
+        }
+        _closeConfirmed = true;
+        Close();
+    }
+
+    /// <summary>"Save changes to the project?" naming what is unsaved. Primary: Save, Secondary: Don't save, None: Cancel (also when it cannot be shown).</summary>
+    async Task<ContentDialogResult> AskSaveChangesAsync()
+    {
+        var parts = new List<string>();
+        if (ProjectStore.Current.IsDirty) parts.Add("the project's quantities and estimate");
+        if (ProjectDrafting.Current.IsDirty) parts.Add("the drawing");
+        var dlg = new ContentDialog
+        {
+            Title = $"Save changes to {ProjectStore.Current.Name}?",
+            Content = new TextBlock { Text = "Unsaved: " + string.Join(" and ", parts) + ".", TextWrapping = TextWrapping.Wrap, MaxWidth = 420 },
+            PrimaryButtonText = "Save", SecondaryButtonText = "Don't save", CloseButtonText = "Cancel",
+            DefaultButton = ContentDialogButton.Primary, XamlRoot = Content.XamlRoot,
+        };
+        try { return await dlg.ShowAsync(); }
+        catch (Exception ex) when (ex is InvalidOperationException or COMException) { return ContentDialogResult.None; }
     }
 
     /// <summary>MynaOps is being closed while MynaCAD has the project: Close both, or Keep MynaCAD open (it keeps working on the file).</summary>
@@ -77,6 +122,12 @@ public sealed partial class MainWindow
     {
         if (OpsProject.Session is not { } s) { AppNotify.Warning("MynaCAD", "Open or create a project first: MynaCAD is opened from a project."); return; }
         if (!s.Online) { AppNotify.Warning("MynaCAD", "The project database is offline. Take it online on the Home page first."); return; }
+        if (ProjectDrafting.Current.BoundTo(s.Path))
+        {
+            // The drawing is open here (the CAD lease is this window's): a second MynaCAD could not open it. Show it instead.
+            if (_tabs.Any(t => t.Id == "drafting")) SelectTab("drafting");
+            return;
+        }
         if (!await SaveProjectAsync(quiet: true)) return;
         var r = await OpsProject.Launcher.OpenAsync(s.Path);
         if (r.Outcome is CadLaunch.Started or CadLaunch.Activated) AppNotify.Success("MynaCAD", r.Message);
@@ -236,7 +287,7 @@ public sealed partial class MainWindow
             catch (ConfigException ex) { throw new InvalidDataException("The project configuration cannot be read: " + ex.Message); }
             if (!loaded.Configured)
             {
-                if (ProjectLease.IsHeld(path, ProjectLease.AppCad))
+                if (ProjectLease.IsHeldByOther(path, ProjectLease.AppCad))
                     throw new InvalidOperationException("MynaCAD has this project open. Close it in MynaCAD first; then MynaOps can adopt the project's settings.");
                 var proposal = await Task.Run(() => ProjectAdoption.Propose(path));
                 var adopt = new AdoptWindow(path, proposal);
@@ -296,20 +347,15 @@ public sealed partial class MainWindow
     async Task<bool> LeaveCurrentProjectAsync()
     {
         if (OpsProject.Session is not { } s) return true;
-        if (ProjectStore.Current.IsDirty && ProjectFiles.IsOdp(ProjectStore.Current.FilePath))
+        if ((ProjectStore.Current.IsDirty && ProjectFiles.IsOdp(ProjectStore.Current.FilePath)) || ProjectDrafting.Current.IsDirty)
         {
-            var dlg = new ContentDialog
-            {
-                Title = $"Save changes to {ProjectStore.Current.Name}?",
-                PrimaryButtonText = "Save", SecondaryButtonText = "Don't save", CloseButtonText = "Cancel",
-                DefaultButton = ContentDialogButton.Primary, XamlRoot = Content.XamlRoot,
-            };
-            ContentDialogResult r;
-            try { r = await dlg.ShowAsync(); } catch (Exception ex) when (ex is InvalidOperationException or COMException) { return false; }
+            var r = await AskSaveChangesAsync();
             if (r == ContentDialogResult.None) return false;
             if (r == ContentDialogResult.Primary && !await SaveProjectAsync(quiet: true)) return false;
         }
-        if (ProjectLease.IsHeld(s.Path, ProjectLease.AppCad))
+        // The drawing of the project being left goes with it (saved above, or given up); the Drafting view opens the next project's.
+        ProjectDrafting.Current.Close();
+        if (ProjectLease.IsHeldByOther(s.Path, ProjectLease.AppCad))
         {
             var dlg = new ContentDialog
             {
@@ -440,6 +486,10 @@ public sealed partial class MainWindow
             }
             return SaveOutcome.Ok();
         }
+        // The drawing open in the Drafting view is saved first, by the engine's own save (MynaWorks docs/DRAFTING-WORKSPACE.md, "Saving"). If it
+        // fails, the record is not saved either.
+        if (ProjectDrafting.Current.BoundTo(path) && await ProjectDrafting.Current.SaveAsync() is { } drawingProblem)
+            return SaveOutcome.Failed(SavePart.File, "Nothing was saved: " + drawingProblem);
         // An existing file: the document and the configuration in one transaction, or nothing. Synchronous on the UI thread, so nothing edits the
         // store between reading its values and the commit.
         ticket.Capture();
@@ -512,6 +562,8 @@ public sealed partial class MainWindow
         // No project file to copy yet (new, older format, or gone): Save as is that project's first save, to the chosen file.
         if (string.IsNullOrEmpty(source) || !ProjectFiles.IsOdp(source) || !File.Exists(source)) return await SaveOnceAsync(store, ticket, chosen);
         if (ProjectDatabase.SamePath(source, chosen)) return await SaveOnceAsync(store, ticket);
+        if (ProjectDrafting.Current.BoundTo(source) && ProjectDrafting.Current.IsDirty)
+            return SaveOutcome.Failed(SavePart.File, "Nothing was saved: the drawing has unsaved changes. Save the project first (Ctrl+S), then use Save as.");
 
         // The annotated drawings go to the new file's folder first (their paths are in the project record written into the copy).
         AnnotatedMove? move;

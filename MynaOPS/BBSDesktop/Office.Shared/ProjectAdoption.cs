@@ -192,7 +192,7 @@ public static class ProjectAdoption
     /// </summary>
     public static AdoptionResult Adopt(string path, ProjectConfig config, Func<string, string>? backup = null)
     {
-        if (ProjectLease.IsHeld(path, ProjectLease.AppCad))
+        if (ProjectLease.IsHeldByOther(path, ProjectLease.AppCad))
             throw new InvalidOperationException("MynaCAD has this project open. Close it in MynaCAD, then adopt the project.");
         config.Validate();
         var kept = (backup ?? (p => ProjectDatabase.Backup(p, "manual")))(path);

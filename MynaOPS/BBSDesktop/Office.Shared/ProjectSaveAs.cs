@@ -36,7 +36,7 @@ public static class ProjectSaveAs
             throw new ProjectSaveException(SavePart.File, "Nothing was saved: Save as needs a different file name (use Save to write this project).");
         if (!File.Exists(source))
             throw new ProjectSaveException(SavePart.File, "Nothing was saved: the project file is no longer there.");
-        if (ProjectLease.IsHeld(source, ProjectLease.AppCad))
+        if (ProjectLease.IsHeldByOther(source, ProjectLease.AppCad))
             throw new ProjectSaveException(SavePart.File, "Nothing was saved: MynaCAD has this project open. Close it in MynaCAD, then use Save as.");
         openCheck ??= p => ProjectDatabase.OpenElsewhere(p);
         ProjectFilePlace.CheckTarget(target, openCheck);

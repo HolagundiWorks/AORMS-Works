@@ -192,7 +192,7 @@ public sealed class MynaCadLauncher
     }
 
     /// <summary>True when a MynaCAD holds the lease of the project (it runs, and has the project open).</summary>
-    public static bool IsRunningFor(string project) => ProjectLease.IsHeld(project, ProjectLease.AppCad);
+    public static bool IsRunningFor(string project) => ProjectLease.IsHeldByOther(project, ProjectLease.AppCad);
 
     /// <summary>
     /// <b>Open MynaCAD</b>: when a MynaCAD holds the project's lease, ask it to come to the front over the pipe (and, when it is not reachable, start the

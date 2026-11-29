@@ -202,7 +202,7 @@ public static class ProjectDatabase
     {
         path = System.IO.Path.GetFullPath(path);
         // The lease (docs/ops-first-workflow.md 2.3) is the first and the exact test: MynaCAD holds <hash>.cad.lock while it has the project open.
-        if (cadLeaseHeld ?? ProjectLease.IsHeld(path, ProjectLease.AppCad))
+        if (cadLeaseHeld ?? ProjectLease.IsHeldByOther(path, ProjectLease.AppCad))
             return new OpenElsewhereResult(true, "MynaCAD");
         if (ProjectLease.IsHeldByOther(path, ProjectLease.AppOps))
             return new OpenElsewhereResult(true, "another MynaOps");

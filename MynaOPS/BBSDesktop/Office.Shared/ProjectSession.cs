@@ -125,7 +125,7 @@ public sealed class ProjectSession : IDisposable
     }
 
     /// <summary>True when a MynaCAD holds this project's lease.</summary>
-    public bool CadRunning => ProjectLease.IsHeld(Path, ProjectLease.AppCad);
+    public bool CadRunning => ProjectLease.IsHeldByOther(Path, ProjectLease.AppCad);
 
     /// <summary>
     /// Database offline: ask MynaCAD to close (<paramref name="requestClose"/> sends the pipe request; a MynaCAD that cannot be reached is waited for
