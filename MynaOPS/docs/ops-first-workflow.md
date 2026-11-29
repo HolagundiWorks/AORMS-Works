@@ -45,6 +45,8 @@ running apps; not merged when this was written), [NATIVE-OPEN.md](NATIVE-OPEN.md
 
 ### 1.2 Create-project wizard fields (Ops)
 
+A project the wizard creates, and a MynaCAD project file opened before it has a MynaOps record, start **without the sample member rows** (the masonry wall `MW1`, a column, a beam and so on) that the start screen's empty project shows, so the estimate holds only what was measured or entered (MynaWorks `docs/IMPLEMENTATION.md`, R6; `ProjectStore.Reset(withSamples)`, tests `SampleMembersTests`).
+
 Taken from what MynaCAD's Project Wizard has today (`apps/aad-winui/ProjectWizardWindow.cs`, engine `project.wizard`, `crates/engine/src/cmd/wizard.rs`, [PROJECT_WIZARD.md](PROJECT_WIZARD.md)) plus what MynaOps' Settings page already holds (project name, persona):
 
 | Page | Fields |

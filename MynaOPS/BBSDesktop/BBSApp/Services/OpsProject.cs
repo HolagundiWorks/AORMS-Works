@@ -165,7 +165,7 @@ public static class OpsProject
     /// </summary>
     public static void SeedStoreFromConfig(ProjectStore store, ProjectConfig cfg)
     {
-        store.Reset();
+        store.Reset(withSamples: false);         // a project from its configuration starts with what was measured, no sample members (R6)
         var p = cfg.Project;
         if (p is not null)
         {

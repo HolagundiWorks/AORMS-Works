@@ -19,6 +19,20 @@ The Linux results above were run on .NET SDK 8 and Rust 1.97 on 2026-11-29. Phas
 Phase 4 matching rules in `AQC.CadImport`, can be developed and tested without Windows. Everything that touches a window, a DLL or the shell's
 dispatcher requires a Windows run before its task is marked done.
 
+## Decisions taken by recommendation
+
+On 2026-11-29 the owner asked for work to continue with the recommended choice wherever a decision was open. These are those choices; each can be
+revised, and the page or code that carries it is named.
+
+| # | Question | Choice taken | Why | Where |
+|---|---|---|---|---|
+| R1 | Running bills, correspondence and organisation pages (unreachable) | **Retired, as already decided:** MynaOps' CHANGELOG records that the Office, Accounts and HR & resources tabs were removed because MynaHub handles them (running bills and approvals live in MynaHub, fed by MynaOps' CSV export, MynaOPS docs/SUITE.md). They are not brought back; the plan's "running bills and back office" phase item is MynaHub's | The owner decided it earlier | none (the page files remain; deleting them is a later clean-up) |
+| R2 | MynaCAD's 35 File commands | Recorded command by command in [WORKSPACE-INVENTORY.md](WORKSPACE-INVENTORY.md): project-level ones become the shell's, drawing outputs stay in Drafting | The shell owns the project (plan, "Shell and module responsibilities") | Inventory |
+| R3 | Tools, Notes, Calc, Pomodoro windows | Stay separate windows owned by the main window | No behaviour lost; panels can come later | none |
+| R4 | A key for the Drafting tab; F1 outside Drafting | **Ctrl+0** for Drafting (Ctrl+1 to Ctrl+7 keep their tabs; nothing happens when the Drafting tab is absent); F1 does nothing outside Drafting, as today | Keeps existing habits | `MainWindow.xaml.cs` `Window_KeyDown` |
+| R5 | Control channel for the drawing in the window | Not offered yet; agents keep `aad-cli mcp` headless | The plan asks for a consent flow and schema first | none |
+| R6 | Sample members in new projects | A project the wizard creates, or a MynaCAD file opened without a MynaOps record, starts with **no sample members**; the samples stay only in the start state before any project is open | An estimate should hold only what was measured (the plan's "expect one priced line") | `ProjectStore.Reset(withSamples)`, `OpsProject.SeedStoreFromConfig`, `ProjectFiles.OpenInto` |
+
 ## Phase 1: drafting host (in progress)
 
 | # | Task | Status | Check |

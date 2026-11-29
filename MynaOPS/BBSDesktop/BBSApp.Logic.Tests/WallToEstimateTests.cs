@@ -33,16 +33,10 @@ public sealed class WallToEstimateTests : IDisposable
         _store.IsDirty = false;
     }
 
-    /// <summary>
-    /// <see cref="ProjectStore.Reset"/> seeds sample members (a masonry wall MW1, columns, beams, slabs, ...); this test measures the import alone, so
-    /// every member sheet is emptied after it.
-    /// </summary>
+    /// <summary>The import measured alone: an empty project without the sample member rows (R6).</summary>
     static void ResetWithoutSamples(ProjectStore store)
     {
-        store.Reset();
-        foreach (var prop in typeof(ProjectStore).GetProperties())
-            if (prop.PropertyType == typeof(System.Collections.ObjectModel.ObservableCollection<Dictionary<string, string>>))
-                ((System.Collections.ObjectModel.ObservableCollection<Dictionary<string, string>>)prop.GetValue(store)!).Clear();
+        store.Reset(withSamples: false);
         store.IsDirty = false;
     }
 

@@ -626,7 +626,8 @@ public sealed class ProjectStore
         }
     }
 
-    public void Reset()
+    /// <summary>An empty project: everything cleared, then <see cref="SeedDefaults"/> (with the sample member rows unless <paramref name="withSamples"/> is false).</summary>
+    public void Reset(bool withSamples = true)
     {
         DocBase = null;
         Info.Reset();
@@ -659,11 +660,16 @@ public sealed class ProjectStore
         LastEstimateRateBookVersionId = null;
         IsDirty = false;
         EnsureDefaultLevels();
-        SeedDefaults();
+        SeedDefaults(withSamples);
         Changed?.Invoke();
     }
 
-    public void SeedDefaults()
+    /// <summary>
+    /// The defaults a new project starts from: levels, link rules, contract, stores and organisation seeds, and, when <paramref name="withSamples"/>,
+    /// one sample row in each member sheet (a masonry wall MW1, a column, a beam, ...). A project created from a project file starts without the
+    /// samples (MynaWorks docs/IMPLEMENTATION.md, R6), so its estimate holds only what was measured or entered.
+    /// </summary>
+    public void SeedDefaults(bool withSamples = true)
     {
         EnsureDefaultLevels();
         LinkRules.SeedIfEmpty();
@@ -671,7 +677,7 @@ public sealed class ProjectStore
         Stores.EnsureSeeded();
         Org.EnsureSeeded();
         double h0 = ColumnHeightFor("Lvl0");
-        if (Columns.Count == 0)
+        if (withSamples && Columns.Count == 0)
             Columns.Add(new Dictionary<string, string>
             {
                 ["mark"] = "C1", ["nos"] = "1", ["level"] = "Lvl0", ["width"] = "300", ["depth"] = "450",
@@ -681,7 +687,7 @@ public sealed class ProjectStore
                 ["stirrup_dia"] = "8", ["spacing"] = "150", ["hook_angle"] = "135", ["tie_type"] = "Auto",
                 ["bars"] = "16:8", ["steel_grade"] = "Fe500", ["provide_lap"] = DefaultColumnLap
             });
-        if (Pedestals.Count == 0)
+        if (withSamples && Pedestals.Count == 0)
             Pedestals.Add(new Dictionary<string, string>
             {
                 ["mark"] = "P1", ["nos"] = "1", ["level"] = "Lvl0", ["column_type"] = "Square",
@@ -691,7 +697,7 @@ public sealed class ProjectStore
                 ["stirrup_dia"] = "8", ["spacing"] = "150", ["hook_angle"] = "135", ["tie_type"] = "Auto",
                 ["bars"] = "12:4", ["provide_lap"] = "No"
             });
-        if (Beams.Count == 0)
+        if (withSamples && Beams.Count == 0)
             Beams.Add(new Dictionary<string, string>
             {
                 ["mark"] = "PB1", ["nos"] = "1", ["beam_type"] = "PB", ["level"] = "Lvl0",
@@ -703,7 +709,7 @@ public sealed class ProjectStore
                 ["top_bars"] = "16:2", ["bottom_bars"] = "16:3, 20:2",
                 ["end_anchorage"] = "Straight Ld", ["provide_lap"] = DefaultBeamLap
             });
-        if (Lintels.Count == 0)
+        if (withSamples && Lintels.Count == 0)
             Lintels.Add(new Dictionary<string, string>
             {
                 ["mark"] = "L1", ["nos"] = "1", ["level"] = "Lvl0",
@@ -717,7 +723,7 @@ public sealed class ProjectStore
                 ["top_bars"] = "10:2", ["bottom_bars"] = "12:2",
                 ["end_anchorage"] = "90 Hook", ["provide_lap"] = "None"
             });
-        if (Slabs.Count == 0)
+        if (withSamples && Slabs.Count == 0)
             Slabs.Add(new Dictionary<string, string>
             {
                 ["mark"] = "S1", ["level"] = "Lvl0", ["span_x"] = "3000", ["span_y"] = "4500", ["thickness"] = "125", ["cover"] = "20",
@@ -725,7 +731,7 @@ public sealed class ProjectStore
                 ["dia_x"] = "10", ["spacing_x"] = "150", ["dia_y"] = "10", ["spacing_y"] = "150",
                 ["crank_count"] = "0"
             });
-        if (Footings.Count == 0)
+        if (withSamples && Footings.Count == 0)
             Footings.Add(new Dictionary<string, string>
             {
                 ["mark"] = "F1", ["level"] = "Lvl0", ["footing_type"] = "Isolated", ["length_l"] = "2000", ["width_b"] = "2000",
@@ -733,7 +739,7 @@ public sealed class ProjectStore
                 ["concrete_grade"] = "M25", ["steel_grade"] = "Fe500",
                 ["dia_l"] = "12", ["spacing_l"] = "150", ["dia_b"] = "12", ["spacing_b"] = "150"
             });
-        if (Walls.Count == 0)
+        if (withSamples && Walls.Count == 0)
             Walls.Add(new Dictionary<string, string>
             {
                 ["mark"] = "RW1", ["level"] = "Lvl0", ["wall_length"] = "5000", ["stem_h"] = "3000", ["stem_t"] = "250",
@@ -744,7 +750,7 @@ public sealed class ProjectStore
                 ["base_l_dia"] = "12", ["base_l_spacing"] = "150", ["base_b_dia"] = "12", ["base_b_spacing"] = "150",
                 ["link_legs"] = "2"
             });
-        if (Stairs.Count == 0)
+        if (withSamples && Stairs.Count == 0)
             Stairs.Add(new Dictionary<string, string>
             {
                 ["mark"] = "ST1", ["level"] = "Lvl0",
@@ -757,7 +763,7 @@ public sealed class ProjectStore
                 ["dist_dia"] = "8", ["dist_spacing"] = "200",
                 ["landing_dia"] = "10", ["landing_spacing"] = "150"
             });
-        if (MasonryWalls.Count == 0)
+        if (withSamples && MasonryWalls.Count == 0)
         {
             var mw = new Dictionary<string, string>
             {
@@ -773,7 +779,7 @@ public sealed class ProjectStore
             foreach (var mw in MasonryWalls) MasonryWallBuild.EnsureWallBuild(mw);
         }
         MigrateMasonryOpeningsFromWalls();
-        if (MasonryOpenings.Count == 0 && MasonryWalls.Count > 0)
+        if (withSamples && MasonryOpenings.Count == 0 && MasonryWalls.Count > 0)
         {
             string wm = MasonryWalls[0].TryGetValue("mark", out var m) ? m : "MW1";
             string wl = MasonryWalls[0].TryGetValue("level", out var l) ? l : "Lvl0";
@@ -788,19 +794,19 @@ public sealed class ProjectStore
         }
         // Plaster/paint auto rows come from FinishSurfaces Finalize — no seed row.
         FinishSurfacesCalculator.SyncPropose(this);
-        if (PccBeds.Count == 0)
+        if (withSamples && PccBeds.Count == 0)
             PccBeds.Add(new Dictionary<string, string>
             {
                 ["mark"] = "PCC1", ["level"] = "Lvl0", ["length"] = "3000", ["breadth"] = "2000",
                 ["thickness"] = "100", ["mix"] = "1:4:8"
             });
-        if (Earthwork.Count == 0)
+        if (withSamples && Earthwork.Count == 0)
             Earthwork.Add(new Dictionary<string, string>
             {
                 ["mark"] = "EW1", ["level"] = "Lvl0", ["work_type"] = "Excavation",
                 ["length"] = "10000", ["breadth"] = "3000", ["depth"] = "1500"
             });
-        if (SizeStone.Count == 0)
+        if (withSamples && SizeStone.Count == 0)
             SizeStone.Add(new Dictionary<string, string>
             {
                 ["mark"] = "SSM1", ["level"] = "Lvl0", ["length"] = "5000", ["breadth"] = "450",
@@ -808,7 +814,7 @@ public sealed class ProjectStore
             });
         // Shuttering is always derived from RCC — never seed a manual row.
         ShutteringCalculator.SyncStore(this);
-        if (Flooring.Count == 0)
+        if (withSamples && Flooring.Count == 0)
             Flooring.Add(new Dictionary<string, string>
             {
                 ["mark"] = "FL1", ["level"] = "Lvl0",
@@ -818,7 +824,7 @@ public sealed class ProjectStore
                 ["length"] = "4000", ["breadth"] = "3000", ["deduct_rule"] = "Openings full",
                 ["opening_nos"] = "0", ["opening_l"] = "0", ["opening_h"] = "0"
             });
-        if (Doors.Count == 0)
+        if (withSamples && Doors.Count == 0)
             Doors.Add(new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
             {
                 ["mark"] = "D1", ["level"] = "Lvl0", ["door_type"] = "Wood door", ["nos"] = "1",
@@ -826,7 +832,7 @@ public sealed class ProjectStore
                 ["frame_size"] = "110×150", ["shutter_thick"] = "32 mm", ["shutter_type"] = "Block Board",
                 ["wood_finish"] = "Varnish"
             });
-        if (Windows.Count == 0)
+        if (withSamples && Windows.Count == 0)
             Windows.Add(new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
             {
                 ["mark"] = "W1", ["level"] = "Lvl0", ["window_system"] = "System Aluminium", ["nos"] = "2",

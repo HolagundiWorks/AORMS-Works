@@ -164,6 +164,7 @@ public sealed partial class MainWindow : Window, IAppCommandBus
         }
         string? tab = e.Key switch
         {
+            VirtualKey.Number0 or VirtualKey.NumberPad0 => "drafting",   // R4; no tab without aad_host.dll, then nothing happens
             VirtualKey.Number1 or VirtualKey.NumberPad1 => "project",
             VirtualKey.Number2 or VirtualKey.NumberPad2 => "rcc",
             VirtualKey.Number3 or VirtualKey.NumberPad3 => "civil",
@@ -173,7 +174,7 @@ public sealed partial class MainWindow : Window, IAppCommandBus
             VirtualKey.Number7 or VirtualKey.NumberPad7 => "outputs",
             _ => null
         };
-        if (tab is null) return;
+        if (tab is null || _tabs.All(t => t.Id != tab)) return;    // e.g. Drafting without aad_host.dll
         SelectTab(tab);
         e.Handled = true;
     }

@@ -27,10 +27,10 @@ BOQ, estimates and outputs; then scheduling, contracts, running bills, purchase 
 
 The navigation switch takes 57 tags, four of them aliases (`schedule`, `contracts`, `stores`, `settings`); an unknown tag opens Home.
 
-**Pages that exist but cannot be reached.** `AccountsPage` (it holds the running bills), `CorrespondencePage` and `OrgPage` are in `Views/`, but
-nothing in the shell creates them: no navigation tag, ribbon command or other reference at this revision. The plan's third phase names running
-bills and the back office, so they need a place before that phase is complete. **Decision:** give them ribbon commands (a Billing or Office tab),
-or confirm they are retired.
+**Pages that exist but cannot be reached.** `AccountsPage` (running bills, cash, ledger), `CorrespondencePage` and `OrgPage` are in `Views/`, but
+nothing in the shell creates them. This is deliberate: MynaOps' CHANGELOG records that the Office, Accounts and HR & resources tabs were removed
+because MynaHub handles them, and MynaHub imports MynaOps' CSV export for running bills and approvals (MynaOPS `docs/SUITE.md`). The plan's
+third-phase "running bills and back office" item is therefore MynaHub's, not a MynaWorks workspace (IMPLEMENTATION.md, R1).
 
 **Windows of their own.** `NewProjectWindow` (the create-project wizard) and `AdoptWindow` open as separate modal windows. In one main window they
 can stay modal windows owned by it; they do not hold project state while closed.
@@ -64,9 +64,21 @@ Largest command families by id prefix: `takeoff.*` 25, `level.*` 16, `plumbing.*
 
 **File commands overlap the shell.** MynaCAD's File menu (35 commands: new drawing, open, save, save as, plot, sheet sets, import, export, recovery,
 backups) is drawing-level; in MynaWorks the project-level New, Open, Save, Save as and Close are the shell's (plan, "Shell and module
-responsibilities"). Each of the 35 needs one of three outcomes recorded before Drafting is complete: **shell** (the shell's command replaces it),
-**drafting** (stays a drawing command in the workspace: plot, export, import into the project, history), or **removed** in MynaWorks. A command
+responsibilities"). Each of the 35 has an outcome below (R2). A command
 that writes the `.osp` must go through the session's save path ([WRITE-OWNERSHIP.md](WRITE-OWNERSHIP.md)).
+
+**The 35 File commands in MynaWorks (R2).** Shell: the shell's command replaces it while MynaWorks has a project open. Drafting: stays a drawing
+command in the Drafting workspace (its menu or command line).
+
+| Outcome | Commands (id) |
+|---|---|
+| Shell | New Drawing (`new`, Ctrl+N), Open (`open`, Ctrl+O), Close (`close`, Ctrl+W), Close All (`closeall`), Save (`qsave`, Ctrl+S), Save As (`saveas`, Ctrl+Shift+S), New Project (`project.setup`), Open Project (`project.open`), Project Wizard (`project.wizard`), Restore from Backup (`backup.restore`: a whole-file replace, the shell's per WRITE-OWNERSHIP.md), Project > Sync Status (`project.sync`: the shell's Sync now) |
+| Drafting | Import (`import`), Drawing Utilities > Recover (`recover`, a damaged drawing comes in through import, never edited in place), Drawing Utilities > Audit (`audit`), Export (`export`), Export for Exchange (`exchange.export`), Export to PDF (`exportpdf`), Print (`plot`, Ctrl+P), Plot Styles (`stylesmanager`), History > Save Milestone, Name This Version, List, Preview, Compare, Restore, Delete Milestone, Prune Automatic Points, Mirror to Office (`history.*`, the drawing's own history table), Revisions > Issue, Edit, Void, Register, Code Style, Clouds from Changes, Draw Revision Table (`revision.*`) |
+| Removed | none |
+
+Because Save is the shell's, the shell's Save must also have the drawing written: the drafting view's unsaved drawing goes into the `.osp`
+through the engine's own save (`write_project`, a MynaCAD-owned transaction) as part of the same Save, before or after the MynaOps record
+(WRITE-OWNERSHIP.md keeps them two transactions). This is part of task 3.2.
 
 **Panels and docked parts of the CAD window** (`MynaCAD/docs/workspaces.md`, `apps/aad-winui`): drawing canvas, command line (`CommandChrome`,
 `CommandList`), side rail and tool column (`SideRail`, `ToolColumnPanel`), Properties, Layers and Blocks panels, view tabs (`ViewTabs`), level bars
@@ -97,7 +109,7 @@ the project from either workspace.
 | Ctrl+PageUp/PageDown, Ctrl+Shift+PageUp/PageDown | Previous/next level (`level.prev`/`next`), previous/next sheet set (`sheetset.*`) | None | Drafting only |
 | F1 | Command list (shell) | None | Drafting: command list while the canvas has focus; **Decision:** F1 elsewhere |
 | F2, F6; F3, F8, F10, F11, F12 | Shell: command history (F2), show and focus the command line (F6). Engine: object snap (F3), ortho (F8), polar tracking (F10), object snap tracking (F11), dynamic input (F12) | None | Drafting only, while the canvas or its command line has focus |
-| Ctrl+1 to Ctrl+7 | None | Switch ribbon tab: Project, RCC steel, Civil BOQ, Schedule, Contracts, Stores, Outputs | Keep; **the Drafting tab has no key** (it was added after the mapping). **Decision:** a key for Drafting (Ctrl+0 or renumbering) |
+| Ctrl+0 to Ctrl+7 | None | Switch ribbon tab: Project, RCC steel, Civil BOQ, Schedule, Contracts, Stores, Outputs; **Ctrl+0 Drafting** (added by R4; the Drafting tab had no key) | Keep |
 
 The native canvas is a Win32 child window of the main window. The CAD shell handles its function keys and drafting keys in the WinUI window's key
 handler (`apps/aad-winui/MainWindow.xaml.cs`) and passes them to the host (`aad_host_key_nudge`, `aad_host_cancel`, …); how keys pressed while
@@ -114,10 +126,8 @@ the child window itself has focus reach that handler is not established here. Ta
 | Leases `.ops.lock`, `.cad.lock` | `Office.Shared/ProjectLease.cs` | One process holds the project: the shell's lease covers the embedded drawing. A standalone MynaCAD opening the same file must still see it as held |
 | File associations | `MynaOPS/BBSDesktop/installer/O-CoreOp.iss` (`.osp` opens MynaOps, per user), `MynaCAD/packaging/windows/aad.wxs` (MynaCAD offered under Open with for `.dxf` and `.dwg`, machine-wide) | The MynaWorks installer takes `.osp`; a `.dxf` or `.dwg` opened with MynaWorks imports into a project, never edits in place (MynaCAD rule) |
 
-## Decisions collected
+## Decisions
 
-1. Running bills, correspondence and organisation pages: reachable from which ribbon tab, or retired.
-2. The outcome of each of MynaCAD's 35 File commands: shell, drafting or removed.
-3. Floating tool windows (Tools, Notes, Calc, Pomodoro): windows or panels.
-4. A keyboard shortcut for the Drafting tab, and what F1 does outside Drafting.
-5. Whether the Drafting workspace offers the control channel (and so MCP over `--connect`) to the drawing open in the window.
+Taken by recommendation on 2026-11-29 and listed with reasons in [IMPLEMENTATION.md](IMPLEMENTATION.md), "Decisions taken by recommendation":
+R1 (the unreachable pages stay retired: MynaHub's), R2 (the File commands, table below), R3 (tool windows stay windows), R4 (Ctrl+0 for Drafting),
+R5 (no control channel for the drawing in the window yet), R6 (no sample members in projects made from a file).

@@ -85,7 +85,7 @@ public static class ProjectFiles
         if (opened.Project is not null) store.LoadFrom(opened.Project);
         else
         {
-            store.Reset();
+            store.Reset(withSamples: false);     // a MynaCAD project with no MynaOps record yet: no sample members (R6)
             var stem = Path.GetFileNameWithoutExtension(path);
             store.Name = stem;                                                                       
             store.IsDirty = true;
