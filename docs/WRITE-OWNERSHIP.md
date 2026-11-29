@@ -1,0 +1,77 @@
+# Project file writers and ownership
+
+Status: **inventory, Phase 2 task 2.1.** Traced from source at MynaWorks 7d4e65f. No code was changed for this page. Owner decisions are marked
+**Decision**. Line references are to that revision.
+
+## The file
+
+A project is one SQLite `.osp` in WAL mode. Two implementations write it: `aad-odp` (MynaCAD, Rust, `crates/odp`) and `OdpFile` (MynaOps, .NET,
+`BBSDesktop/Office.Shared/OdpFile*.cs`). Both use `BEGIN IMMEDIATE`, raise `meta.revision` by one per commit, append `change` rows and write
+`meta.sync.last`. A second writer waits up to five seconds for the lock. Local keys (`session.*`, `native.*`, `config.applied.cad`,
+`config.proposal`) are written without a revision.
+
+## Writers by table
+
+| Data | Table or key | Writer today | Path | Transaction |
+|---|---|---|---|---|
+| Drawing interchange bytes, native parts, structural details | `drawing`, native tables, `detail`, `native.saved` | MynaCAD save | `crates/engine/src/nativefile.rs` `write_project` (109) | One `Edit`, one revision. Rolling backup first when the drawing changes (`backup::keep_copy`) |
+| Import of a DWG/DXF into a working project | `drawing`, local import keys | MynaCAD open/reimport | `nativefile.rs` (331, 369 `create_bulk`, 515 backup before reimport) | One edit; reimport backs up first |
+| Take-off headers and rows, annotated PDF assets | `takeoff_header`, `takeoff_row`, `asset` | MynaCAD `takeoff.record` | `crates/engine/src/cmd/takeoffrec.rs` `OdpSink` (300) | Buffered, written in one revision on `save` |
+| Version history | `history` | MynaCAD `history.*` | `crates/odp/src/history.rs` (626) | Own write |
+| Project configuration | `config.*` | Both. MynaOps on Save (`ConfigPublisher.Publish`), adoption (`ProjectAdoption.Adopt`) and New project (`NewProject`); MynaCAD wizard/config commands (`crates/odp/src/config_io.rs`) | see paths | One revision per publish |
+| Config applied/proposal | `config.applied.cad`, `config.proposal` | MynaCAD | `cmd/projconfig.rs` (146, 742) | Local key, no revision |
+| Ops project document (estimate, bills, tasks, quantities, POs, rates) | `project_doc` | MynaOps Save | `BBSApp/Services/ProjectFiles.cs` `Save` (51) via `OdpFile.SetProjectDoc` | One revision |
+| Session holder heartbeat | `session.holder` | MynaOps every 30 s | `Office.Shared/ProjectSession.cs` | Local key |
+| Whole-file replace | file | MynaOps Compact, Backup, Restore (`Office.Shared/ProjectDatabase.cs` 232, 303, 335); MynaCAD backup restore (`crates/engine/src/backup.rs` 158) | `File.Move` / rename of a temp copy | Requires the database offline |
+| Recovery snapshots | `%LOCALAPPDATA%\OSAS\recovery\…` | MynaCAD autosave | `crates/aad-host/src/autosave.rs` | Never touches the `.osp` |
+
+### Files outside the `.osp` that a project uses
+
+| Data | Location | Writer |
+|---|---|---|
+| Annotated drawing PDFs stored by MynaOps | `<project>.assets/annotated/` beside the project file, or the app data folder | `BBSApp/Services/StoredAnnotatedDrawing.cs` (57) |
+| Project logos | `%LOCALAPPDATA%` `project-logos/`; the path is stored in the project document | `BBSApp/Services/ProjectInfo.cs` (137) |
+| CAD backups | `<name>.backups/` beside the file | `crates/engine/src/backup.rs` |
+| Ops backups | `ProjectDatabase.BackupFolder` | `Office.Shared/ProjectDatabase.cs` |
+
+## Proposed owners in the single-window shell
+
+| Data | Owner | Notes |
+|---|---|---|
+| Drawing, native parts, details, import records, history | Drafting view (`aad_host`) | Written by the Rust engine in its own transaction |
+| Take-off and its assets | Drafting view (`takeoff.record`) | The shell is notified of the committed revision (Phase 4) |
+| `config.*` | Shell | Today both apps write it; in the shell only the session publishes it |
+| `project_doc` | Operations pages, committed by the shell | |
+| `session.*`, whole-file replace, Save As | Shell | |
+
+**Decision:** whether the drafting engine's commit and the operations commit must be one SQLite transaction. They use separate connections in
+separate runtimes today. The plan's fallback is a validated working copy replaced atomically. Recommendation: keep two transactions and make
+each part independently durable and identifiable (the revision and `sync.last.app` already say who wrote what), and reserve the working-copy
+route for Save As. Evidence for or against comes from task 2.6.
+
+## Gaps against the implementation plan
+
+1. **Ops Save is two revisions.** `SaveProjectAsync` (`BBSApp/MainWindow.Project.cs` 337) writes `project_doc` (one revision), sets
+   `store.IsDirty = false` (355), then publishes `config.*` in a second revision (368). A failure in the second leaves the file with the new
+   document and the old configuration while the window reports the project as clean. The plan requires dirty flags to clear only after durable
+   success. Task 2.2.
+2. **No Save As in MynaOps.** A save chooses a path only when the project has no `.osp` yet (341). The plan requires Save As to carry geometry,
+   take-off, attachments, rates and operations records and to switch only after validating the copy. Task 2.4.
+3. **Annotated PDFs live beside the file.** A copy of the `.osp` alone loses them. Task 2.5.
+4. **No save serialization in MynaOps.** Save is invoked from the File menu, the Home page (`Views/ProjectHomePage.cs` 323), sync
+   (`MainWindow.Sync.cs` 27) and before launching MynaCAD (`MainWindow.Project.cs` 80, 136, 307). They run on the UI thread with `await`
+   points between the document write and the configuration publish, so two can interleave. Task 2.3.
+5. **No MynaOps autosave.** Unsaved operations edits are lost on a crash. CAD has snapshots that never touch the file. **Decision:** whether the
+   shell adds an equivalent for the project document. Not in the plan; listed so it is not assumed.
+6. **`config.*` has two writers.** MynaOps publishes on Save and MynaCAD writes from its project configuration commands. In one process the shell
+   should be the only publisher.
+
+## What was run
+
+- `cargo test -p aad-odp` (Linux): all tests pass, including `four_writers_and_a_reader_on_one_file`.
+- `dotnet test Office.Shared.Tests` (Linux, .NET 8): 249 passed, 16 failed. The failures are Windows-only tests (named mutexes in `AiHost`,
+  Windows path hashing in `ProjectLease`, `powershell.exe`, launcher paths, a CRLF fixture). `OdpFileTests`, `ProjectSessionTests`,
+  `ConfigPublishTests` and `ProjectAdoptionTests` pass.
+- `dotnet test AQC.CadImport.Tests` (Linux): 110 passed.
+
+Not run: anything in `BBSApp`, `aad-host` on Windows, or a live save from either application.

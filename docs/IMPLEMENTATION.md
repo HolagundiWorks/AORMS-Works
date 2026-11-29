@@ -1,0 +1,78 @@
+# MynaWorks implementation work breakdown
+
+This page breaks the [roadmap](../ROADMAP.md) and the implementation plan (`docs/MynaWorks Implementation Plan.docx`) into tasks that each end in
+a check someone can run. It records where each task can be built and tested. It does not change the order, owners or exit evidence in the
+roadmap.
+
+## Where work can be verified
+
+| Surface | Linux container (cloud session) | Windows x64 machine |
+|---|---|---|
+| MynaCAD Rust crates (`aad-odp`, `aad-engine`, `aad-io`, …) | Builds and tests (`cargo test -p aad-odp` passed, 2026-11-29) | Yes |
+| `aad_host.dll`, swap chain, Win32 child window | No | Yes |
+| `Office.Shared` (.osp, session, lease, config, adoption) | `dotnet test Office.Shared.Tests`: 249 of 265 pass; the 16 failures are Windows-only (named mutexes, `C:\` path hashing, `powershell.exe`, CRLF fixture) | Yes |
+| `AQC.CadImport` (take-off import, matching) | `dotnet test AQC.CadImport.Tests`: 110 of 110 pass | Yes |
+| `BBSApp` WinUI shell, `O.Ui`, `bbs_engine.dll` | No | Yes |
+
+The Linux results above were run on .NET SDK 8 and Rust 1.97 on 2026-11-29. Phase 2 storage work in `Office.Shared` and `aad-odp`, and the
+Phase 4 matching rules in `AQC.CadImport`, can be developed and tested without Windows. Everything that touches a window, a DLL or the shell's
+dispatcher requires a Windows run before its task is marked done.
+
+## Phase 1: drafting host (in progress)
+
+| # | Task | Status | Check |
+|---|---|---|---|
+| 1.1 | Isolated viewport probe (`prototype/`) | Compiles; missing-library path checked | Run the probe with a trusted `aad_host.dll`; record DLL revision, Windows build, scale |
+| 1.2 | Scratch drafting preview in the Ops shell (`BBSApp/Views/DraftingPreview.cs`) | Builds on .NET SDK 8.0.428; not run with a live DLL | Draw, switch to Home and back, resize, close; at 100% and 150% |
+| 1.3 | Baseline builds of both shells on one machine; record revisions and toolchains | Pending | Build log and version table committed to this page |
+| 1.4 | Choose one Windows App SDK version (CAD 1.6.250205002, Ops 1.6.250108002) | Pending, after 1.3 | Both shells build and run on the chosen version |
+| 1.5 | Graphics-failure path: keep the project usable, show the error in Drafting, allow Retry | Not started | Force `aad_host_embed` failure; Retry succeeds after the cause is removed |
+| 1.6 | Handle and memory counts across 50 show/hide and 20 create/destroy cycles | Not started | No sustained growth in GDI/USER handles or private bytes |
+
+`DraftingPreview` currently disposes the host on any error, so there is no retry. Task 1.5 replaces that with a retained error state and a Retry
+button. The preview uses its own scratch drawing; binding it to the open project belongs to Phase 3 after the session work in Phase 2.
+
+## Phase 2: one session saves the project
+
+The first deliverable is the writer inventory: [WRITE-OWNERSHIP.md](WRITE-OWNERSHIP.md). It lists every code path that writes the `.osp` or a file
+the project depends on, and the gaps against the plan. The tasks below follow from it.
+
+| # | Task | Where | Check (runs on Linux unless noted) |
+|---|---|---|---|
+| 2.1 | Writer inventory and owner per table | docs | Reviewed by the storage owner |
+| 2.2 | Make the Ops save one revision: `project_doc` and `config.*` in one `BEGIN IMMEDIATE` transaction; clear the dirty flag only after it commits | `Office.Shared/OdpFile.cs`, `ConfigPublish.cs`, `BBSApp/MainWindow.Project.cs` | Office.Shared test: a failure injected after the project document is written leaves the revision, the document and the configuration unchanged |
+| 2.3 | `ProjectSaveCoordinator` in `Office.Shared`: serializes saves per project path, owns the dirty state, and reports which part failed | `Office.Shared` | Concurrent save requests from two tasks commit in order; a failed save keeps dirty set |
+| 2.4 | Save As for Ops: copy with `VACUUM INTO`, write the document into the copy, validate it (open, format, project ID policy, row counts), then switch the session | `Office.Shared`, `BBSApp` | Test: Save As carries drawing, take-off, assets, details, history and project document; a failed validation leaves the session on the old path |
+| 2.5 | Move annotated PDFs from `<name>.assets/annotated` into the `.osp` `asset` table (or record them so Save As copies them) | `BBSApp/Services/StoredAnnotatedDrawing.cs` | Save As to another folder; the annotated drawing still opens |
+| 2.6 | Failure injection: disk full, locked file, process killed between CAD's drawing commit and Ops' document commit | `Office.Shared.Tests`, `crates/engine` | Reopen the last good file and compare drawing SHA-256, estimate JSON, assets and revision |
+| 2.7 | Contention: a legacy standalone MynaCAD or MynaOps writes while the shell holds the project | Windows | The shell reports the competing revision before it overwrites (uses `change` and `sync.last`) |
+
+Decision needed before 2.4: whether Save As keeps `meta.project_id` (a moved project) or issues a new one (a copy). The plan says "compare project
+ID where applicable" and leaves it open. The owner decides.
+
+## Phase 3: workspaces in one window
+
+Starts after the Phase 1 and Phase 2 gates. First tasks, for scheduling only:
+
+1. Inventory every Ops page and CAD command that a workspace must expose; record it here as a table before moving any page.
+2. Bind the drafting view to the session's project path through `aad_host_set_managed` / `aad_host_open_managed_start` instead of a scratch drawing.
+3. Keyboard routing: Escape to `aad_host_cancel` while the canvas has focus, Ctrl+S to the shell save from any workspace.
+4. Undo ownership per workspace, labelled as drawing or estimate.
+
+## Phase 4: wall to estimate
+
+The acceptance numbers are fixed by the plan: 4 × 3 × 0.20 m gives 2.40 m³; at 5,000 per m³ the line is 12,000; length 5 m gives 3.00 m³ and
+15,000; a repeated import keeps one line. The import side (`AQC.CadImport`, `OspTakeoff`) can get a fixture test on Linux before the GUI exists:
+build an `.osp` with one wall take-off row, import it twice, and assert one row with the expected quantity. The pricing side depends on
+`bbs_engine.dll` and needs Windows.
+
+## Phases 5 and 6
+
+Module migration and release qualification are scheduled after the first user milestone. Licensing review starts now (roadmap item 6): MynaOps
+is AGPL-3.0-or-later and MynaCAD is Apache-2.0 or MIT with clean-room rules; the integrated installer and any source moves wait on that review.
+
+## Next steps
+
+1. Storage owner reviews [WRITE-OWNERSHIP.md](WRITE-OWNERSHIP.md) and decides the Save As project ID policy.
+2. Implement 2.2 with its test (Linux).
+3. Run 1.2 and 1.3 on a Windows machine and record the results on this page.

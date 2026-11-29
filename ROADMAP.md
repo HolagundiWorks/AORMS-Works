@@ -11,6 +11,10 @@
 | 5 · After the first user milestone | Module owners migrate structural schedules, civil quantities, outputs, billing and back-office pages. Inventory existing commands, automation and file associations. | Feature inventory with a baseline project and comparison result for each module | Compare existing reports, quantities and letterheads. Exercise representative legacy projects and drawing imports. |
 | 6 · After regression coverage | Release owner validates component licensing, packaging, settings migration, backups and rollback. Start licensing review during milestone 1 before moving source between repositories. | Versioned MynaWorks installer and upgrade evidence | Clean install and upgrade both pass the wall scenario. Reinstall after rollback with a restored backup and verify project contents. |
 
+## Work breakdown
+
+Tasks, where each one can be tested, and the Phase 2 writer inventory: [IMPLEMENTATION.md](docs/IMPLEMENTATION.md) and [WRITE-OWNERSHIP.md](docs/WRITE-OWNERSHIP.md).
+
 ## Agent integration
 
 External clients own model selection and API credentials. CAD exposes its existing MCP tools. Outbound agent calls and operations tools are future work. See [external agent configuration](docs/EXTERNAL-AGENTS.md).
