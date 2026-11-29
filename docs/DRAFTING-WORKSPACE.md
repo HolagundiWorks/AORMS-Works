@@ -64,7 +64,7 @@ belong to MynaCAD's WinUI shell, `apps/aad-winui`; the engine's chrome text is w
 | Piece | File |
 |---|---|
 | The host's lifetime, binding, open, configuration poll, unsaved state, save, cancel, close; the CAD lease | `BBSApp/Services/ProjectDrafting.cs` |
-| The view: project drawing or scratch, rebinding when the session's project changes, the failed state with Retry, Escape to cancel the CAD command | `BBSApp/Views/DraftingPreview.cs` |
+| The view: project drawing or scratch, rebinding when the session's project changes, the failed state with Retry, Escape to cancel the CAD command, a command box (Enter sends the line; prompt and history from the chrome text) | `BBSApp/Views/DraftingPreview.cs` |
 | Save writes the drawing first; Save as refused with an unsaved drawing; leaving a project and closing the window ask about the record **and** the drawing (closing did not ask about unsaved work at all before); Open MynaCAD shows the Drafting tab when the drawing is open here | `BBSApp/MainWindow.Project.cs` |
 | Going offline refused with an unsaved drawing, the drawing closed first otherwise; Detach closes it | `BBSApp/Services/OpsProject.cs` |
 | "MynaCAD has the project" means another process (`IsHeldByOther`) in all 18 checks | `Office.Shared` (5), `BBSApp` (13) |

@@ -24,6 +24,11 @@ internal sealed class DraftingPreview : UserControl, IDisposable
     private readonly Button draw = new() { Content = "Draw test line", Visibility = Visibility.Collapsed };
     private readonly Button retry = new() { Content = "Retry", Visibility = Visibility.Collapsed };
     private readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromMilliseconds(32) };
+    // The command line (task 3.3): the host's prompt and recent history, and a box whose line goes to aad_host_cmdline on Enter.
+    private readonly TextBlock history = new() { TextWrapping = TextWrapping.Wrap, Opacity = 0.75, MaxLines = 3 };
+    private readonly TextBlock prompt = new() { VerticalAlignment = VerticalAlignment.Center, Text = "Command:" };
+    private readonly TextBox command = new() { PlaceholderText = "Type a command (for example: line, wall, takeoff.record) and press Enter" };
+    private int chromeTick;
     private readonly ProjectDrafting drafting = ProjectDrafting.Current;
     private bool embedded;
     private bool failed;          // the host failed: nothing is drawn until Retry
@@ -36,6 +41,7 @@ internal sealed class DraftingPreview : UserControl, IDisposable
         var layout = new Grid();
         layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         layout.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         var tools = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
         tools.Children.Add(draw);
         tools.Children.Add(retry);
@@ -43,7 +49,29 @@ internal sealed class DraftingPreview : UserControl, IDisposable
         layout.Children.Add(tools);
         Grid.SetRow(surface, 1);
         layout.Children.Add(surface);
+        var line = new Grid { ColumnSpacing = 8 };
+        line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        line.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        line.Children.Add(prompt);
+        Grid.SetColumn(command, 1);
+        line.Children.Add(command);
+        var commandRow = new StackPanel { Spacing = 4, Padding = new Thickness(0, 6, 0, 0) };
+        commandRow.Children.Add(history);
+        commandRow.Children.Add(line);
+        Grid.SetRow(commandRow, 2);
+        layout.Children.Add(commandRow);
         Content = layout;
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(command, "Drawing command line");
+        command.KeyDown += (_, e) =>
+        {
+            if (e.Key != Windows.System.VirtualKey.Enter || drafting.Host == 0 || !drafting.Ready) return;
+            e.Handled = true;
+            var text = command.Text;
+            command.Text = "";
+            // Enter on an empty line finishes or repeats, as at MynaCAD's command line.
+            if (Native.aad_host_cmdline(drafting.Host, text) != 0) history.Text = "The command was not accepted" + drafting.Reason();
+            chromeTick = 0;
+        };
         draw.Click += (_, _) =>
         {
             if (drafting.Host == 0) return;
@@ -132,6 +160,12 @@ internal sealed class DraftingPreview : UserControl, IDisposable
                 status.Text = drafting.ConfigStatus.Length > 0 ? $"{name} • {drafting.ConfigStatus}" : name + (drafting.IsDirty ? " • unsaved drawing changes (Ctrl+S saves the project)" : "");
             }
             draw.IsEnabled = drafting.Ready;
+            command.IsEnabled = drafting.Ready;
+            if (drafting.Ready && chromeTick-- <= 0)
+            {
+                chromeTick = 8;      // about four times a second
+                ShowCommandLine();
+            }
         }
         catch (DllNotFoundException)
         {
@@ -145,6 +179,20 @@ internal sealed class DraftingPreview : UserControl, IDisposable
         {
             Fail(ex.Message);
         }
+    }
+
+    /// <summary>The host's prompt and its last three history lines (chrome text, slot 1).</summary>
+    private void ShowCommandLine()
+    {
+        try
+        {
+            if (System.Text.Json.Nodes.JsonNode.Parse(Native.Text(drafting.Host, 1)) is not System.Text.Json.Nodes.JsonObject chrome) return;
+            var p = chrome["prompt"]?.GetValue<string>();
+            prompt.Text = string.IsNullOrWhiteSpace(p) ? "Command:" : p.Trim();
+            if (chrome["history"] is System.Text.Json.Nodes.JsonArray lines)
+                history.Text = string.Join("\n", lines.Select(l => l?.GetValue<string>() ?? "").Where(l => l.Length > 0).TakeLast(3));
+        }
+        catch (Exception ex) when (ex is System.Text.Json.JsonException or InvalidOperationException or FormatException) { }
     }
 
     private async Task OpenProjectAsync(string project)

@@ -116,8 +116,9 @@ The native canvas is a Win32 child window of the main window that **never takes 
 keyboard focus on the WinUI element that had it, so every key reaches WinUI's handlers, and the CAD shell passes drawing keys to the host itself
 (its command box, `aad_host_key_nudge`, `aad_host_cancel`). In the MynaWorks shell the window key handler therefore sees Ctrl+S, Ctrl+Shift+S
 and Ctrl+0 to Ctrl+7 whatever was clicked, and handles Escape on the Drafting page by cancelling the CAD command (task 3.3). Read from the code;
-confirm on Windows. Still to do for typing into the drawing: a command box on the Drafting page (the CAD shell's `CommandChrome`), since keys
-other than these do not reach the drawing.
+confirm on Windows. Typing into the drawing goes through the Drafting page's command box (added with task 3.3): its line is sent with `aad_host_cmdline`
+on Enter, and the host's prompt and last history lines (chrome text `prompt`, `history`) show above it. The CAD shell's Dynamic Input and its
+function-key toggles are not ported; their commands (`osnap`, `ortho`, `polar`, `otrack`, `dynmode`) work from the command box.
 
 ## Integrations to keep
 
