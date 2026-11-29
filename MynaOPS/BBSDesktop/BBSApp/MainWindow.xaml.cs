@@ -65,8 +65,10 @@ public sealed partial class MainWindow : Window, IAppCommandBus
         SetWindowTitle(Branding.WindowTitle(ProjectStore.Current.Name, ProjectStore.Current.IsDirty));
         AppNotify.Raised += OnAppNotify;
         ProjectStore.Current.Changed += OnStoreChanged;
+        CadImportService.UndoChanged += RefreshUndoItems;
         Closed += (_, _) =>
         {
+            CadImportService.UndoChanged -= RefreshUndoItems;
             _draftingPreview?.Dispose();
             O.Ui.SuiteAppearance.Changed -= OnSuiteThemeChanged;
             AppNotify.Raised -= OnAppNotify;
@@ -1032,9 +1034,23 @@ public sealed partial class MainWindow : Window, IAppCommandBus
     private void UndoCadImport_Click(object sender, RoutedEventArgs e)
     {
         if (!CadImportService.CanUndo) { AppNotify.Warning("Import from CAD", "Nothing to undo."); return; }
+        var label = CadImportService.UndoLabel;
         CadImportService.Undo();
         RefreshWindowTitle();
-        AppNotify.Success("Import from CAD", "Last CAD import undone.");
+        AppNotify.Success("Import from CAD", (label is null ? "Last CAD import" : label["Undo ".Length..]) + " undone. The drawing is unchanged.");
+    }
+
+    /// <summary>Undo the last drawing edit in the Drafting tab (estimate rows are not touched; MynaWorks docs/IMPLEMENTATION.md, task 3.4).</summary>
+    private void UndoDrawing_Click(object sender, RoutedEventArgs e)
+    {
+        if (ProjectDrafting.Current.Undo() is { } why) AppNotify.Warning("Undo in drawing", why);
+    }
+
+    /// <summary>The import undo item says what it would undo, and is off when there is nothing.</summary>
+    private void RefreshUndoItems()
+    {
+        UndoImportItem.Text = CadImportService.UndoLabel ?? "Undo last CAD import (nothing to undo)";
+        UndoImportItem.IsEnabled = CadImportService.CanUndo;
     }
 
     /// <summary>

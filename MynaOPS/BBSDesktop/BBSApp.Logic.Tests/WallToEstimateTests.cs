@@ -187,6 +187,26 @@ public sealed class WallToEstimateTests : IDisposable
         Assert.Equal("200", Assert.Single(_store.MasonryWalls)["thickness"]);
     }
 
+    [Fact]
+    public void The_import_undo_says_what_it_undoes_and_a_repeated_import_leaves_it()
+    {
+        var path = NewProject();
+        Record(path, Drawing, new[] { Wall("W1", 4000), Wall("W2", 2000) });
+        CadImportService.Apply(Preview(path));
+        Assert.Equal($"Undo import of {Drawing}.dxf (estimate rows: 2 added)", CadImportService.UndoLabel);
+
+        Record(path, Drawing, new[] { Wall("W1", 5000), Wall("W2", 2000) });
+        CadImportService.Apply(Preview(path));
+        Assert.Equal($"Undo import of {Drawing}.dxf (estimate rows: 1 updated)", CadImportService.UndoLabel);
+
+        CadImportService.Apply(Preview(path));                          // nothing changes: the label (and the step) stay
+        Assert.Equal($"Undo import of {Drawing}.dxf (estimate rows: 1 updated)", CadImportService.UndoLabel);
+
+        CadImportService.Undo();
+        Assert.Null(CadImportService.UndoLabel);
+        Assert.False(CadImportService.CanUndo);
+    }
+
     // ---- the plan's further cases
 
     [Fact]

@@ -14,6 +14,25 @@ public static class CadImportService
     static Action? _undo;
     public static bool CanUndo => _undo is not null;
 
+    /// <summary>
+    /// What the undo step undoes, for the menu: "Undo import of &lt;drawing&gt; (estimate rows: 1 added, 2 updated)"; null when there is nothing to undo.
+    /// It names the estimate rows because an import never changes the drawing (MynaWorks docs/IMPLEMENTATION.md, task 3.4).
+    /// </summary>
+    public static string? UndoLabel { get; private set; }
+
+    /// <summary>Raised when an import was applied or undone (the menu's undo label changes).</summary>
+    public static event Action? UndoChanged;
+
+    /// <summary>The menu label of the undo step <paramref name="p"/> would make.</summary>
+    public static string LabelFor(Prepared p)
+    {
+        var name = string.IsNullOrWhiteSpace(p.File.Drawing) ? "the drawing" : p.File.Drawing.Trim();
+        var parts = new List<string>();
+        if (p.Plan.Count(PlanAction.Add) is > 0 and var a) parts.Add($"{a} added");
+        if (p.Plan.Count(PlanAction.Update) is > 0 and var u) parts.Add($"{u} updated");
+        return $"Undo import of {name} (estimate rows: {string.Join(", ", parts)})";
+    }
+
     public sealed record Prepared(BridgeFile File, ImportModel Model, ImportPlan Plan);
 
     public static Prepared Prepare(string path, ImportOptions? options = null)
@@ -51,12 +70,15 @@ public static class CadImportService
         var undo = CadImporter.Apply(p.Plan, p.Model);
         WriteBack(ProjectStore.Current, p.Model);
         _undo = () => { undo(); WriteBack(ProjectStore.Current, p.Model); ProjectStore.Current.Notify(); };
+        UndoLabel = LabelFor(p);
         ProjectStore.Current.Notify();
+        UndoChanged?.Invoke();
     }
 
     public static void Undo()
     {
-        var u = _undo; _undo = null; u?.Invoke();
+        var u = _undo; _undo = null; UndoLabel = null; u?.Invoke();
+        UndoChanged?.Invoke();
     }
 
     /// <summary>"Export for CAD": project details, floors above the plinth and beam depths, as hcw-aqc-bridge v1 JSON.</summary>

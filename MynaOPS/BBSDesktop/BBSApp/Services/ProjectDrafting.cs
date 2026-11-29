@@ -146,6 +146,13 @@ internal sealed class ProjectDrafting
         return state == 2 ? null : "the drawing could not be saved" + Reason();
     }
 
+    /// <summary>Undo the last drawing edit (the engine's <c>undo</c>). Returns null when done, otherwise why not. Estimate rows are not touched.</summary>
+    public string? Undo()
+    {
+        if (_host == 0 || !Ready) return "No drawing is open in the Drafting tab.";
+        return Native.aad_host_execute(_host, "undo", "{}") == 0 ? null : "Nothing was undone" + Reason();
+    }
+
     /// <summary>Cancel the command running in the drawing (Escape in the canvas).</summary>
     public void Cancel()
     {
@@ -194,6 +201,7 @@ internal sealed class ProjectDrafting
         [DllImport(Library)] internal static extern int aad_host_pump(nint host);
         [DllImport(Library)] internal static extern int aad_host_canvas(nint host, int visible);
         [DllImport(Library)] internal static extern int aad_host_cancel(nint host);
+        [DllImport(Library, ExactSpelling = true)] internal static extern int aad_host_execute(nint host, [MarshalAs(UnmanagedType.LPUTF8Str)] string command, [MarshalAs(UnmanagedType.LPUTF8Str)] string parameters);
         [DllImport(Library, ExactSpelling = true)] internal static extern int aad_host_cmdline(nint host, [MarshalAs(UnmanagedType.LPUTF8Str)] string command);
         [DllImport(Library)] internal static extern int aad_host_last_error(nint host, byte[] buf, uint len);
         [DllImport(Library)] internal static extern int aad_host_result(nint host, byte[] buf, uint len);
