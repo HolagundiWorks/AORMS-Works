@@ -33,6 +33,8 @@ public sealed class TakeoffPage : Page
     readonly TextBlock _status = new() { TextWrapping = TextWrapping.Wrap, Opacity = 0.8 };
     readonly DispatcherTimer _poll = new() { Interval = TimeSpan.FromSeconds(5) };
     List<TakeoffDrawing> _list = new();
+    /// <summary>Slots whose take-off was recorded before the drawing's last save (MynaWorks docs/IMPLEMENTATION.md, task 4.4).</summary>
+    HashSet<uint> _stale = new();
     readonly HashSet<uint> _complete = new();
     bool _seenList;
     bool _busy;
@@ -156,6 +158,17 @@ public sealed class TakeoffPage : Page
     /// <summary>The take-off is read from the open project file, the one MynaCAD records into.</summary>
     static string? ProjectFile => ProjectFiles.IsOdp(ProjectStore.Current.FilePath) ? ProjectStore.Current.FilePath : null;
 
+    /// <summary>The slots of the file whose take-off is older than its drawing; empty when the file cannot be read.</summary>
+    static HashSet<uint> StaleSlots(string path)
+    {
+        try
+        {
+            using var odp = OdpFile.Open(path);
+            return TakeoffFreshness.Of(odp).Where(f => f.Stale).Select(f => f.Slot).ToHashSet();
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or Microsoft.Data.Sqlite.SqliteException or UnauthorizedAccessException) { return new(); }
+    }
+
     TakeoffSource? Source() =>
         ProjectFile is { } path && File.Exists(path) ? new TakeoffSource.Project(path) : null;
 
@@ -204,6 +217,8 @@ public sealed class TakeoffPage : Page
                 bits.Add(d.IsComplete ? "complete" : $"being recorded ({d.State})");
                 bits.Add($"{d.Rows} rows");
                 if (d.Annotated is not null) bits.Add("annotated drawing");
+                // The measurements stay listed and importable; the user is told they predate the drawing as saved now.
+                if (_stale.Contains(d.Slot)) bits.Add("measured before the drawing's last save: record the take-off again in MynaCAD");
                 if (Mine(d)) bits.Add("this project");
                 else if (Other(d)) bits.Add("another project");
             }
@@ -254,6 +269,7 @@ public sealed class TakeoffPage : Page
         try
         {
             _list = await OdpTakeoffService.ListDrawingsAsync(src);
+            _stale = src is TakeoffSource.Project { Path: var osp } ? await Task.Run(() => StaleSlots(osp)) : new();
             var newly = _seenList
                 ? _list.Where(d => d.IsComplete && !_complete.Contains(d.Slot)).Select(d => d.DisplayName).ToList()
                 : new List<string>();
