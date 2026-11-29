@@ -337,7 +337,22 @@ public sealed partial class MainWindow
     internal async Task<bool> SaveProjectAsync(bool quiet = false)
     {
         var store = ProjectStore.Current;
-        var outcome = await store.Saves.SaveAsync(t => SaveOnceAsync(store, t));
+        return Report(store, await store.Saves.SaveAsync(t => SaveOnceAsync(store, t)), quiet);
+    }
+
+    /// <summary>
+    /// File &gt; Save as (docs/PROJECT-FILE.md, "File &gt; Save as"): the whole project to a new file with the same project ID, checked before it takes
+    /// the name; then this window holds the new file. Never answered by a Save that happens to be running. Returns false when not saved.
+    /// </summary>
+    internal async Task<bool> SaveProjectAsAsync()
+    {
+        var store = ProjectStore.Current;
+        return Report(store, await store.Saves.SaveAsync(t => SaveAsOnceAsync(store, t), coalesce: false), quiet: false);
+    }
+
+    /// <summary>What a save ended with, told to the user. True when the edits are in the file.</summary>
+    bool Report(ProjectStore store, SaveOutcome outcome, bool quiet)
+    {
         if (!outcome.Saved)
         {
             if (outcome.FailedPart != SavePart.Cancelled) AppNotify.Error("Save failed", outcome.Message);
@@ -352,13 +367,14 @@ public sealed partial class MainWindow
     }
 
     /// <summary>The save body: runs only while no other save of the project runs. <see cref="SaveTicket.Capture"/> is called where the store is read.</summary>
-    async Task<SaveOutcome> SaveOnceAsync(ProjectStore store, SaveTicket ticket)
+    /// <param name="chosenPath">The file Save as already picked for a project that has no project file yet (its first save).</param>
+    async Task<SaveOutcome> SaveOnceAsync(ProjectStore store, SaveTicket ticket, string? chosenPath = null)
     {
         var firstSave = false;
         var previousPath = store.FilePath;           // where the annotated drawings are kept until the project gets its file
-        if (string.IsNullOrEmpty(store.FilePath) || !ProjectFiles.IsOdp(store.FilePath))
+        if (chosenPath is not null || string.IsNullOrEmpty(store.FilePath) || !ProjectFiles.IsOdp(store.FilePath))
         {
-            var chosen = await ChooseNewProjectFileAsync();
+            var chosen = chosenPath ?? await ChooseNewProjectFileAsync();
             if (string.IsNullOrEmpty(chosen)) return SaveOutcome.Cancelled;
             store.FilePath = chosen;
             store.Info.OspPath = chosen;
@@ -418,5 +434,64 @@ public sealed partial class MainWindow
             return SaveOutcome.Ok(saved.Revision, saved.Config);
         }
         catch (ProjectSaveException ex) { return SaveOutcome.Failed(ex); }
+    }
+
+    /// <summary>The Save as body (inside the coordinator): pick the file, copy and check it, then switch this window to it.</summary>
+    async Task<SaveOutcome> SaveAsOnceAsync(ProjectStore store, SaveTicket ticket)
+    {
+        var chosen = await ChooseNewProjectFileAsync();
+        if (string.IsNullOrEmpty(chosen)) return SaveOutcome.Cancelled;
+        var source = store.FilePath;
+        // No project file to copy yet (new, older format, or gone): Save as is that project's first save, to the chosen file.
+        if (string.IsNullOrEmpty(source) || !ProjectFiles.IsOdp(source) || !File.Exists(source)) return await SaveOnceAsync(store, ticket, chosen);
+        if (ProjectDatabase.SamePath(source, chosen)) return await SaveOnceAsync(store, ticket);
+
+        // The annotated drawings go to the new file's folder first (their paths are in the project record written into the copy).
+        AnnotatedMove? move;
+        try { move = AnnotatedStore.MoveTo(store, source, chosen); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return SaveOutcome.Failed(SavePart.File, "Nothing was saved: the annotated drawings could not be copied beside the new file (" + ex.Message + ").");
+        }
+        var oldOsp = store.Info.OspPath;
+        store.Info.OspPath = chosen;
+        ticket.Capture();
+        var json = store.ToJson().ToJsonString();
+        var details = OpsProject.StoreDetailsOf(store);
+        var levels = OpsProject.StoreLevels(store);
+        ProjectSavedAs done;
+        try { done = await Task.Run(() => ProjectSaveAs.Run(source, chosen, json, details, levels)); }
+        catch (ProjectSaveException ex)
+        {
+            store.Info.OspPath = oldOsp;
+            if (move is not null) AnnotatedStore.Undo(store, move);
+            return SaveOutcome.Failed(ex);
+        }
+
+        // The new file is complete and checked: hold it, then let go of the original.
+        var opened = OpsProject.TryOpen(done.Path);
+        if (opened.Session is null)
+        {
+            // Someone took the new file in the moment since: it stays saved, this window stays on the original. The copied drawings belong to the new file.
+            store.Info.OspPath = oldOsp;
+            if (move is not null)
+                foreach (var a in store.Info.AnnotatedDrawings)
+                    if (move.Copied.FirstOrDefault(c => c.Key == a.DrawingId) is { } c) a.File = c.From;
+            return SaveOutcome.Failed(SavePart.File, $"{Path.GetFileName(done.Path)} was saved, but it is now open elsewhere; this window stays on {Path.GetFileName(source)}.");
+        }
+        OpsProject.Commit(opened.Session);
+        store.FilePath = done.Path;
+        OpsProject.RememberCids(store, done.Saved.Levels);
+        Services.Odp.ServedProject.NoteOwnRevision(done.Path, done.Saved.Revision);
+        if (move is not null)
+        {
+            var left = AnnotatedFolder.Commit(move);
+            if (move.Skipped.Count > 0)
+                AppNotify.Warning("Annotated drawings", $"{move.Skipped.Count} annotated drawing(s) were not moved to the new file's folder: " + string.Join("; ", move.Skipped.Select(k => k.Reason).Distinct()) + ".");
+            if (left.Count > 0)
+                AppNotify.Warning("Annotated drawings", $"{left.Count} earlier copy(ies) could not be removed from {AnnotatedStore.FolderOf(source)}.");
+        }
+        if (done.ReplacedBackup is { } b) AppNotify.Info("Save as", $"The file that was replaced is kept as {Path.GetFileName(b)}.");
+        return SaveOutcome.Ok(done.Saved.Revision, done.Saved.Config);
     }
 }

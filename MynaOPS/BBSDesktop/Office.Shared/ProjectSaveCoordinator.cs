@@ -66,9 +66,10 @@ public sealed class ProjectSaveCoordinator
 
     /// <summary>
     /// Run <paramref name="save"/> when no other save is running. An exception the body throws propagates (and leaves the unsaved state as it was);
-    /// the next request runs normally.
+    /// the next request runs normally. With <paramref name="coalesce"/> false the body always runs (Save as: a plain save that covered the edits did
+    /// not write the new file).
     /// </summary>
-    public async Task<SaveOutcome> SaveAsync(Func<SaveTicket, Task<SaveOutcome>> save, CancellationToken ct = default)
+    public async Task<SaveOutcome> SaveAsync(Func<SaveTicket, Task<SaveOutcome>> save, bool coalesce = true, CancellationToken ct = default)
     {
         long requested, completedBefore;
         lock (_lock) { requested = _edits; completedBefore = _completed; }
@@ -78,7 +79,7 @@ public sealed class ProjectSaveCoordinator
             lock (_lock)
             {
                 // a save finished while this request waited, and it read every edit made before the request
-                if (_completed != completedBefore && _saved >= requested && _last is { } last)
+                if (coalesce && _completed != completedBefore && _saved >= requested && _last is { } last)
                     return last with { Coalesced = true };
             }
             var ticket = new SaveTicket(this);

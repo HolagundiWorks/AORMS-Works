@@ -1064,5 +1064,6 @@ public sealed partial class MainWindow : Window, IAppCommandBus
     }
 
     private async void Save_Click(object sender, RoutedEventArgs e) => await SaveProjectAsync();
+    private async void SaveAs_Click(object sender, RoutedEventArgs e) => await SaveProjectAsAsync();
 
 }

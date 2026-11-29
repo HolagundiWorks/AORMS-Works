@@ -79,6 +79,11 @@
                         <FontIcon Glyph="&#xE74E;" FontFamily="{ThemeResource SymbolThemeFontFamily}"/>
                     </MenuFlyoutItem.Icon>
                 </MenuFlyoutItem>
+                <MenuFlyoutItem Text="Save as…" Click="SaveAs_Click" AccessKey="A">
+                    <MenuFlyoutItem.Icon>
+                        <FontIcon Glyph="&#xE792;" FontFamily="{ThemeResource SymbolThemeFontFamily}"/>
+                    </MenuFlyoutItem.Icon>
+                </MenuFlyoutItem>
                 <MenuFlyoutSeparator/>
                 <MenuFlyoutItem Text="Open MynaCAD" Click="OpenCad_Click" AccessKey="C">
                     <MenuFlyoutItem.Icon>

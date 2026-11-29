@@ -1,6 +1,6 @@
 # Project file writers and ownership
 
-Status: **inventory, Phase 2 task 2.1; gap 1 fixed by task 2.2, gap 4 by task 2.3.** Traced from source at MynaWorks 7d4e65f. No code was changed for this page. Owner decisions are marked
+Status: **inventory, Phase 2 task 2.1; gap 1 fixed by task 2.2, gap 2 by 2.4, gap 4 by 2.3.** Traced from source at MynaWorks 7d4e65f. No code was changed for this page. Owner decisions are marked
 **Decision**. Line references are to that revision.
 
 ## The file
@@ -58,8 +58,10 @@ route for Save As. Evidence for or against comes from task 2.6.
    clears only after the commit. **Behavior change:** an invalid level list used to save the document and report "Configuration not written"; now
    nothing is saved and the user sees "Save failed: Nothing was saved: …". **Still two steps:** the first save of a file MynaOps creates (document,
    then adoption with its backup). A failure there leaves an unadopted file, which the open path already handles.
-2. **No Save As in MynaOps.** A save chooses a path only when the project has no `.osp` yet (341). The plan requires Save As to carry geometry,
-   take-off, attachments, rates and operations records and to switch only after validating the copy. Task 2.4.
+2. **No Save As in MynaOps. Fixed (task 2.4).** File > Save as (`Office.Shared/ProjectSaveAs.cs`) copies the whole file with `VACUUM INTO`,
+   writes the project record and configuration into the copy in one revision, checks it (same project ID, every table but `meta`, `change` and
+   `project_doc` row for row, the record, SQLite integrity), and only then renames it to the chosen name; an existing target is backed up first.
+   The window switches to the new file only after that. The project ID is kept (owner decision). Refused while MynaCAD has the project open.
 3. **Annotated PDFs live beside the file. Kept there (owner decision, 2026-11-29); task 2.5 moves them with the project.** MynaOps' verified
    copies stay in `<name>.assets/annotated/`; the `.osp` format does not change and a copy of the `.osp` alone still loses them. Before a project
    has a file they are kept in the app data folder; the first save now moves them beside the new file, and Save As (2.4) will move them to
@@ -74,6 +76,11 @@ route for Save As. Evidence for or against comes from task 2.6.
    shell adds an equivalent for the project document. Not in the plan; listed so it is not assumed.
 6. **`config.*` has two writers.** MynaOps publishes on Save and MynaCAD writes from its project configuration commands. In one process the shell
    should be the only publisher.
+
+7. **A first save to an existing file writes into it (pre-existing, not changed).** When a project without a `.osp` is saved (Save, or Save as
+   of such a project) and the user picks a file that already exists, the picker asks to replace it, but `ProjectFiles.Save` opens that file and
+   writes this project's record into it, keeping its drawing and take-off. **Decision:** replace the file (backup, then a new file), or refuse
+   an existing file for a first save.
 
 ## What was run
 

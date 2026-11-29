@@ -126,4 +126,25 @@ public sealed class ProjectSaveCoordinatorTests
         c.MarkClean();
         Assert.False(c.IsDirty);
     }
+
+    [Fact]
+    public async Task A_request_that_must_run_is_not_answered_by_the_running_save()
+    {
+        var c = new ProjectSaveCoordinator();
+        var calls = 0;
+        var release = new TaskCompletionSource();
+        async Task<SaveOutcome> Body(SaveTicket t)
+        {
+            calls++;
+            await release.Task;
+            return SaveOutcome.Ok();
+        }
+        c.MarkEdited();
+        var save = c.SaveAsync(Body);
+        var saveAs = c.SaveAsync(Body, coalesce: false);   // Save as while a Save runs: it writes another file, so it runs
+        release.SetResult();
+        await Task.WhenAll(save, saveAs);
+        Assert.Equal(2, calls);
+        Assert.False(saveAs.Result.Coalesced);
+    }
 }

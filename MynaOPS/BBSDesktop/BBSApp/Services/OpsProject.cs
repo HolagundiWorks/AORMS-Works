@@ -133,7 +133,7 @@ public static class OpsProject
     }
 
     /// <summary>After a save: the page's storeys learn the <c>cid</c> the configuration gave them (a new storey gets one on its first publish).</summary>
-    private static void RememberCids(ProjectStore store, IReadOnlyList<ConfigLevelItem> items)
+    public static void RememberCids(ProjectStore store, IReadOnlyList<ConfigLevelItem> items)
     {
         foreach (var l in store.Levels.Where(l => l.Id != "Lvl0" && l.ConfigCid is null))
             if (items.FirstOrDefault(i => string.Equals(i.Name, l.Name.Trim(), StringComparison.OrdinalIgnoreCase)) is { } item) l.ConfigCid = item.Cid;
