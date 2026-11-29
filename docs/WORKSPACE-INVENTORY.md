@@ -86,8 +86,8 @@ the project from either workspace.
 
 | Key | MynaCAD today | MynaOps today | In MynaWorks |
 |---|---|---|---|
-| Ctrl+S | Save the drawing (`.key("Cmd+S")`) | **None** (File > Save has only the access key S) | Shell save of the project from every workspace; the CAD binding must not run while the shell owns saving |
-| Ctrl+Shift+S | Save drawing as | None | Shell Save as |
+| Ctrl+S | Save the drawing (`.key("Cmd+S")`) | None at 71a663f; **added after this inventory**: the window key handler saves the project (Ctrl+Shift+S: Save as) | Shell save of the project from every workspace; the CAD binding must not run while the shell owns saving |
+| Ctrl+Shift+S | Save drawing as | Added with Ctrl+S | Shell Save as |
 | Ctrl+N, Ctrl+O, Ctrl+W | New, open, close (`close`) drawing | None | Shell New project, Open project, Close project |
 | Ctrl+P | Print… (`plot`) | None | Drafting: plot (only when the canvas has focus) |
 | Ctrl+Z, Ctrl+Shift+Z | Undo, redo in the drawing | Grid editing only | The focused workspace's undo, labelled drawing or estimate (task 3.4) |

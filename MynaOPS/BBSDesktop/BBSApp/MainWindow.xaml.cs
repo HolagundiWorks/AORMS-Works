@@ -153,6 +153,15 @@ public sealed partial class MainWindow : Window, IAppCommandBus
         var ctrl = Microsoft.UI.Input.InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Control)
             .HasFlag(Windows.UI.Core.CoreVirtualKeyStates.Down);
         if (!ctrl) return;
+        // Ctrl+S saves the project and Ctrl+Shift+S is Save as, from every page (MynaWorks docs/WORKSPACE-INVENTORY.md, Keyboard).
+        if (e.Key == VirtualKey.S)
+        {
+            var shift = Microsoft.UI.Input.InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Shift)
+                .HasFlag(Windows.UI.Core.CoreVirtualKeyStates.Down);
+            e.Handled = true;
+            _ = shift ? SaveProjectAsAsync() : SaveProjectAsync();
+            return;
+        }
         string? tab = e.Key switch
         {
             VirtualKey.Number1 or VirtualKey.NumberPad1 => "project",

@@ -74,12 +74,12 @@
                     </MenuFlyoutItem.Icon>
                 </MenuFlyoutItem>
                 <MenuFlyoutSeparator/>
-                <MenuFlyoutItem Text="Save" Click="Save_Click" AccessKey="S">
+                <MenuFlyoutItem Text="Save" Click="Save_Click" AccessKey="S" KeyboardAcceleratorTextOverride="Ctrl+S">
                     <MenuFlyoutItem.Icon>
                         <FontIcon Glyph="&#xE74E;" FontFamily="{ThemeResource SymbolThemeFontFamily}"/>
                     </MenuFlyoutItem.Icon>
                 </MenuFlyoutItem>
-                <MenuFlyoutItem Text="Save as…" Click="SaveAs_Click" AccessKey="A">
+                <MenuFlyoutItem Text="Save as…" Click="SaveAs_Click" AccessKey="A" KeyboardAcceleratorTextOverride="Ctrl+Shift+S">
                     <MenuFlyoutItem.Icon>
                         <FontIcon Glyph="&#xE792;" FontFamily="{ThemeResource SymbolThemeFontFamily}"/>
                     </MenuFlyoutItem.Icon>
