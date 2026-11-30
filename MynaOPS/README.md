@@ -1,6 +1,6 @@
 # MynaOps
 
-ACLAYS uses external API-backed agents through MCP. See the [external agent guide](../docs/EXTERNAL-AGENTS.md).
+MynaWorks uses external API-backed agents through MCP. See the [external agent guide](../docs/EXTERNAL-AGENTS.md).
 
 **MynaOps** is the quantities, estimates and billing app in the **Myna suite**. The project file extension `.bbsproj` keeps its name because saved projects use it. Earlier versions installed as `AQCCore.exe`; the installer replaces them and the app copies the settings from `%LocalAppData%\AQCCore` on first run.
 

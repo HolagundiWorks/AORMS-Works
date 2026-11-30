@@ -1,4 +1,4 @@
-; ACLAYS — Inno Setup script (per-user, no admin). AppId and the install folder are the ones MynaOps used, so an installed MynaOps upgrades.
+﻿; MynaOps — Inno Setup script (per-user, no admin)
 ; Build via: powershell -File build-installer.ps1
 ; Build the combined Setup with build-installer.ps1 -CadStage <extracted Windows x64 MynaCAD portable folder>.
 
@@ -6,7 +6,7 @@
   #define AppVersion "1.0.0"
 #endif
 
-#define MyAppName "ACLAYS"
+#define MyAppName "MynaOps"
 #ifdef WithCad
   #ifndef CadPayload
     #ifndef CadStage
@@ -14,11 +14,11 @@
     #endif
     #define CadPayload CadStage + "\app"
   #endif
-  #define MyBundleName "ACLAYS"
-  #define MyOutName "ACLAYS-Setup-" + AppVersion
+  #define MyBundleName "MynaOps and MynaCAD"
+  #define MyOutName "MynaOpsCAD-Setup-" + AppVersion
 #else
-  #define MyBundleName "ACLAYS (operations only)"
-  #define MyOutName "ACLAYS-Operations-Setup-" + AppVersion
+  #define MyBundleName "MynaOps"
+  #define MyOutName "O-CoreOp-Setup-" + AppVersion
 #endif
 #define MyAppPublisher "Human Centric Works"
 #define MyAppPublisherUrl "https://humancentic.works"
@@ -68,16 +68,17 @@ Source: "{#CadPayload}\*"; DestDir: "{localappdata}\Programs\O-Draft"; Flags: ig
 #endif
 
 [Registry]
-; The ACLAYS project file (.acly) opens in ACLAYS (MynaOps' shell is the front door; ACLAYS docs/ACLY-PROJECT-FILE.md). Written without
-; createvalueifdoesntexist so an upgrade replaces what an earlier install left.
-Root: HKCU; Subkey: "Software\Classes\.acly"; ValueType: string; ValueName: ""; ValueData: "ACLAYS.Project"; Flags: uninsdeletevalue
-Root: HKCU; Subkey: "Software\Classes\ACLAYS.Project"; ValueType: string; ValueName: ""; ValueData: "ACLAYS project"; Flags: uninsdeletekey
-Root: HKCU; Subkey: "Software\Classes\ACLAYS.Project\shell"; ValueType: string; ValueName: ""; ValueData: "open"
-Root: HKCU; Subkey: "Software\Classes\ACLAYS.Project\shell\open"; ValueType: string; ValueName: ""; ValueData: "Open"
-Root: HKCU; Subkey: "Software\Classes\ACLAYS.Project\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""
-; .osp is no longer a project file (it is imported from File > Open): remove the association earlier installs made. Only this installer wrote these keys.
-Root: HKCU; Subkey: "Software\Classes\.acly"; Flags: deletekey dontcreatekey
+; .osp is no longer a project file (it is imported from File > Open): remove the association earlier installs made. Only this installer wrote these
+; keys. Removed before the .acly entries below: Inno Setup applies the entries in order.
+Root: HKCU; Subkey: "Software\Classes\.osp"; Flags: deletekey dontcreatekey
 Root: HKCU; Subkey: "Software\Classes\OSAS.Project"; Flags: deletekey dontcreatekey
+; The project file (.acly) opens in MynaOps (the front door of the MynaOps and MynaCAD pair; docs/ops-first-workflow.md). Written without
+; createvalueifdoesntexist so an upgrade replaces what an earlier install left. ACLAYS installs its own association (ACLAYS.Project).
+Root: HKCU; Subkey: "Software\Classes\.acly"; ValueType: string; ValueName: ""; ValueData: "MynaOps.Project"; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Classes\MynaOps.Project"; ValueType: string; ValueName: ""; ValueData: "MynaOps project"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\MynaOps.Project\shell"; ValueType: string; ValueName: ""; ValueData: "open"
+Root: HKCU; Subkey: "Software\Classes\MynaOps.Project\shell\open"; ValueType: string; ValueName: ""; ValueData: "Open"
+Root: HKCU; Subkey: "Software\Classes\MynaOps.Project\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""
 
 [Icons]
 Name: "{group}\{#MyBundleName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"

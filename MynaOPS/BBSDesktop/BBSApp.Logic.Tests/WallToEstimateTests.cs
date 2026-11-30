@@ -12,7 +12,7 @@ using Xunit;
 namespace BBSApp.Logic.Tests;
 
 /// <summary>
-/// ACLAYS docs/IMPLEMENTATION.md, Phase 4: a wall measured in MynaCAD, recorded in the project file, imported, approved and priced in MynaOps.
+/// MynaWorks docs/IMPLEMENTATION.md, Phase 4: a wall measured in MynaCAD, recorded in the project file, imported, approved and priced in MynaOps.
 /// The take-off is written the way MynaCAD records it (<c>takeoff_header</c>, <c>takeoff_row</c>) and read back through the shell's own adapter.
 /// </summary>
 [Collection("project store")]          // ProjectStore.Current is one instance: these tests run one at a time

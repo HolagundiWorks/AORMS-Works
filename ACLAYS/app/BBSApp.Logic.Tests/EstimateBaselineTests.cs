@@ -36,7 +36,7 @@ public sealed class EstimateBaselineTests : IDisposable
     public void The_small_house_estimate_matches_its_reference()
     {
         Assert.True(File.Exists(Path.Combine(AppContext.BaseDirectory, "bbs_engine.dll")),
-            "The native engine is needed for the steel lines. Build it once: cmake -S MynaOPS/BBSDesktop -B MynaOPS/BBSDesktop/build && cmake --build MynaOPS/BBSDesktop/build");
+            "The native engine is needed for the steel lines. Build it once: cmake -S ACLAYS/app -B ACLAYS/app/build && cmake --build ACLAYS/app/build");
 
         _store.Reset(withSamples: false);
         var file = BridgeFile.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "fixtures", "small-house.json")));

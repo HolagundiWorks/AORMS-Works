@@ -30,19 +30,19 @@ public sealed partial class MainWindow
                 _ = AskCloseAsync(s.Path);
                 return;
             }
-            // Unsaved project record or drawing: ask before the window goes (ACLAYS docs/DRAFTING-WORKSPACE.md, acceptance 5).
+            // Unsaved project record or drawing: ask before the window goes (MynaWorks docs/DRAFTING-WORKSPACE.md, acceptance 5).
             if (HasUnsavedWork())
             {
                 e.Cancel = true;
                 _ = AskSaveBeforeCloseAsync();
             }
         };
-        Closed += (_, _) => { ProjectDrafting.Current.Close(); OpsProject.Detach(); };
+        Closed += (_, _) => OpsProject.Detach();
     }
 
-    /// <summary>True when the project record or the drafting view's drawing has edits that are not saved.</summary>
+    /// <summary>True when the project record has edits that are not saved (the drawing's are MynaCAD's to ask about).</summary>
     static bool HasUnsavedWork() =>
-        (ProjectStore.Current.IsDirty && !string.IsNullOrEmpty(ProjectStore.Current.FilePath)) || ProjectDrafting.Current.IsDirty;
+        ProjectStore.Current.IsDirty && !string.IsNullOrEmpty(ProjectStore.Current.FilePath);
 
     /// <summary>Save / Don't save / Cancel before closing. Cancel keeps both the record and the drawing as they are.</summary>
     async Task AskSaveBeforeCloseAsync()
@@ -66,7 +66,6 @@ public sealed partial class MainWindow
     {
         var parts = new List<string>();
         if (ProjectStore.Current.IsDirty) parts.Add("the project's quantities and estimate");
-        if (ProjectDrafting.Current.IsDirty) parts.Add("the drawing");
         var dlg = new ContentDialog
         {
             Title = $"Save changes to {ProjectStore.Current.Name}?",
@@ -122,12 +121,6 @@ public sealed partial class MainWindow
     {
         if (OpsProject.Session is not { } s) { AppNotify.Warning("MynaCAD", "Open or create a project first: MynaCAD is opened from a project."); return; }
         if (!s.Online) { AppNotify.Warning("MynaCAD", "The project database is offline. Take it online on the Home page first."); return; }
-        if (ProjectDrafting.Current.BoundTo(s.Path))
-        {
-            // The drawing is open here (the CAD lease is this window's): a second MynaCAD could not open it. Show it instead.
-            if (_tabs.Any(t => t.Id == "drafting")) SelectTab("drafting");
-            return;
-        }
         if (!await SaveProjectAsync(quiet: true)) return;
         var r = await OpsProject.Launcher.OpenAsync(s.Path);
         if (r.Outcome is CadLaunch.Started or CadLaunch.Activated) AppNotify.Success("MynaCAD", r.Message);
@@ -256,8 +249,8 @@ public sealed partial class MainWindow
             Content = new TextBlock
             {
                 Text = exists
-                    ? $"{Path.GetFileName(osp)} is a project file from before ACLAYS. {Path.GetFileName(target)} beside it was imported from it earlier (or is another project of that name). Open {Path.GetFileName(target)}? Nothing is written."
-                    : $"{Path.GetFileName(osp)} is a project file from before ACLAYS. ACLAYS projects are .acly files: a copy, {Path.GetFileName(target)}, is written beside it and opened. The .osp is left as it is; its backups and annotated drawings stay in their folders beside it.",
+                    ? $"{Path.GetFileName(osp)} is a project file in the earlier format. {Path.GetFileName(target)} beside it was imported from it earlier (or is another project of that name). Open {Path.GetFileName(target)}? Nothing is written."
+                    : $"{Path.GetFileName(osp)} is a project file in the earlier format. Project files are now .acly files: a copy, {Path.GetFileName(target)}, is written beside it and opened. The .osp is left as it is; its backups and annotated drawings stay in their folders beside it.",
                 TextWrapping = TextWrapping.Wrap, MaxWidth = 460,
             },
             PrimaryButtonText = exists ? "Open " + Path.GetFileName(target) : "Import and open",
@@ -394,14 +387,12 @@ public sealed partial class MainWindow
     async Task<bool> LeaveCurrentProjectAsync()
     {
         if (OpsProject.Session is not { } s) return true;
-        if ((ProjectStore.Current.IsDirty && ProjectFiles.IsOdp(ProjectStore.Current.FilePath)) || ProjectDrafting.Current.IsDirty)
+        if (ProjectStore.Current.IsDirty && ProjectFiles.IsOdp(ProjectStore.Current.FilePath))
         {
             var r = await AskSaveChangesAsync();
             if (r == ContentDialogResult.None) return false;
             if (r == ContentDialogResult.Primary && !await SaveProjectAsync(quiet: true)) return false;
         }
-        // The drawing of the project being left goes with it (saved above, or given up); the Drafting view opens the next project's.
-        ProjectDrafting.Current.Close();
         if (ProjectLease.IsHeldByOther(s.Path, ProjectLease.AppCad))
         {
             var dlg = new ContentDialog
@@ -533,10 +524,6 @@ public sealed partial class MainWindow
             }
             return SaveOutcome.Ok();
         }
-        // The drawing open in the Drafting view is saved first, by the engine's own save (ACLAYS docs/DRAFTING-WORKSPACE.md, "Saving"). If it
-        // fails, the record is not saved either.
-        if (ProjectDrafting.Current.BoundTo(path) && await ProjectDrafting.Current.SaveAsync() is { } drawingProblem)
-            return SaveOutcome.Failed(SavePart.File, "Nothing was saved: " + drawingProblem);
         // An existing file: the document and the configuration in one transaction, or nothing. Synchronous on the UI thread, so nothing edits the
         // store between reading its values and the commit.
         ticket.Capture();
@@ -609,8 +596,6 @@ public sealed partial class MainWindow
         // No project file to copy yet (new, older format, or gone): Save as is that project's first save, to the chosen file.
         if (string.IsNullOrEmpty(source) || !ProjectFiles.IsOdp(source) || !File.Exists(source)) return await SaveOnceAsync(store, ticket, chosen);
         if (ProjectDatabase.SamePath(source, chosen)) return await SaveOnceAsync(store, ticket);
-        if (ProjectDrafting.Current.BoundTo(source) && ProjectDrafting.Current.IsDirty)
-            return SaveOutcome.Failed(SavePart.File, "Nothing was saved: the drawing has unsaved changes. Save the project first (Ctrl+S), then use Save as.");
 
         // The annotated drawings go to the new file's folder first (their paths are in the project record written into the copy).
         AnnotatedMove? move;

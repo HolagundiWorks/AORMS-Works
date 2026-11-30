@@ -35,7 +35,7 @@ public sealed class SaveTicket
 }
 
 /// <summary>
-/// One save at a time for the open project (ACLAYS docs/WRITE-OWNERSHIP.md, gap 4; MynaOps docs/PROJECT-FILE.md, "Save"), and the project's
+/// One save at a time for the open project (MynaWorks docs/WRITE-OWNERSHIP.md, gap 4; MynaOps docs/PROJECT-FILE.md, "Save"), and the project's
 /// unsaved state. Edits raise a generation (<see cref="MarkEdited"/>); a successful save records the generation it read (<see cref="SaveTicket.Capture"/>),
 /// so an edit made while a save runs keeps the project unsaved. A request made while a save runs waits for it; when that save committed every edit made
 /// before the request, the request returns its outcome without saving again. A failed or cancelled save leaves the unsaved state as it was.

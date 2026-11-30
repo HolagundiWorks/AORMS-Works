@@ -4,7 +4,7 @@
 
 | Kind | Script | Output |
 |---|---|---|
-| Per-user Setup.exe (Inno Setup 6) | `BBSDesktop/installer/build-installer.ps1` | `BBSDesktop/artifacts/installer/ACLAYS-Setup-<ver>.exe` (with MynaCAD) or `ACLAYS-Operations-Setup-<ver>.exe` (without); the installed program is ACLAYS, its AppId and install folder are MynaOps' so an installed MynaOps upgrades |
+| Per-user Setup.exe (Inno Setup 6) | `BBSDesktop/installer/build-installer.ps1` | `BBSDesktop/artifacts/installer/O-CoreOp-Setup-<ver>.exe` |
 | MSIX (sideload / Store) | `BBSDesktop/installer/build-msix.ps1` | `BBSDesktop/artifacts/msix/*.msix` |
 
 Inno Setup installs to `%LOCALAPPDATA%\Programs\O-CoreOp\` (no admin). The Inno
@@ -37,17 +37,17 @@ Never commit production PFX files or invent certificates in CI.
 ```powershell
 # Unsigned (default)
 powershell -File BBSDesktop\installer\build-installer.ps1
-Get-AuthenticodeSignature BBSDesktop\artifacts\installer\ACLAYS-*Setup-*.exe
+Get-AuthenticodeSignature BBSDesktop\artifacts\installer\O-CoreOp-Setup-*.exe
 
 # Dev self-sign only
 $env:SIGN_SELF_SIGNED = '1'
-powershell -File BBSDesktop\installer\sign.ps1 BBSDesktop\artifacts\installer\ACLAYS-Setup-1.1.0.exe
+powershell -File BBSDesktop\installer\sign.ps1 BBSDesktop\artifacts\installer\O-CoreOp-Setup-1.1.0.exe
 ```
 
 ## Suite glue
 
 The suite ships two installers, built by MynaHub's `installer/suite/build-all.ps1` (`installer/suite/README.md` there):
-`MynaHub-Setup-<v>.exe` (MynaHub) and **`ACLAYS-Setup-<v>.exe`** (formerly `MynaOpsCAD-Setup`), this repo's `O-CoreOp.iss` in its combined mode.
+`MynaHub-Setup-<v>.exe` (MynaHub) and **`MynaOpsCAD-Setup-<v>.exe`**, this repo's `O-CoreOp.iss` in its combined mode.
 To build the combined installer directly, extract the Windows x64 MynaCAD portable ZIP and run this command from the MynaOps checkout.
 
 ```powershell

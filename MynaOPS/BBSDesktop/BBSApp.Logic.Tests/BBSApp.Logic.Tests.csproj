@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
     The MynaOps shell's non-UI logic (import into the project, quantities, estimate) compiled for net8.0 so it can be tested without Windows
-    (ACLAYS docs/IMPLEMENTATION.md, Phase 4). The files are linked from BBSApp, not copied; files that need WinUI, Windows APIs or QuestPDF are left out.
+    (MynaWorks docs/IMPLEMENTATION.md, Phase 4). The files are linked from BBSApp, not copied; files that need WinUI, Windows APIs or QuestPDF are left out.
   -->
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>

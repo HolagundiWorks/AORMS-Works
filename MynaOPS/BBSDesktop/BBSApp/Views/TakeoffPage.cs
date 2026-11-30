@@ -33,7 +33,7 @@ public sealed class TakeoffPage : Page
     readonly TextBlock _status = new() { TextWrapping = TextWrapping.Wrap, Opacity = 0.8 };
     readonly DispatcherTimer _poll = new() { Interval = TimeSpan.FromSeconds(5) };
     List<TakeoffDrawing> _list = new();
-    /// <summary>Slots whose take-off was recorded before the drawing's last save (ACLAYS docs/IMPLEMENTATION.md, task 4.4).</summary>
+    /// <summary>Slots whose take-off was recorded before the drawing's last save (MynaWorks docs/IMPLEMENTATION.md, task 4.4).</summary>
     HashSet<uint> _stale = new();
     readonly HashSet<uint> _complete = new();
     bool _seenList;

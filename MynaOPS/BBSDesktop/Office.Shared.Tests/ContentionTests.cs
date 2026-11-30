@@ -9,7 +9,7 @@ using Xunit;
 namespace Office.Shared.Tests;
 
 /// <summary>
-/// ACLAYS docs/IMPLEMENTATION.md, task 2.7: a save finds a project record another program changed since it was read, and writes nothing unless told
+/// MynaWorks docs/IMPLEMENTATION.md, task 2.7: a save finds a project record another program changed since it was read, and writes nothing unless told
 /// to overwrite (MynaOps docs/PROJECT-FILE.md, "Competing writer").
 /// </summary>
 [Collection("ops-first")]

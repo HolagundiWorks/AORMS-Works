@@ -5,6 +5,10 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed (2026-11-30)
+- **MynaOps is MynaOps again.** The combined window (drawing, take-off and estimate in one) is now the separate product **ACLAYS** in MynaWorks `ACLAYS/`, with its own copy of this code. MynaOps keeps its name, installer and identity, opens the drawing in MynaCAD (Open MynaCAD) and no longer has the Drafting tab, Ctrl+0 or Undo in drawing. Kept: one-transaction save, Save as, save conflicts, failure-safe first save, the take-off staleness marker and the `.acly` project file (an `.osp` is imported).
+- **Installer:** `.acly` opens in MynaOps (`MynaOps.Project`); the `.osp` association of earlier installs is removed before it is written. An installer of 2026-11-30 removed the `.acly` key it had just written; this is fixed.
+
 ### Added (2026-11-15)
 - **Ops-first, package A (not merged):** Project > Home, File > New project (wizard writes `meta.config.*`), Open MynaCAD (`--managed --project --ops-pid`, second press activates), project lease and session holder, AI Stop/Start, Database online/offline, Adopt window for existing project files (drawing unchanged), Compact/Restore gated by MynaCAD's lease. See `docs/ops-first-workflow.md` section 11.
 

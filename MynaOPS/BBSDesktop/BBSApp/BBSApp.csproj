@@ -5,15 +5,15 @@
     <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
     <RootNamespace>BBSApp</RootNamespace>
     <AssemblyName>O-CoreOp</AssemblyName>
-    <ApplicationTitle>ACLAYS</ApplicationTitle>
+    <ApplicationTitle>MynaOps</ApplicationTitle>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <Version>1.1.0</Version>
     <Company>Human Centric Works</Company>
-    <Product>ACLAYS</Product>
-    <AssemblyTitle>ACLAYS</AssemblyTitle>
+    <Product>MynaOps</Product>
+    <AssemblyTitle>MynaOps</AssemblyTitle>
     <Authors>Human Centric Works, Hospet</Authors>
-    <Description>ACLAYS — Architecture &amp; Construction Lifecycle Automation Systems: drafting, quantities, estimates and billing in one window. By Human Centric Works, Hospet.</Description>
+    <Description>MynaOps — quantities, estimates and billing. Part of the MynaHub suite. By Human Centric Works, Hospet.</Description>
     <Copyright>Copyright © 2026 Human Centric Works, Hospet</Copyright>
     <Platforms>x64</Platforms>
     <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
@@ -45,11 +45,6 @@
 
   <ItemGroup>
     <Manifest Include="$(ApplicationManifest)" />
-  </ItemGroup>
-
-  <!-- Opt into the ACLAYS viewport spike with -p:AclaysCadHost=<absolute path>. -->
-  <ItemGroup Condition="'$(AclaysCadHost)' != ''">
-    <Content Include="$(AclaysCadHost)" Link="aad_host.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(WindowsPackageType)' != 'None'">

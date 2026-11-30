@@ -11,7 +11,7 @@
   Otherwise warns and exits 0 (unsigned).
 
 .EXAMPLE
-  powershell -File BBSDesktop\installer\sign.ps1 BBSDesktop\artifacts\installer\ACLAYS-Setup-1.1.0.exe
+  powershell -File BBSDesktop\installer\sign.ps1 BBSDesktop\artifacts\installer\O-CoreOp-Setup-1.1.0.exe
 #>
 param(
     [Parameter(Mandatory = $true, ValueFromRemainingArguments = $true)]

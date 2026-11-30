@@ -33,7 +33,6 @@ public sealed partial class MainWindow : Window, IAppCommandBus
     private readonly HashSet<string> _navTags = new(StringComparer.Ordinal);
     private string _activeTab = "project";
     private string _activeTag = "home";
-    private DraftingPreview? _draftingPreview;
     private DispatcherTimer? _toastTimer;
     private int _toastGeneration;
     public MainWindow()
@@ -69,7 +68,6 @@ public sealed partial class MainWindow : Window, IAppCommandBus
         Closed += (_, _) =>
         {
             CadImportService.UndoChanged -= RefreshUndoItems;
-            _draftingPreview?.Dispose();
             O.Ui.SuiteAppearance.Changed -= OnSuiteThemeChanged;
             AppNotify.Raised -= OnAppNotify;
             ProjectStore.Current.Changed -= OnStoreChanged;
@@ -152,18 +150,10 @@ public sealed partial class MainWindow : Window, IAppCommandBus
 
     private void Window_KeyDown(object sender, KeyRoutedEventArgs e)
     {
-        // The drawing's child window never takes keyboard focus (crates/aad-host/src/window.rs: MA_NOACTIVATE, no SetFocus), so a key pressed
-        // after clicking the canvas arrives here. On the Drafting page, Escape cancels the running CAD command (task 3.3).
-        if (e.Key == VirtualKey.Escape && _activeTag == "draft_preview" && ProjectDrafting.Current.Ready)
-        {
-            ProjectDrafting.Current.Cancel();
-            e.Handled = true;
-            return;
-        }
         var ctrl = Microsoft.UI.Input.InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Control)
             .HasFlag(Windows.UI.Core.CoreVirtualKeyStates.Down);
         if (!ctrl) return;
-        // Ctrl+S saves the project and Ctrl+Shift+S is Save as, from every page (ACLAYS docs/WORKSPACE-INVENTORY.md, Keyboard).
+        // Ctrl+S saves the project and Ctrl+Shift+S is Save as, from every page (MynaWorks docs/WORKSPACE-INVENTORY.md, Keyboard).
         if (e.Key == VirtualKey.S)
         {
             var shift = Microsoft.UI.Input.InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Shift)
@@ -174,7 +164,6 @@ public sealed partial class MainWindow : Window, IAppCommandBus
         }
         string? tab = e.Key switch
         {
-            VirtualKey.Number0 or VirtualKey.NumberPad0 => "drafting",   // R4; no tab without aad_host.dll, then nothing happens
             VirtualKey.Number1 or VirtualKey.NumberPad1 => "project",
             VirtualKey.Number2 or VirtualKey.NumberPad2 => "rcc",
             VirtualKey.Number3 or VirtualKey.NumberPad3 => "civil",
@@ -184,7 +173,7 @@ public sealed partial class MainWindow : Window, IAppCommandBus
             VirtualKey.Number7 or VirtualKey.NumberPad7 => "outputs",
             _ => null
         };
-        if (tab is null || _tabs.All(t => t.Id != tab)) return;    // e.g. Drafting without aad_host.dll
+        if (tab is null || _tabs.All(t => t.Id != tab)) return;
         SelectTab(tab);
         e.Handled = true;
     }
@@ -200,8 +189,6 @@ public sealed partial class MainWindow : Window, IAppCommandBus
             Cmd("takeoff", "Take-off (MynaCAD)", Glyph("\uE8A5")),
             Cmd("projectdb", "Project database", Glyph("\uE1D3")),
         }));
-        if (System.IO.File.Exists(System.IO.Path.Combine(AppContext.BaseDirectory, "aad_host.dll")))
-            _tabs.Add(new RibbonTab("drafting", "Drafting", new[] { Cmd("draft_preview", "Drafting preview", Glyph("\uE8A7")) }));
         _tabs.Add(new RibbonTab("rcc", "RCC steel", new[]
         {
             Cmd("columns", "Columns", NavIcon("columns")),
@@ -544,7 +531,6 @@ public sealed partial class MainWindow : Window, IAppCommandBus
         ContentFrame.Content = tag switch
         {
             "home" => new ProjectHomePage(),
-            "draft_preview" => _draftingPreview ??= new DraftingPreview(this),
             "dashboard" => new DashboardPage(),
             "levels" => new LevelsPage(),
             "columns" => new ElementPage(ElementSpecs.Columns(), ProjectStore.Current.Columns),
@@ -1046,12 +1032,6 @@ public sealed partial class MainWindow : Window, IAppCommandBus
         CadImportService.Undo();
         RefreshWindowTitle();
         AppNotify.Success("Import from CAD", (label is null ? "Last CAD import" : label["Undo ".Length..]) + " undone. The drawing is unchanged.");
-    }
-
-    /// <summary>Undo the last drawing edit in the Drafting tab (estimate rows are not touched; ACLAYS docs/IMPLEMENTATION.md, task 3.4).</summary>
-    private void UndoDrawing_Click(object sender, RoutedEventArgs e)
-    {
-        if (ProjectDrafting.Current.Undo() is { } why) AppNotify.Warning("Undo in drawing", why);
     }
 
     /// <summary>The import undo item says what it would undo, and is off when there is nothing.</summary>

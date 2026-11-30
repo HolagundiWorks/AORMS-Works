@@ -1,8 +1,8 @@
 # Shared configuration fixtures
 
-The same files are committed in MynaCAD (`crates/odp/tests/fixtures/config`) and MynaOps (`BBSDesktop/Office.Shared.Tests/Fixtures/config`).
+In ACLAYS the same files are in `engine/crates/odp/tests/fixtures/config` and `app/Office.Shared.Tests/Fixtures/config` (MynaCAD and MynaOps keep their own copies).
 Rust (`aad-odp::config`, `config_tests.rs`) and C# (`Office.Shared.ProjectConfig`, `ProjectConfigTests.cs`) read every `*.json` here and must agree.
-Change a file in both repos or in neither.
+Change a file in both folders or in neither.
 
 Each `*.json` is `{ "description", "expect", "keys", ... }`:
 

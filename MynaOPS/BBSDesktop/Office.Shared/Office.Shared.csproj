@@ -13,7 +13,7 @@
     <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.10" />
   </ItemGroup>
   <ItemGroup>
-    <!-- LimitPagesForTest and BeforeRenameForTest: the disk-full and kill-before-rename cases of the failure-injection tests (ACLAYS docs/IMPLEMENTATION.md, task 2.6). -->
+    <!-- LimitPagesForTest and BeforeRenameForTest: the disk-full and kill-before-rename cases of the failure-injection tests (MynaWorks docs/IMPLEMENTATION.md, task 2.6). -->
     <InternalsVisibleTo Include="Office.Shared.Tests" />
     <InternalsVisibleTo Include="Office.Shared.CrashChild" />
   </ItemGroup>

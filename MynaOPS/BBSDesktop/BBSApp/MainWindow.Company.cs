@@ -63,7 +63,7 @@ public sealed partial class MainWindow
     async Task<string?> ChooseNewProjectFileAsync()
     {
         var picker = new FileSavePicker { SuggestedStartLocation = PickerLocationId.DocumentsLibrary, SuggestedFileName = string.IsNullOrWhiteSpace(Services.ProjectStore.Current.Name) ? "Project" : Services.ProjectStore.Current.Name };
-        picker.FileTypeChoices.Add("ACLAYS project", new List<string> { Office.Shared.OdpFile.Extension });
+        picker.FileTypeChoices.Add("MynaOps project", new List<string> { Office.Shared.OdpFile.Extension });
         InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(this));
         var file = await picker.PickSaveFileAsync();
         return file?.Path;

@@ -26,7 +26,7 @@
     <!-- The reference estimate (EstimateBaselineTests): the take-off fixture shared with AQC.CadImport.Tests, and the expected lines. -->
     <None Include="..\AQC.CadImport.Tests\fixtures\small-house.json" Link="fixtures\small-house.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Baselines\*.json" CopyToOutputDirectory="PreserveNewest" />
-    <!-- The native engine (steel, bar bending), where CMake puts it: BBSDesktop/build (cmake -S BBSDesktop -B BBSDesktop/build). On Linux the
+    <!-- The native engine (steel, bar bending), where CMake puts it: app/build (cmake -S app -B app/build). On Linux the
          library is bbs_engine.so; .NET looks for the name the shell imports, so it is copied as bbs_engine.dll. -->
     <None Include="..\build\bbs_engine.dll" Link="bbs_engine.dll" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\build\bbs_engine.dll')" />
     <None Include="..\build\bbs_engine.so" Link="bbs_engine.dll" CopyToOutputDirectory="PreserveNewest" Condition="!Exists('..\build\bbs_engine.dll') And Exists('..\build\bbs_engine.so')" />

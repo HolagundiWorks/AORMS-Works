@@ -53,7 +53,6 @@ public static class OpsProject
     /// <summary>Let go of the project (the lease, the holder record). MynaCAD is not touched.</summary>
     public static void Detach()
     {
-        ProjectDrafting.Current.Close();
         Session?.Dispose();
         Session = null;
         Changed?.Invoke();
@@ -76,12 +75,6 @@ public static class OpsProject
     public static async Task<OfflineResult> GoOfflineAsync(CancellationToken ct = default)
     {
         if (Session is not { } s) return new OfflineResult(false, "No project is open.");
-        // The Drafting view holds the project's drawing (and its CAD lease): it lets go first, never with unsaved edits.
-        if (ProjectDrafting.Current.BoundTo(s.Path))
-        {
-            if (ProjectDrafting.Current.IsDirty) return new OfflineResult(false, "The drawing has unsaved changes. Save the project first; the database stays online.");
-            ProjectDrafting.Current.Close();
-        }
         var r = await s.GoOfflineAsync(c => Launcher.RequestCloseAsync(s.Path, "ask", c), TimeSpan.FromSeconds(120), ct).ConfigureAwait(false);
         Changed?.Invoke();
         return r;
