@@ -1,12 +1,12 @@
 # Version history and revision register
 
-MynaCAD keeps a **version history** of drawing stores (levels and sheet-set annotation) in the project file (or a sidecar `.history.osp` when the drawing is not a project), and a **revision register** in the drawing’s project data so sheets and the DXF/DWG carry issued codes even when history is missing.
+MynaCAD keeps a **version history** of drawing stores (levels and sheet-set annotation) in the project file (or a sidecar `.history.acly` when the drawing is not a project), and a **revision register** in the drawing’s project data so sheets and the DXF/DWG carry issued codes even when history is missing.
 
 ## Files
 
 | Item | Location |
 | --- | --- |
-| History database | `history_record` table in the open `.osp`, or `<drawing>.history.osp` beside a standalone drawing |
+| History database | `history_record` table in the open `.acly`, or `<drawing>.history.acly` beside a standalone drawing |
 | Drawing identity | Project key `history` → `{ "drawingId": "…" }` |
 | Revision register | Project key `revisions` → codes style, next counter, `entries[]` |
 | Revision table ownership | Project key `revisionTableOwned` (per-layout handle lists) |

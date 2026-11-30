@@ -82,7 +82,7 @@ pub struct Manifest {
     /// The DWG or DXF the drawing was imported from, when its file is a working copy.
     pub source: Option<String>,
     pub entities: usize,
-    /// For a project file (`.osp`): the stored hash of its drawing when the snapshot was taken. Another program writes other tables of the shared
+    /// For a project file (`.acly`): the stored hash of its drawing when the snapshot was taken. Another program writes other tables of the shared
     /// file all the time (MynaOps' heartbeat), so the file's time says nothing; the drawing is what a later save changes (ops-first-workflow.md
     /// section 14, D7). `None` for any other file and in older manifests.
     pub drawing_sha: Option<String>,
@@ -126,10 +126,10 @@ fn file_ns(path: &str) -> u64 {
     ns(path).max(ns(&format!("{path}-wal")))
 }
 
-/// The stored hash of the drawing in a project file (`.osp`), `None` for any other path or when it cannot be read.
+/// The stored hash of the drawing in a project file (`.acly`), `None` for any other path or when it cannot be read.
 fn project_drawing_sha(path: &str) -> Option<String> {
     let p = Path::new(path);
-    p.extension().is_some_and(|e| e.eq_ignore_ascii_case("osp")).then(|| aad_odp::drawing_sha(p)).flatten()
+    p.extension().is_some_and(|e| e.eq_ignore_ascii_case("acly")).then(|| aad_odp::drawing_sha(p)).flatten()
 }
 
 fn io_err(what: &Path, e: std::io::Error) -> String {
@@ -498,7 +498,7 @@ mod tests {
     fn a_snapshot_older_than_its_file_is_marked() {
         let tmp = tempfile::tempdir().unwrap();
         let d = drawing(10);
-        let file = tmp.path().join("Plan.osp");
+        let file = tmp.path().join("Plan.acly");
         let mut store = Store::create(tmp.path(), "k").unwrap();
         let mut f = facts(&d);
         f.path = Some(file.to_string_lossy().into_owned());
@@ -529,7 +529,7 @@ mod tests {
     #[test]
     fn a_project_snapshot_is_judged_by_its_drawing_not_by_the_file_time() {
         let tmp = tempfile::tempdir().unwrap();
-        let file = tmp.path().join("House.osp");
+        let file = tmp.path().join("House.acly");
         let mut odp = aad_odp::Odp::create(&file, "House").unwrap();
         {
             let mut edit = odp.edit().unwrap();

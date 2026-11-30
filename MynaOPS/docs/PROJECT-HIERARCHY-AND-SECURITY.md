@@ -14,13 +14,13 @@ MynaHub (hub)
 │   └── Letters, invoices, books, users, approvals
 │
 └── Per project
-    └── Project file (.osp)       ← drawing, take-off, full estimate / BOQ / RA (SQLite)
+    └── Project file (.acly)       ← drawing, take-off, full estimate / BOQ / RA (SQLite)
         ├── drawing, drawing_state     (MynaCAD writes)
         ├── takeoff_*                  (MynaCAD writes)
         ├── project_doc                (MynaOps writes — authoritative quantities & money)
         └── meta.revision              (conflict detection)
 
-Neon (optional)                   ← MynaHub only: .osp snapshots + Postgres revision index
+Neon (optional)                   ← MynaHub only: .acly snapshots + Postgres revision index
 ```
 
 **Rules**
@@ -28,7 +28,7 @@ Neon (optional)                   ← MynaHub only: .osp snapshots + Postgres re
 | Layer | System of record | Never store here |
 |-------|------------------|------------------|
 | Company file | Clients, projects, firm profile, practice billing, **`aqc.project` summary**, approval **drafts** | Full take-off rows, DWG bytes, complete BOQ JSON |
-| `.osp` | Drawing, take-off, **`project_doc`** (full CoreOp state) | Company users, invoice ledger, Neon credentials |
+| `.acly` | Drawing, take-off, **`project_doc`** (full CoreOp state) | Company users, invoice ledger, Neon credentials |
 | `ProjectRef` | Identity only (`company_uuid` + `project_id`) | Payload data |
 
 ## 2. Data classification
@@ -36,10 +36,10 @@ Neon (optional)                   ← MynaHub only: .osp snapshots + Postgres re
 | Class | Examples | Storage | Typical exposure |
 |-------|----------|---------|------------------|
 | **C1 – Public firm** | Company name on letterhead | Company profile | All signed-in roles |
-| **C2 – Project commercial** | Estimate totals, RA nets, fee proposals | `.osp` + `aqc.project` summary | View+; write CoreOp / mirror on save |
+| **C2 – Project commercial** | Estimate totals, RA nets, fee proposals | `.acly` + `aqc.project` summary | View+; write CoreOp / mirror on save |
 | **C3 – Financial books** | Invoices, journals, bank | Company file | Finance, Accounts, Owner |
 | **C4 – Credentials** | Password hashes, Neon env, suite tickets | Company file / `%LOCALAPPDATA%\O-Studio\` | Owner; **never** in MynaCAD or MynaOps |
-| **C5 – Drawing IP** | DWG/DXF bytes | `.osp` | View via apps; sync via MynaHub only |
+| **C5 – Drawing IP** | DWG/DXF bytes | `.acly` | View via apps; sync via MynaHub only |
 
 ## 3. Trust boundaries
 
@@ -47,7 +47,7 @@ Neon (optional)                   ← MynaHub only: .osp snapshots + Postgres re
 |----------|-----------|
 | Desktop apps ↔ company file | `office.dll` / `office-ffi`: session, role, permission on every mutating call |
 | MynaHub → sibling apps | One-time **suite ticket** (120 s, single use, SHA-256 stored); `OSTUDIO_COMPANY` + `OSTUDIO_TICKET`; audited |
-| MynaOps ↔ MynaCAD | Same `.osp`, `meta.revision`; no network |
+| MynaOps ↔ MynaCAD | Same `.acly`, `meta.revision`; no network |
 | Desktop ↔ Neon | **MynaHub only**; apps hold no cloud keys |
 | Assistant (Olmo) | MynaOps hosts (since 2026-11-11; MynaHub has no AI); loopback only, bearer token |
 
@@ -89,7 +89,7 @@ Engine enforcement (2026-10-31):
 | Append-only `audit_log` | Tamper-evident practice events |
 | SQLite WAL + immediate transactions | Single writer ordering; 5 s busy timeout |
 | `watch` / `data_version` | Live refresh without granting Edit on poll |
-| `.osp` `meta.revision` | MynaCAD / MynaOps co-open detection |
+| `.acly` `meta.revision` | MynaCAD / MynaOps co-open detection |
 
 ## 7. Authentication and session
 
@@ -117,9 +117,9 @@ Auditors use **View audit** (`audit_list` / Office → Security).
 
 ## 9. Cloud (Neon) — defense in depth
 
-- Credentials only under `%LOCALAPPDATA%\O-Studio\` (e.g. `neon.env`); never in `.osp` or company file body.
+- Credentials only under `%LOCALAPPDATA%\O-Studio\` (e.g. `neon.env`); never in `.acly` or company file body.
 - Sync is revision-based; conflict dialog (cloud-ahead) before overwrite.
-- Object storage holds `.osp` snapshots; Postgres holds revision metadata — see `docs/CLOUD-NEON.md`.
+- Object storage holds `.acly` snapshots; Postgres holds revision metadata — see `docs/CLOUD-NEON.md`.
 
 **Planned:** Neon Auth for viewer/tablet; row-level merge for simultaneous edits; IP allow lists per deployment.
 
@@ -128,8 +128,8 @@ Auditors use **View audit** (`audit_list` / Office → Security).
 | Data | Authoritative write | Read |
 |------|---------------------|------|
 | Firm, users, clients, project registry | MynaHub | All apps (context) |
-| Drawing & take-off | MynaCAD → `.osp` | MynaOps import |
-| Quantities, estimate, RA (full) | MynaOps → `.osp` `project_doc` | MynaOps |
+| Drawing & take-off | MynaCAD → `.acly` | MynaOps import |
+| Quantities, estimate, RA (full) | MynaOps → `.acly` `project_doc` | MynaOps |
 | Abstracts for Studio dashboard / fees | MynaOps → company `aqc.project` | MynaHub |
 | Approval drafts | MynaOps share → company drafts | MynaHub Approvals |
 | Practice invoices & tax | MynaHub | MynaHub |
@@ -142,5 +142,5 @@ Auditors use **View audit** (`audit_list` / Office → Security).
 | Company file concurrency | `docs/shared-company-file.md` |
 | ProjectRef / ArtifactRef | `docs/contracts/refs.md` |
 | Draft approval ABI | `docs/contracts/approvals.md`, MynaOps `docs/STUDIO-DRAFT-SHARE.md` |
-| `.osp` format | MynaHub `docs/ODP-PROJECT-FILE-AND-SYNC.md`, MynaOps `docs/PROJECT-FILE.md` |
+| `.acly` format | MynaHub `docs/ODP-PROJECT-FILE-AND-SYNC.md`, MynaOps `docs/PROJECT-FILE.md` |
 | Office ABI | `docs/office-abi.md` |

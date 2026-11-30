@@ -37,7 +37,7 @@ fn managed_host_refuses_opening_applies_configuration_and_imports_inside_the_pro
     let _ = std::fs::remove_dir_all(&dir);
     let src = dir.join("src");
     std::fs::create_dir_all(&src).unwrap();
-    let project = dir.join("house.osp");
+    let project = dir.join("house.acly");
     // A project as MynaOps would leave it: a drawing and a configuration with two levels.
     let mut maker = Host::create(false);
     maker.execute("drawing.units", &json!({ "units": "mm", "mode": "metadata" })).unwrap();
@@ -53,8 +53,8 @@ fn managed_host_refuses_opening_applies_configuration_and_imports_inside_the_pro
 
     let mut host = Host::create(false);
     assert!(host.set_managed(&dxf.to_string_lossy(), None).is_err(), "a drawing is not a project");
-    assert!(host.set_managed("relative.osp", None).is_err());
-    assert!(host.set_managed(&dir.join("missing.osp").to_string_lossy(), None).is_err());
+    assert!(host.set_managed("relative.acly", None).is_err());
+    assert!(host.set_managed(&dir.join("missing.acly").to_string_lossy(), None).is_err());
     assert_eq!(host.managed_info()["managed"], false);
     host.set_managed(&project.to_string_lossy(), Some(4242)).unwrap();
     assert_eq!(host.managed_info()["opsPid"], 4242);
@@ -67,8 +67,8 @@ fn managed_host_refuses_opening_applies_configuration_and_imports_inside_the_pro
     open_managed(&mut host);
     assert!(host.session.state().unwrap().path.as_deref().is_some_and(|p| same_file(p, &project)));
     assert!(host.execute("new", &json!({})).is_err());
-    assert!(host.execute("saveas", &json!({ "path": dir.join("copy.osp").to_string_lossy() })).is_err());
-    assert!(host.save_start(Some(&dir.join("copy.osp").to_string_lossy())).is_err());
+    assert!(host.execute("saveas", &json!({ "path": dir.join("copy.acly").to_string_lossy() })).is_err());
+    assert!(host.save_start(Some(&dir.join("copy.acly").to_string_lossy())).is_err());
     assert!(host.save_start(Some(&dir.join("notes.txt").to_string_lossy())).is_err());
     assert!(host.app("backup.restore", &json!({ "backup": "x", "path": "y" })).is_err());
     for (id, params) in [
@@ -86,7 +86,7 @@ fn managed_host_refuses_opening_applies_configuration_and_imports_inside_the_pro
     }
     let typed = host.session.start("level.new").unwrap_err().to_string();
     assert!(typed.contains("MynaOps"), "a command typed at the command line is refused too: {typed}");
-    assert!(!dir.join("copy.osp").exists());
+    assert!(!dir.join("copy.acly").exists());
 
     // The configuration is applied when idle, not before.
     let waiting = host.config_poll(&json!({ "idle": false })).unwrap();
@@ -124,7 +124,7 @@ fn managed_host_refuses_opening_applies_configuration_and_imports_inside_the_pro
     assert_eq!(host.control_one("app.save", &json!({}))["ok"], true);
     assert_eq!(listing(&src), src_before, "nothing is written beside the source");
     assert!(!listing(&src).iter().any(|n| n.ends_with(".osp") && n != "plan.dxf.history.osp"), "no working copy beside the source");
-    assert!(!dir.join("plan.osp").exists());
+    assert!(!dir.join("plan.acly").exists());
     assert!(listing(&dir).iter().all(|n| !n.starts_with("plan")), "nothing named after the import in the project folder: {:?}", listing(&dir));
     // Export is still a copy.
     let out = dir.join("out.dxf");
@@ -147,7 +147,7 @@ fn an_unadopted_project_is_not_configured_by_the_host() {
     let dir = std::env::temp_dir().join(format!("aad-host-unadopted-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let project = dir.join("old.osp");
+    let project = dir.join("old.acly");
     let mut maker = Host::create(false);
     maker.execute("line", &json!({ "points": [[0.0, 0.0], [10.0, 0.0]] })).unwrap();
     maker.execute("saveas", &json!({ "path": project.to_string_lossy() })).unwrap();
@@ -172,7 +172,7 @@ fn closing_ops_never_starts_a_model_host() {
     assert!(!alone.ai_autostart_allowed());
     assert_eq!(alone.ops_closed(&json!({ "closed": true }))["managed"], false);
     // a managed host may not while MynaOps runs
-    let project = dir.join("house.osp");
+    let project = dir.join("house.acly");
     let mut maker = Host::create(false);
     maker.execute("line", &json!({ "points": [[0.0, 0.0], [10.0, 0.0]] })).unwrap();
     maker.execute("saveas", &json!({ "path": project.to_string_lossy() })).unwrap();
@@ -201,7 +201,7 @@ fn hostile_managed_parameters_never_panic() {
             json!({ "path": 5 }),
             json!({ "path": null }),
             json!({ "name": {}, "sheetSet": [] }),
-            json!({ "path": "\u{0}.osp" }),
+            json!({ "path": "\u{0}.acly" }),
         ] {
             let _ = refuse(command, &params);
         }
@@ -210,7 +210,7 @@ fn hostile_managed_parameters_never_panic() {
     assert!(refuse("import", &json!({ "path": "a.dxf" })).is_none());
     assert!(refuse("level.set", &json!({ "level": "A", "traces": true })).is_none(), "view settings of a level stay");
     let mut host = Host::create(false);
-    for bad in ["", "\u{0}", &"x".repeat(5000), "C:\\no\\such\\file.osp", "rel.osp"] {
+    for bad in ["", "\u{0}", &"x".repeat(5000), "C:\\no\\such\\file.acly", "rel.acly"] {
         assert!(host.set_managed(bad, None).is_err());
     }
     assert!(host.open_managed_start().is_err());
@@ -247,7 +247,7 @@ fn managed_host_opens_a_project_with_no_drawing_yet() {
     let dir = std::env::temp_dir().join(format!("aad-host-nodrawing-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let project = dir.join("new.osp");
+    let project = dir.join("new.acly");
     drop(aad_odp::Odp::create(&project, "new").unwrap());
     let two = json!([{ "cid": 1, "name": "Ground", "elevation_mm": 0.0, "height_mm": 3000.0 }, { "cid": 2, "name": "First", "elevation_mm": 3000.0, "height_mm": 3000.0 }]);
     write_config(&project, &levels(two, 3));
@@ -275,7 +275,7 @@ fn saving_a_multi_level_drawing_keeps_every_levels_take_off_rows() {
     let dir = std::env::temp_dir().join(format!("aad-host-saveall-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let project = dir.join("house.osp");
+    let project = dir.join("house.acly");
     let mut h = Host::create(false);
     h.execute("drawing.units", &json!({ "units": "mm", "mode": "metadata" })).unwrap();
     h.execute("takeoff.start", &json!({})).unwrap();
@@ -315,7 +315,7 @@ fn realtime_sync_off_pauses_the_detector_and_sync_now_flushes_then_applies() {
     let dir = std::env::temp_dir().join(format!("aad-host-syncctl-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let project = dir.join("house.osp");
+    let project = dir.join("house.acly");
     let mut maker = Host::create(false);
     maker.execute("drawing.units", &json!({ "units": "mm", "mode": "metadata" })).unwrap();
     maker.execute("line", &json!({ "points": [[0.0, 0.0], [3000.0, 0.0]] })).unwrap();

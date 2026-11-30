@@ -1,4 +1,4 @@
-//! The `.osp` project file (format `osp`, version 1): one SQLite file that holds everything about a project, so the same file opens
+//! The `.acly` project file (format `osp`, version 1): one SQLite file that holds everything about a project, so the same file opens
 //! as a drawing in MynaCAD, as a take-off and a project in MynaOps, and in a viewer on another device. Spec: `docs/ODP-PROJECT-FILE-AND-SYNC.md`
 //! (OSAS repository).
 //!
@@ -389,7 +389,7 @@ impl Odp {
         Ok(())
     }
 
-    /// Move the write-ahead log into the main file and make it durable, so the `.osp` alone holds everything (before it is copied or renamed).
+    /// Move the write-ahead log into the main file and make it durable, so the `.acly` alone holds everything (before it is copied or renamed).
     pub fn checkpoint(&self) -> Result<()> {
         self.conn.query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |_| Ok(()))?;
         Ok(())

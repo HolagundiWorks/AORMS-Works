@@ -152,7 +152,7 @@ fn connect_persists_the_switchboard_wire_table_for_takeoff_record() {
     assert_eq!(elec["wires"].as_array().unwrap().len(), 2);
     assert_eq!(elec["circuits"].as_array().unwrap().len(), circuits.len());
 
-    let path = std::env::temp_dir().join(format!("aad-elec-takeoff-{}.osp", std::process::id()));
+    let path = std::env::temp_dir().join(format!("aad-elec-takeoff-{}.acly", std::process::id()));
     let rec = s.execute("takeoff.record", &json!({"path": path.to_string_lossy(), "annotate": false})).unwrap();
     assert_eq!(rec["counts"]["electrical"], 2, "{rec}");
     assert!(rec["counts"]["electrical_circuits"].as_u64().is_some_and(|n| n >= 2), "{rec}");

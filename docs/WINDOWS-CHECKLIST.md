@@ -49,6 +49,7 @@ From `MynaCAD`: `cargo xtask ci` (the CAD quality gate; no CAD file changed in t
 | 3.4 | Import a take-off, open the File menu; undo it; draw, then Undo in drawing | "Undo import of <drawing> (estimate rows: …)"; then disabled; the drawing edit undone, estimate untouched |
 | 4.4 | Save a changed drawing without recording the take-off, open Take-off | "measured before the drawing's last save" on that drawing; rows still importable |
 | R6 | Create a project in the wizard, open Estimate | No sample rows (no MW1); the start screen before any project still shows samples |
+| ACLAYS | Install over an installed MynaOps; double-click a `.acly`; File > Open an `.osp`; in MynaCAD open an `.osp` and a DWG with an old `.osp` working copy beside it | The program is named ACLAYS and upgraded in place; the `.acly` opens; the `.osp` is imported as a `.acly` after the question (an existing `.acly` offered instead); MynaCAD imports it the same way and carries the working copy over with its edits |
 | 1.6 | Show and hide Drafting 50 times, open and close a project 20 times | No sustained growth in GDI/USER handles or private bytes |
 
 ## 4. Still to decide or do after this run

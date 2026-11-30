@@ -5,7 +5,7 @@
 //!   then derives parallel pairs, wall runs, doors and windows with a confidence each.
 //! * [`GeoModel::update`] re-extracts only the entities `EntityStore::changed_since` /
 //!   `removed_since` report and re-derives only inside the affected region.
-//! * `store` (not on the web) writes the tables into the project file (`.osp`) in one bulk
+//! * `store` (not on the web) writes the tables into the project file (`.acly`) in one bulk
 //!   transaction. The tables are derived and local: they never enter the `change` log.
 //!
 //! Nothing here changes the drawing. Moving objects to layers is `geodb.apply` in the engine.

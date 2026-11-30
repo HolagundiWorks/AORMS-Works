@@ -1053,7 +1053,7 @@ impl Host {
             }
             "backup.list" => {
                 let file =
-                    text("path").or_else(|| active_file(self)).ok_or("the drawing is not saved in a project file (.osp), so it has no backups")?;
+                    text("path").or_else(|| active_file(self)).ok_or("the drawing is not saved in a project file (.acly), so it has no backups")?;
                 let path = std::path::Path::new(&file);
                 Ok(serde_json::json!({
                     "file": file,
@@ -3681,12 +3681,12 @@ mod tests {
     }
 
     /// The structural details go into the project file with the drawing, in the same revision, and again only when they change. MynaOps reads them
-    /// and draws them read only. `UPDATE_FIXTURES=1` also writes `tests/fixtures/details.osp` (for MynaOps's tests of the same file).
+    /// and draws them read only. `UPDATE_FIXTURES=1` also writes `tests/fixtures/details.acly` (for MynaOps's tests of the same file).
     #[test]
     fn saving_into_a_project_file_records_the_structural_details() {
         let dir = std::env::temp_dir().join(format!("aad-details-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("house.osp");
+        let path = dir.join("house.acly");
         let _ = std::fs::remove_file(&path);
         let mut host = Host::create(false);
         host.execute("rcc.beam", &json!({ "at": [0, 0], "params": "width=300, nbot=4, barbot=20, stsp=125" })).unwrap();
@@ -3719,7 +3719,7 @@ mod tests {
         drop(odp);
 
         if std::env::var_os("UPDATE_FIXTURES").is_some() {
-            let out = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/details.osp");
+            let out = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/details.acly");
             std::fs::create_dir_all(out.parent().unwrap()).unwrap();
             std::fs::copy(&path, out).unwrap();
         }
@@ -4086,7 +4086,7 @@ mod tests {
         assert_eq!(open["ok"], true, "{open}");
         assert!(opened.stats().entities >= 1);
         // A DXF is edited in its working copy, a project file beside it; the reply and the chrome say which file that is and where it came from.
-        let native = dir.join("plan.osp");
+        let native = dir.join("plan.acly");
         assert_eq!(open["result"]["action"], "imported", "{open}");
         assert_eq!(open["result"]["native"], native.to_string_lossy().as_ref());
         assert!(native.is_file());
@@ -4095,7 +4095,7 @@ mod tests {
         let active = chrome["documents"].as_array().unwrap().iter().find(|d| d["active"] == true).unwrap();
         assert_eq!(active["path"], native.to_string_lossy().as_ref(), "{chrome}");
         assert_eq!(active["source"], path.to_string_lossy().as_ref(), "{chrome}");
-        assert_eq!(active["title"], "plan.osp");
+        assert_eq!(active["title"], "plan.acly");
         opened.execute("circle", &json!({ "center": [1.0, 1.0], "radius": 1.0 })).unwrap();
         let save = opened.control_one("app.save", &json!({}));
         assert_eq!(save["ok"], true, "{save}");
@@ -4630,7 +4630,7 @@ mod tests {
         let now = host.app("autosave.now", &json!({ "wait": true })).unwrap();
         assert_eq!((&now["status"]["kind"], &now["snapshots"]), (&json!("autosaved"), &json!(1)), "{now}");
         // The snapshot is in the recovery folder, not beside the drawing, and the project file did not move.
-        let native = dir.join("plan.osp");
+        let native = dir.join("plan.acly");
         let revision = aad_odp::Odp::open(&native).unwrap().revision().unwrap();
         assert_eq!(std::fs::read_dir(dir.join("recovery")).unwrap().count(), 1);
         assert_eq!(host.control_one("app.save", &json!({}))["ok"], true);
@@ -4658,7 +4658,7 @@ mod tests {
         let dxf = small_dxf(&dir);
         let mut host = Host::create(false);
         assert_eq!(host.control_one("app.open", &json!({ "path": dxf.to_string_lossy() }))["ok"], true);
-        let native = dir.join("plan.osp");
+        let native = dir.join("plan.acly");
         let entities = |host: &Host| host.session.state().unwrap().doc.entity_count();
         let first = entities(&host);
         host.execute("circle", &json!({ "center": [1.0, 1.0], "radius": 1.0 })).unwrap();
@@ -4732,7 +4732,7 @@ mod tests {
         child.kill().unwrap();
         let _ = child.wait();
         let in_memory = in_memory.unwrap();
-        let native = dir.join("plan.osp");
+        let native = dir.join("plan.acly");
         let revision = aad_odp::Odp::open(&native).unwrap().revision().unwrap();
 
         let mut host = Host::create(false);
@@ -4817,7 +4817,7 @@ mod tests {
                 open["result"]["ms"]
             );
         }
-        let native = copy.with_extension("osp");
+        let native = copy.with_extension("acly");
         println!("working copy {}: {:.1} MB", native.display(), std::fs::metadata(&native).unwrap().len() as f64 / 1048576.0);
 
         // Autosave: the cost on the UI thread (start the snapshot) and on the worker (write it), first and after a small edit.

@@ -1,6 +1,6 @@
 # Share estimate / RA bill drafts to Studio
 
-**Status (2026-10-31):** Working quantities and money stay in the **`.osp`** (`project_doc`). When a project is linked to the company file, MynaOps mirrors **abstracts** into `project_documents` kind **`aqc.project`** (`project_ref`, `last_estimate`, `accounts.bills`) so MynaHub dashboards and fee screens can read them. **Approval drafts** use separate kinds (`aqc.estimate.draft`, `aqc.ra.draft.*`) via **Share draft to MynaHub**. Studio Practice → Approvals lists and locks those drafts.  
+**Status (2026-10-31):** Working quantities and money stay in the **`.acly`** (`project_doc`). When a project is linked to the company file, MynaOps mirrors **abstracts** into `project_documents` kind **`aqc.project`** (`project_ref`, `last_estimate`, `accounts.bills`) so MynaHub dashboards and fee screens can read them. **Approval drafts** use separate kinds (`aqc.estimate.draft`, `aqc.ra.draft.*`) via **Share draft to MynaHub**. Studio Practice → Approvals lists and locks those drafts.  
 **Product rules:** Studio owns company identity and approval; CoreOp generates and shares drafts.
 
 ## 1. What CoreOp does

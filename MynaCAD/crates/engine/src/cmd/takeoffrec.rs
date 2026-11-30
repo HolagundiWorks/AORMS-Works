@@ -1,6 +1,6 @@
 //! `takeoff.record`: the take-off as records in the project file, for MynaOps to read.
 //!
-//! The record layout matches MynaOps `OspTakeoff` / `.osp` `takeoff_*` tables, version 1 (revised 2026-10-19). One project file
+//! The record layout matches MynaOps `OspTakeoff` / `.acly` `takeoff_*` tables, version 1 (revised 2026-10-19). One project file
 //! holds many drawings, so every record id is `(kind << 56) | (slot << 32) | n`: the kind (1 header, 3 wall,
 //! 4 opening, 5 column, 6 lintel, 7 room, 8 slab, 9 annotated-PDF chunk), the drawing's slot and the item's
 //! number. The slot comes from the drawing id (`slot_for`), is probed past a slot another drawing holds, and is
@@ -12,7 +12,7 @@
 //! then the header again with `"state": "complete"`, then the database is saved. A reader refuses a drawing that
 //! is still `recording`.
 //!
-//! The take-off goes into the open project file (`.osp`), where MynaOps reads it within seconds. `path` names another project file.
+//! The take-off goes into the open project file (`.acly`), where MynaOps reads it within seconds. `path` names another project file.
 
 use serde_json::{Map, Value, json};
 
@@ -54,7 +54,7 @@ pub fn specs() -> Vec<CommandSpec> {
     vec![
         CommandSpec::new("takeoff.record", "Record Take-off", run_record)
             .menu(&["Architecture", "Take-off", "Record in project"])
-            .params("{path?: another project file (.osp) to record into (default: the open one), annotate?: draw and store the annotated PDF (default true), paper?: \"A3\", level?, levels?: \"all\" or a list of level names or ids to record in one run (each level's rows carry its level_id; not with `level`), bearing?} → {path, headerId, slot, state, counts, written, added, changed?, unchanged?, deleted, pdf?, levels?, skipped, warnings}")
+            .params("{path?: another project file (.acly) to record into (default: the open one), annotate?: draw and store the annotated PDF (default true), paper?: \"A3\", level?, levels?: \"all\" or a list of level names or ids to record in one run (each level's rows carry its level_id; not with `level`), bearing?} → {path, headerId, slot, state, counts, written, added, changed?, unchanged?, deleted, pdf?, levels?, skipped, warnings}")
             .noundo(),
         CommandSpec::new("takeoff.levels", "Take-off Level Status", run_levels)
             .menu(&["Architecture", "Take-off", "Level status"])
@@ -71,7 +71,7 @@ pub(crate) fn load_tables(s: &Session, p: &Value) -> Result<Value> {
         None => project_file_of(s, p),
     };
     let Some(path) = &file_path else {
-        return Err(bad("takeoff.restore", "open or save the drawing as a project (.osp) first, or give `path`"));
+        return Err(bad("takeoff.restore", "open or save the drawing as a project (.acly) first, or give `path`"));
     };
     let mut sink: Box<dyn Sink> = open_file_sink(path)?;
     let kept = {
@@ -281,20 +281,20 @@ pub(crate) trait Sink {
     fn save(&mut self) -> Result<()>;
 }
 
-/// The project file (`.osp`) the open drawing came from, when no `path` was asked for: the take-off then goes into the same file.
+/// The project file (`.acly`) the open drawing came from, when no `path` was asked for: the take-off then goes into the same file.
 #[cfg(not(target_arch = "wasm32"))]
 fn project_file_of(s: &Session, p: &Value) -> Option<std::path::PathBuf> {
     let _ = p;
     s.state().ok()?.path.as_deref().filter(|d| super::file::is_container(d)).map(std::path::PathBuf::from)
 }
 
-/// The sink for a project file (`.osp`); the take-off is recorded nowhere else.
+/// The sink for a project file (`.acly`); the take-off is recorded nowhere else.
 #[cfg(not(target_arch = "wasm32"))]
 fn open_file_sink(path: &std::path::Path) -> Result<Box<dyn Sink>> {
     if super::file::is_container(&path.to_string_lossy()) {
         return Ok(Box::new(OdpSink::open(path)?));
     }
-    Err(bad("takeoff.record", format!("{}: the take-off is recorded into a project file (.osp)", path.display())))
+    Err(bad("takeoff.record", format!("{}: the take-off is recorded into a project file (.acly)", path.display())))
 }
 
 /// A project file as a take-off store. The records are held in memory in the shape the recorder works in and written back in one revision on
@@ -624,7 +624,7 @@ fn run_record(s: &mut Session, p: &Value) -> Result<Value> {
             None => project_file_of(s, p),
         };
         let Some(path) = &file_path else {
-            return Err(bad("takeoff.record", "save the drawing as a project (.osp) first, or give `path`"));
+            return Err(bad("takeoff.record", "save the drawing as a project (.acly) first, or give `path`"));
         };
         let (target, mut sink): (Value, Box<dyn Sink>) = (json!({ "path": path.display().to_string() }), open_file_sink(path)?);
         let probe_slot = find_slot(sink.as_mut(), &c.drawing_id, kept)?;
@@ -698,7 +698,7 @@ fn update_header(s: &mut Session, p: &Value, levels: &[Value]) -> Result<bool> {
         None => project_file_of(s, p),
     };
     let Some(path) = &file_path else {
-        return Err(bad("takeoff.levels", "open or save the drawing as a project (.osp) first, or give `path`"));
+        return Err(bad("takeoff.levels", "open or save the drawing as a project (.acly) first, or give `path`"));
     };
     let slot = {
         let v = project::get(s.doc()?, SLOT_KEY);

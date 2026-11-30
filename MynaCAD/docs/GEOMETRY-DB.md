@@ -9,7 +9,7 @@ A 2D plan is lines, arcs, circles, blocks, hatches and text, each with coordinat
 ## 2. Decisions (owner, 2026-11-08)
 
 1. **Units, not a fixed thickness list.** The drawing carries the unit it was drafted in. Metric drawings use 230 mm for a full-brick wall, imperial drawings 9 in (228.6 mm). Wall types are three: **half brick** (115 mm / 4.5 in), **full brick** (230 mm / 9 in) and **cavity wall** (default overall 300 mm / 12 in = 115 leaf + 70 cavity + 115 leaf; **the 300 mm default is an assumption about local practice, not a code value**, and is an editable rule parameter). Walls are always drawn as two lines: the single-line-with-width and solid-hatch wall rules are dropped. All geometry tables are stored in millimetres whatever the drawing unit.
-2. **Storage.** All files stay local. The tables live in the project `.osp` (MynaCAD and MynaOps share this local database). Nothing from `geo_*` is synced anywhere: the tables are not written to the `change` log and no push reads them. Only MynaHub syncs to the cloud, and company data reaches MynaHub only through the CSV MynaOps exports.
+2. **Storage.** All files stay local. The tables live in the project `.acly` (MynaCAD and MynaOps share this local database). Nothing from `geo_*` is synced anywhere: the tables are not written to the `change` log and no push reads them. Only MynaHub syncs to the cloud, and company data reaches MynaHub only through the CSV MynaOps exports.
 3. **Apply policy: review first, then approve.** Classification never moves anything. `geodb.apply` makes a preview (handle, from layer, to layer, rule, confidence); only an explicit `approve: true` runs the layer changes, as one undo step. No auto-apply.
 4. **Layers.** The standard layer set is fixed in the app and not user-configurable (section 8).
 5. **Foreign drawings.** A drawing from another CAD program is detected by origin and must go through the layer mapper before anything is applied (section 9).
@@ -17,7 +17,7 @@ A 2D plan is lines, arcs, circles, blocks, hatches and text, each with coordinat
 ## 3. Principles
 
 1. **Numbers first, pictures never.** The classifier input is coordinates. Layers, block names and linetypes are extra evidence with weights, because real drawings put everything on layer `0`.
-2. **Derived, rebuildable, never the source of truth.** The drawing in the `.osp` is untouched. The derived tables can be dropped and rebuilt at any time (`geo_schema` version mismatch drops them). Only `geo_rule` and `geo_review` hold a person's data and survive.
+2. **Derived, rebuildable, never the source of truth.** The drawing in the `.acly` is untouched. The derived tables can be dropped and rebuilt at any time (`geo_schema` version mismatch drops them). Only `geo_rule` and `geo_review` hold a person's data and survive.
 3. **Deterministic and explainable.** Same drawing and same rules give the same result. Each feature records its rule, rule version, confidence and the primitives it came from.
 4. **Nothing changes the drawing silently.** Build and report write only to the tables.
 5. **Parameters live in a table.** Editing a rule bumps `rules_version` and reclassifies.
@@ -29,7 +29,7 @@ A 2D plan is lines, arcs, circles, blocks, hatches and text, each with coordinat
 
 Scale check: for each candidate unit (mm, in, m, cm, ft) the sampled line length (the 40,000 longest segments) is paired at that unit's wall thicknesses; the score is the share of line length that pairs up. The best score names the unit when it is clearly ahead (1.5 times the runner-up, at least 1 %); the median pair gap in millimetres is reported. A declared unit whose score is far below the best is flagged ("the drawing says in but its wall thicknesses fit mm much better").
 
-Where the unit is recorded: new drawings in MynaCAD get `draftingUnits` (`{"system":"metric","unit":"mm"}` or inches) and the MynaCAD stamp at creation; every save writes the stamp and, when the drawing declares its units, `draftingUnits`; saving into an `.osp` also writes `drafting_units`, `drafting_unit` and `origin` into the project `meta` table (`write_project_meta`). Imported drawings read `INSUNITS` / `MEASUREMENT`.
+Where the unit is recorded: new drawings in MynaCAD get `draftingUnits` (`{"system":"metric","unit":"mm"}` or inches) and the MynaCAD stamp at creation; every save writes the stamp and, when the drawing declares its units, `draftingUnits`; saving into an `.acly` also writes `drafting_units`, `drafting_unit` and `origin` into the project `meta` table (`write_project_meta`). Imported drawings read `INSUNITS` / `MEASUREMENT`.
 
 ## 5. Pipeline
 
@@ -122,7 +122,7 @@ Sections: `wall_types`, `cavity_parts`, `pair`, `door`, `window`, `evidence`, `c
 
 ## 9. Foreign drawings and the layer mapper
 
-`geodb.origin` (and `origin` in the `open` result, and a command-line notice on open) reports whether a drawing is **foreign**: no `trenOrigin` stamp in the drawing, and either objects on layers outside the standard set (the union of the standard, presentation, permit and VH sets plus the room and layout layers) or every object on layer `0`. `$ACADVER` and `$DWGCODEPAGE` are reported as evidence but do not decide: MynaCAD writes `AC1032` itself. Every drawing MynaCAD saves carries the stamp (project key `trenOrigin`, also `origin` in the `.osp` `meta`); a drawing from an older MynaCAD is foreign until it is saved once.
+`geodb.origin` (and `origin` in the `open` result, and a command-line notice on open) reports whether a drawing is **foreign**: no `trenOrigin` stamp in the drawing, and either objects on layers outside the standard set (the union of the standard, presentation, permit and VH sets plus the room and layout layers) or every object on layer `0`. `$ACADVER` and `$DWGCODEPAGE` are reported as evidence but do not decide: MynaCAD writes `AC1032` itself. Every drawing MynaCAD saves carries the stamp (project key `trenOrigin`, also `origin` in the `.acly` `meta`); a drawing from an older MynaCAD is foreign until it is saved once.
 
 For a foreign drawing `geodb.build` still classifies (geometry does not need the layers) but returns `needsLayerMapping`, and `geodb.apply` refuses until the layer mapper has run. The mapper is the `layermap` command, described in [layer-mapper.md](layer-mapper.md): destinations are built-in layers only, objects of every level move, the source names are kept in `layerSources`, and a mapping run sets the project key `layerMapDone`. Origin detection counts the layers of every level. The WinUI shell opens the mapping wizard after a file is opened when `layermap {suggest}` reports `needsMapping`. What the mapper still lacks is in the results document.
 
@@ -145,7 +145,7 @@ crates/geodb/src/
   columns.rs   column rectangles (closed polylines, four lines) and circles
   context.rs   page regions, raster rooms and slab, plan / structure / other, beams, hatch links
   origin.rs    MynaCAD stamp and foreign-drawing detection
-  store.rs     the geo_* tables in the .osp (bulk write, incremental write, rules, reviews, meta)
+  store.rs     the geo_* tables in the .acly (bulk write, incremental write, rules, reviews, meta)
   lib.rs       GeoModel: build, update, reclassify, scale check, summary
 crates/engine/examples/geodb_groundtruth.rs  the ground-truth harness
 crates/engine/src/cmd/geodb.rs         geodb.build / report / rules / review / origin / apply

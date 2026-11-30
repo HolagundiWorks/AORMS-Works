@@ -4,7 +4,7 @@ use super::*;
 
 fn temp() -> (tempfile::TempDir, std::path::PathBuf) {
     let dir = tempfile::tempdir().unwrap();
-    let path = dir.path().join("house.osp");
+    let path = dir.path().join("house.acly");
     (dir, path)
 }
 
@@ -133,7 +133,7 @@ fn a_project_that_is_not_json_is_refused() {
 #[test]
 fn files_that_are_not_projects_are_refused() {
     let dir = tempfile::tempdir().unwrap();
-    let text = dir.path().join("a.osp");
+    let text = dir.path().join("a.acly");
     std::fs::write(&text, b"this is not sqlite").unwrap();
     assert!(matches!(Odp::open(&text), Err(Error::NotAProject(_))));
     let other = dir.path().join("b.db");
@@ -142,7 +142,7 @@ fn files_that_are_not_projects_are_refused() {
         .execute_batch("CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT); INSERT INTO meta VALUES ('format','something-else');")
         .unwrap();
     assert!(matches!(Odp::open(&other), Err(Error::NotAProject(_))));
-    assert!(Odp::open(&dir.path().join("missing.osp")).is_err());
+    assert!(Odp::open(&dir.path().join("missing.acly")).is_err());
 }
 
 #[test]
@@ -342,7 +342,7 @@ fn a_copy_is_a_whole_project_file_and_never_replaces_one() {
     e.put_drawing("house.dxf", "dxf", &vec![7u8; 300_000]).unwrap();
     e.put_takeoff_row(&row(1, 3, 1)).unwrap();
     e.commit().unwrap();
-    let copy = dir.path().join("copy.osp");
+    let copy = dir.path().join("copy.acly");
     odp.copy_to(&copy).unwrap();
     assert!(odp.copy_to(&copy).is_err(), "an existing file is not overwritten");
     let c = Odp::open(&copy).unwrap();
@@ -456,11 +456,11 @@ fn a_probe_never_writes_and_sees_a_writer_in_the_middle_of_a_commit() {
 #[test]
 fn missing_empty_foreign_and_corrupt_files_are_reported_not_panicked_on() {
     let dir = tempfile::tempdir().unwrap();
-    assert_eq!(probe(&dir.path().join("nope.osp")), Peek::Missing);
-    let empty = dir.path().join("empty.osp");
+    assert_eq!(probe(&dir.path().join("nope.acly")), Peek::Missing);
+    let empty = dir.path().join("empty.acly");
     std::fs::write(&empty, b"").unwrap();
     assert!(matches!(probe(&empty), Peek::Unreadable(_)));
-    let text = dir.path().join("text.osp");
+    let text = dir.path().join("text.acly");
     std::fs::write(&text, b"this is not a database at all, but it is long enough to look like a file header").unwrap();
     assert!(matches!(probe(&text), Peek::Unreadable(_)));
     // A real file cut short and one with garbage in the middle.
@@ -475,14 +475,14 @@ fn missing_empty_foreign_and_corrupt_files_are_reported_not_panicked_on() {
         odp.checkpoint().unwrap();
     }
     let bytes = std::fs::read(&path).unwrap();
-    let cut = dir.path().join("cut.osp");
+    let cut = dir.path().join("cut.acly");
     std::fs::write(&cut, &bytes[..bytes.len() / 2]).unwrap();
     assert!(matches!(probe(&cut), Peek::Unreadable(_)), "cut file");
     let mut bad = bytes.clone();
     for b in bad.iter_mut().skip(4096).step_by(7) {
         *b = 0xA5;
     }
-    let garbled = dir.path().join("garbled.osp");
+    let garbled = dir.path().join("garbled.acly");
     std::fs::write(&garbled, &bad).unwrap();
     let _ = probe(&garbled); // any outcome but a panic
 }

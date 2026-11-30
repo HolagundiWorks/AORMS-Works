@@ -7,7 +7,7 @@ use serde_json::{Value, json};
 fn temp(name: &str) -> std::path::PathBuf {
     let dir = std::env::temp_dir().join(format!("aad-project-sync-{}-{name}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    dir.join("house.osp")
+    dir.join("house.acly")
 }
 
 fn cleanup(path: &std::path::Path) {
@@ -103,7 +103,7 @@ fn missing_damaged_and_replaced_files_are_reported() {
     record(&mut s, &path);
     assert_eq!(sync(&mut s, &path, false)["state"], "synced");
     // Replaced by an older copy: the revision goes backwards.
-    let copy = path.with_file_name("copy.osp");
+    let copy = path.with_file_name("copy.acly");
     {
         let mut odp = aad_odp::Odp::open(&path).unwrap();
         let mut e = odp.edit().unwrap();
@@ -112,7 +112,7 @@ fn missing_damaged_and_replaced_files_are_reported() {
         odp.checkpoint().unwrap();
     }
     assert_eq!(sync(&mut s, &path, true)["state"], "synced");
-    let older = path.with_file_name("older.osp");
+    let older = path.with_file_name("older.acly");
     {
         let mut o = aad_odp::Odp::create(&older, "Other").unwrap();
         let mut e = o.edit().unwrap();
@@ -143,9 +143,9 @@ fn hostile_parameters_and_no_project_never_panic() {
     for p in [
         json!({"path": 5}),
         json!({"path": ""}),
-        json!({"path": "\u{0}x.osp"}),
+        json!({"path": "\u{0}x.acly"}),
         json!({"ack": "yes"}),
-        json!({"path": "C:/no/such/dir/x.osp", "ack": true}),
+        json!({"path": "C:/no/such/dir/x.acly", "ack": true}),
     ] {
         let r = s.execute("project.sync", &p);
         assert!(r.is_ok(), "{p}: {r:?}");

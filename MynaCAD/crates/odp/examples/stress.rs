@@ -1,5 +1,5 @@
 //! Write many revisions to a project file, for running beside another program that writes to it (see the .NET test `Stress_writes_when_asked`).
-//! Run: cargo run -p aad-odp --example stress -- file.osp 200 [pause-ms]
+//! Run: cargo run -p aad-odp --example stress -- file.acly 200 [pause-ms]
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let path = std::path::PathBuf::from(&args[0]);

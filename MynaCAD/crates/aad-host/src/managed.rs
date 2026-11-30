@@ -1,7 +1,7 @@
 //! Managed mode (`docs/ops-first-workflow.md`, package B): MynaOps owns the project, MynaCAD works inside it. The policy lives here, in the host,
 //! and not in the engine commands: a project cannot be opened, created or saved under another name, and the project configuration (levels, layer sets,
 //! sheet sets, project details) cannot be edited by commands; it arrives through `project.config.apply`, which MynaCAD runs when the configuration the
-//! `.osp` carries is newer than what it has applied. `--standalone` (no managed state) keeps every command as it was.
+//! `.acly` carries is newer than what it has applied. `--standalone` (no managed state) keeps every command as it was.
 
 use std::path::{Path, PathBuf};
 
@@ -79,7 +79,7 @@ impl Host {
             return Err("the project path must be absolute".into());
         }
         if !aad_engine::cmd::file::is_container(project) {
-            return Err(format!("{project} is not a project file (.osp)"));
+            return Err(format!("{project} is not a project file (.acly)"));
         }
         if !path.is_file() {
             return Err(format!("{project} does not exist"));

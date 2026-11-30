@@ -397,12 +397,12 @@ document, fit); "first frame" is the first display list and mesh without the GPU
 | Direct DWG read (every open before this change) | 1575 ms | 6837 ms |
 | First open, converting to the working copy | 1143 ms | 8057 ms (DWG conversion 5520, encode 381, write 622) |
 | Later opens from the working copy | **333 ms** | **2550 ms** (read and hash the source 87, decode 761, prepare and the rest about 1030, first frame 668) |
-| `.osp` size after the import / after a save | 5.7 / 8.7 MB | 239.1 / 258.8 MB |
+| `.acly` size after the import / after a save | 5.7 / 8.7 MB | 239.1 / 258.8 MB |
 | Backup before a save (`VACUUM INTO`) | 27 ms | 619 ms |
 | Save into the working copy (on the save worker) | 1.27 s | 9.7 s |
 | Autosave: UI thread / first snapshot / after a one-entity edit | 0.09 ms / 46 ms / 8 ms | 0.13 ms / 1.86 s (128.6 MB) / 11 ms (26 KB) |
 
-`aad-cli info` on apw: 6502 ms on the DWG, 2052 ms on its `.osp`. Fidelity on apw: 232 212 entities, 3 488 186 primitives, 6 112 531 line
+`aad-cli info` on apw: 6502 ms on the DWG, 2052 ms on its `.acly`. Fidelity on apw: 232 212 entities, 3 488 186 primitives, 6 112 531 line
 vertices and 29 980 602 triangle vertices both ways, 0 of 3 840 000 PNG pixels different. Part 1 removes the DWG-to-DXF-to-parse cost
 (about 5.5 s of the 6.8 s direct open on apw) from every open after the first. What remains on a warm open is the decode (0.76 s) and
 `prepare` (flatten to 2D and the saved-state copy). The save time is not split further here; it writes the DWG bytes for MynaOps and older

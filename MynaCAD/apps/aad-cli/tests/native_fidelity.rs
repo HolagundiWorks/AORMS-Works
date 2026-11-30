@@ -49,10 +49,10 @@ fn differing_pixels(a: &Path, b: &Path, tolerance: u8) -> (usize, usize) {
 }
 
 fn compare(source: &Path, dir: &Path) {
-    let osp = dir.join("copy.osp");
+    let osp = dir.join("copy.acly");
     let t = Instant::now();
     ok(&cli(&["convert", source.to_str().unwrap(), osp.to_str().unwrap()]));
-    println!("convert to .osp: {:.0} ms, {} bytes", t.elapsed().as_secs_f64() * 1e3, std::fs::metadata(&osp).unwrap().len());
+    println!("convert to .acly: {:.0} ms, {} bytes", t.elapsed().as_secs_f64() * 1e3, std::fs::metadata(&osp).unwrap().len());
 
     // The same entity count, through the same command a user would run.
     let (t_direct, direct) = (Instant::now(), cli(&["info", source.to_str().unwrap()]));
@@ -106,10 +106,10 @@ fn the_sample_is_the_same_drawing_and_picture_through_its_native_copy() {
         "CIRCLE 0,0 3
 ",
     ]));
-    assert!(!dir.join("sample.osp").exists());
+    assert!(!dir.join("sample.acly").exists());
     // The conversion never replaces a file, and the source is as it was.
     let before = std::fs::read(&dxf).unwrap();
-    let again = cli(&["convert", dxf.to_str().unwrap(), dir.join("copy.osp").to_str().unwrap()]);
+    let again = cli(&["convert", dxf.to_str().unwrap(), dir.join("copy.acly").to_str().unwrap()]);
     assert!(!again.status.success());
     assert_eq!(std::fs::read(&dxf).unwrap(), before);
     let _ = std::fs::remove_dir_all(&dir);

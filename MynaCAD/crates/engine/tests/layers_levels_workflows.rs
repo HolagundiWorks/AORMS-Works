@@ -492,7 +492,7 @@ fn the_take_off_says_why_objects_on_a_take_off_layer_were_not_measured() {
 #[test]
 fn level_assignment_and_marks_survive_a_save_and_reopen_in_a_project_file() {
     install_io();
-    let path = std::env::temp_dir().join(format!("myna-wf-{}.osp", std::process::id()));
+    let path = std::env::temp_dir().join(format!("myna-wf-{}.acly", std::process::id()));
     let _ = std::fs::remove_file(&path);
     let path = path.to_string_lossy().to_string();
     let mut s = Session::new();
@@ -503,7 +503,7 @@ fn level_assignment_and_marks_survive_a_save_and_reopen_in_a_project_file() {
     let saved = s.execute("saveas", &json!({ "path": path }));
     if let Err(e) = &saved {
         // A build without project-file support in the engine hooks: nothing to verify here.
-        eprintln!("saveas .osp not available: {e}");
+        eprintln!("saveas .acly not available: {e}");
         return;
     }
     let mut t = Session::new();

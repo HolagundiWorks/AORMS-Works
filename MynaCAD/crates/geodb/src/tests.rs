@@ -338,7 +338,7 @@ fn an_incremental_update_equals_a_full_rebuild() {
 #[test]
 fn the_tables_are_written_in_bulk_updated_incrementally_and_never_logged() {
     let dir = tempfile::tempdir().unwrap();
-    let path = dir.path().join("p.osp");
+    let path = dir.path().join("p.acly");
     let mut conn = store::open(&path).unwrap();
     conn.execute_batch("CREATE TABLE change (revision INTEGER NOT NULL, tbl TEXT NOT NULL, key TEXT NOT NULL, op TEXT NOT NULL);").unwrap();
     let g = room(4, 1.0, 230.0);

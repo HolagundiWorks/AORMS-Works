@@ -66,7 +66,7 @@ fn the_real_plotter_makes_a_pdf_that_travels_in_chunks_and_reassembles() {
     let mut s = house();
     let dir = std::env::temp_dir().join(format!("aad-takeoff-pdf-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("house.osp");
+    let path = dir.join("house.acly");
     let r = s.execute("takeoff.record", &json!({"path": path.to_string_lossy()})).unwrap();
     assert!(r["warnings"].as_array().unwrap().iter().all(|w| !w.as_str().unwrap().starts_with("no annotated drawing")), "{r}");
     let records = aad_odp::Odp::open(&path).unwrap().takeoff_as_records().unwrap();

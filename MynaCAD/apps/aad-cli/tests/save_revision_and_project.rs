@@ -1,4 +1,4 @@
-//! BUG-0011 and BUG-0013: `aad-cli` records the drawing revision when it saves, and opens a drawing held in an `.osp` project file.
+//! BUG-0011 and BUG-0013: `aad-cli` records the drawing revision when it saves, and opens a drawing held in an `.acly` project file.
 
 use std::path::PathBuf;
 use std::process::{Command, Output};
@@ -27,7 +27,7 @@ fn a_drawing_inside_a_project_file_opens() {
     let dxf = temp("inside.dxf");
     let o = cli(&["run", "--sample", "--save", dxf.to_str().unwrap()]);
     assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
-    let osp = temp("round.osp");
+    let osp = temp("round.acly");
     let _ = std::fs::remove_file(&osp);
     let mut odp = aad_odp::Odp::create(&osp, "round").unwrap();
     let mut edit = odp.edit().unwrap();
@@ -54,7 +54,7 @@ fn saving_over_a_file_keeps_the_first_version_as_bak() {
 /// `--save` to a project file puts the drawing in it as a revision, with the structural details MynaOps draws; the file opens again.
 #[test]
 fn saving_into_a_project_file_records_the_drawing_and_its_structural_details() {
-    let osp = temp("details.osp");
+    let osp = temp("details.acly");
     let _ = std::fs::remove_file(&osp);
     let o = cli(&[
         "run",

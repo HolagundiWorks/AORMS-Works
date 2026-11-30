@@ -6,7 +6,7 @@ The design, the `meta.sync.*` keys, the states and the failure modes are in Myna
 |---|---|
 | Read-only probe, state rules, status words | `Office.Shared/OdpSync.cs` |
 | Accepted revision per file, `Changed` event | `Office.Shared/SyncStatusService.cs` |
-| Debounced (300 ms) watcher on the `.osp` and its `-wal`; only calls the poll earlier | `Office.Shared/ProjectFileWatcher.cs` |
+| Debounced (300 ms) watcher on the `.acly` and its `-wal`; only calls the poll earlier | `Office.Shared/ProjectFileWatcher.cs` |
 | `sync.last` (`app: mynaops`) written in the same transaction as every revision | `Office.Shared/OdpFile.cs` (`Write`) |
 | The existing 2 s poll also refreshes the status; own saves are accepted | `BBSApp/Services/Odp/ServedProject.cs` |
 | Status text in the status strip (`ProjectSyncStatus`); watcher started with the poll | `BBSApp/MainWindow.xaml.cs` |

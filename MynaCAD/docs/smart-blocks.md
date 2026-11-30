@@ -119,7 +119,7 @@ placed detail. MynaOps reads the same table from its copy of `rcc.json` and draw
 
 ### In MynaOps
 
-MynaOps draws the RCC blocks too, read only. When MynaCAD saves a drawing into a project file (`.osp`) it records every RCC block in the model, with the
+MynaOps draws the RCC blocks too, read only. When MynaCAD saves a drawing into a project file (`.acly`) it records every RCC block in the model, with the
 parameters it was placed with, in the file's `detail` table (same revision as the drawing; see [PROJECT-FILE.md](PROJECT-FILE.md)). The Beams, Columns, Slabs,
 Footings and Lintels pages of MynaOps list those details, draw the chosen one, and say so when there is none. MynaOps's own reader of the format
 (`Office.Shared.SmartBlocks`, a copy of `rcc.json`) is checked against this engine: `crates/engine/tests/rcc_parity.rs` pins the parts each block makes

@@ -41,7 +41,7 @@ documentation describes a feature as available unless it exists and has tests.
 
 The Architecture bar's structural tools place **parametric reinforced concrete blocks** and the reinforcement is edited in the Properties panel, not in a dialog. They are drawn in the style of Indian structural drawings: bars coloured by diameter (corner bars red, others magenta or blue), hooked ties and cross-ties, dimensions in feet and inches (or millimetres), leaders with schedule notation (`4Y20 + 6Y16`, `Ties-Y8@6"`, `Y10@5"`), PCC and boulder soling under footings with the development length Ld to IS 456, and stirrup zones on a beam elevation (`5 nos @ 6"`, `@ 7"`).
 
-Parameters follow IS 456:2000: concrete and steel grade, exposure (Table 3), cover, bar and tie diameters and spacings. Below the parameters, Properties shows whether the member **complies** and, for each broken limit, the clause. When the drawing is saved into a project (`.osp`), the details are recorded for MynaOps, which shows them on the element pages (read only). See [docs/smart-blocks.md](docs/smart-blocks.md).
+Parameters follow IS 456:2000: concrete and steel grade, exposure (Table 3), cover, bar and tie diameters and spacings. Below the parameters, Properties shows whether the member **complies** and, for each broken limit, the clause. When the drawing is saved into a project (`.acly`), the details are recorded for MynaOps, which shows them on the element pages (read only). See [docs/smart-blocks.md](docs/smart-blocks.md).
 
 ![The Blocks panel lists the drawing's blocks as thumbnails](docs/images/draft-blocks.png)
 

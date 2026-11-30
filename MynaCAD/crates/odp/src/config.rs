@@ -1,4 +1,4 @@
-//! The project configuration kept in the `.osp` (`meta.config.*`), the contract between MynaOps (the only writer) and MynaCAD (reads and applies it).
+//! The project configuration kept in the `.acly` (`meta.config.*`), the contract between MynaOps (the only writer) and MynaCAD (reads and applies it).
 //! Spec: `docs/ops-first-workflow.md` sections 4.1 to 4.5; the file layout is in `docs/PROJECT-FILE.md`.
 //!
 //! This part is plain data, parse and validate: it needs no SQLite and builds for the web too. Reading a file, the read-only probe and the writer used
@@ -32,7 +32,7 @@ pub const KEY_PROPOSAL: &str = "config.proposal";
 pub const KEY_LEVELMAP: &str = "config.levelmap";
 /// The drawing's project-map key that binds a configured tab id to the drawing's sheet set id (same shape as [`KEY_LEVELMAP`]).
 pub const KEY_TABMAP: &str = "config.tabmap";
-/// The drawing's project-map key that holds the project-wide title-block defaults MynaCAD applied (`{"v":1,"fields":{...}}`). Not the `.osp` key
+/// The drawing's project-map key that holds the project-wide title-block defaults MynaCAD applied (`{"v":1,"fields":{...}}`). Not the `.acly` key
 /// `config.titleblock`: this one lives in the drawing.
 pub const KEY_TITLEBLOCK: &str = "config.titleblock.defaults";
 

@@ -1,4 +1,4 @@
-//! The native drawing model as bytes: what MynaCAD keeps in a project file (`.osp`) so a drawing opens without being parsed from DXF or DWG again.
+//! The native drawing model as bytes: what MynaCAD keeps in a project file (`.acly`) so a drawing opens without being parsed from DXF or DWG again.
 //!
 //! A drawing becomes a list of [`Part`]s. Part 0 is the head (header variables, tables, block and layout records, levels, sheet sets, project
 //! data: everything except entities). Every later part is a batch of entities for named stores (`model`, `block:<n>`, `layout:<n>`, `level:<id>`,

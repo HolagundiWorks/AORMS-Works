@@ -1,4 +1,4 @@
-//! Live sync, MynaCAD side (`docs/live-sync.md`): tells the user that the open project file (`.osp`) was changed by another program, without ever
+//! Live sync, MynaCAD side (`docs/live-sync.md`): tells the user that the open project file (`.acly`) was changed by another program, without ever
 //! reloading it. The detector is read only ([`aad_odp::probe`]); this module keeps the revision this program has accepted (the one it read when it
 //! opened the file, or wrote itself) and compares.
 
@@ -248,7 +248,7 @@ mod tests {
     #[test]
     fn own_writes_are_accepted_but_an_outside_write_in_between_is_not_swallowed() {
         let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("p.osp");
+        let path = dir.path().join("p.acly");
         note_opened(&path, 3, "a");
         note_own_write(&path, 3, 4, "a");
         assert_eq!(accepted_of(&path).map(|a| a.revision), Some(4));

@@ -8,7 +8,7 @@ ACLAYS uses external API-backed agents through MCP. See the [external agent guid
 
 MynaOps does quantity take-off and costing. By **Human Centric Works, Hospet**.
 
-RCC bar bending schedules, civil BOQ, take-off read in from MynaCAD (through the shared project file, `.osp`), rate books, DSR-style estimates (with electrical / plumbing / escalation / consulting %), and purchase orders — plus back-office modules for project scheduling, contracts, running-account billing, stores and HR.
+RCC bar bending schedules, civil BOQ, take-off read in from MynaCAD (through the shared project file, `.acly`), rate books, DSR-style estimates (with electrical / plumbing / escalation / consulting %), and purchase orders — plus back-office modules for project scheduling, contracts, running-account billing, stores and HR.
 
 One project can be operated as either a **Project Manager / PMC** or a **Contractor**: each persona has its own letterhead and numbering series, and every letter, bill and order is branded and numbered accordingly.
 
@@ -22,13 +22,13 @@ Quantities follow IS 456 / IS 1200–derived conventions — always cross-check 
 
 ![MynaOps before a project is loaded: module tabs, sub-tabs, and a card shown when no project is open](docs/images/coreop-start.png)
 
-MynaOps works on **one project at a time**, the shared project file (`.osp`) that MynaCAD also opens. Started without a project it shows the card above. MynaOps needs no sign-in and no MynaHub; project data reaches the company database only through the CSV export that MynaHub imports.
+MynaOps works on **one project at a time**, the shared project file (`.acly`) that MynaCAD also opens. Started without a project it shows the card above. MynaOps needs no sign-in and no MynaHub; project data reaches the company database only through the CSV export that MynaHub imports.
 
 | Area | What it is |
 |---|---|
 | Menu bar | **File**, **Edit**, **Help**. |
 | Module tabs | **Project**, **RCC steel**, **Civil BOQ**, **Schedule**, **Contracts**, **Stores** and **Outputs**. Each opens its own row of sub-tabs below. |
-| Project | **Dashboard**, **Levels** and **Take-off (MynaCAD)**: the quantities MynaCAD recorded in the project file (`.osp`), read as they are. |
+| Project | **Dashboard**, **Levels** and **Take-off (MynaCAD)**: the quantities MynaCAD recorded in the project file (`.acly`), read as they are. |
 | RCC steel | One sub-tab per member: **Columns**, **Beams**, **Pedestals**, **Lintels**, **Slabs**, **Footings**, **Retaining walls** and **Stairs**. The Beams, Columns, Slabs, Footings and Lintels pages also show the **structural details drawn in MynaCAD** (read only; see below). |
 | Status bar | A calculator, the light/dark theme, and the open company (here "Company: not open"). |
 
@@ -105,7 +105,7 @@ Output: `BBSDesktop\artifacts\msix\*.msix`
 | RCC | Columns (incl. pedestal), beams, slabs, footings, walls, stairs — BBS + section sketches |
 | Civil BOQ | Masonry, plaster, PCC, earthwork, SSM, shuttering, flooring, paint, doors/windows, etc. |
 | Openings | Doors/windows **On wall** mark → deduct from that masonry wall (IS 1200 ignore-small) |
-| Take-off | Measured in MynaCAD and recorded in the project file (`.osp`); read here, previewed, then imported. **Project > Take-off (MynaCAD)** lists the drawings recorded in the open project (refreshes every 2 s), reads one into the import preview, and fetches and stores the annotated drawing PDF MynaCAD generated; several drawings per project, with a warning when two measure the same floor |
+| Take-off | Measured in MynaCAD and recorded in the project file (`.acly`); read here, previewed, then imported. **Project > Take-off (MynaCAD)** lists the drawings recorded in the open project (refreshes every 2 s), reads one into the import preview, and fetches and stores the annotated drawing PDF MynaCAD generated; several drawings per project, with a warning when two measure the same floor |
 | CAD import / export | **File > Import from CAD** reads an `hcw-aqc-bridge` file (the offline path); **Export for CAD** writes levels, project details and beam depths back. Idempotent (`source = hcwcad:<drawing id>`), preview first, one undo step, `Lvl0` never touched. Contracts: `docs/bridge/`, `docs/PROJECT-FILE.md` |
 | Item links | Data-driven linked-item derivation (plaster from masonry, painting from plaster, skirting from flooring) — editable rules, chained preview, Apply-to-sheets into the BOQ/estimate |
 | Rate book | App-level versioned rates (`%LocalAppData%\O-CoreOp\`) |
@@ -126,7 +126,7 @@ Output: `BBSDesktop\artifacts\msix\*.msix`
 | Rate books / logos | `%LocalAppData%\O-CoreOp\` (reads legacy `%LocalAppData%\BOQCore\` if present) |
 | Project | User-chosen `.bbsproj` (also holds the take-off file path and the stored annotated drawings) |
 | Annotated drawings | `<project name>.assets\annotated\` beside the saved project, or `%LocalAppData%\O-CoreOp\annotated\` until it is saved |
-| Project file | `<project>.osp` (one SQLite file: drawing, take-off and project; MynaCAD and MynaOps both open it). See [docs/PROJECT-FILE.md](docs/PROJECT-FILE.md) |
+| Project file | `<project>.acly` (one SQLite file: drawing, take-off and project; MynaCAD and MynaOps both open it). See [docs/PROJECT-FILE.md](docs/PROJECT-FILE.md) |
 
 ## Branding
 

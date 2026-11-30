@@ -1,7 +1,7 @@
-# Live sync of the shared project file (`.osp`)
+# Live sync of the shared project file (`.acly`)
 
 Status: **MynaCAD side (stage 1), MynaOps side (stage 2) and a hand run of both apps (stage 3) are done; see "Build plan and verification status" and "Run by hand" for exactly what was verified and what was not.**
-Scope: two programs on one computer (MynaCAD and MynaOps) that have the same `.osp` open. No network, no MynaHub, no Neon (that sync is a
+Scope: two programs on one computer (MynaCAD and MynaOps) that have the same `.acly` open. No network, no MynaHub, no Neon (that sync is a
 separate, paused MynaHub matter). The format stays **additive**: only new `meta` keys, no new table, no changed column.
 
 "Live sync" is read here as: when one app writes the shared project file, the other app notices within a few seconds, says so, and refreshes
@@ -17,7 +17,7 @@ drawing, or cloud sync of the project between computers), this is not that; thos
 | SQLite mode | `Odp::tune`, `OdpFile` | WAL, `synchronous=NORMAL`, 5 s busy timeout, writes use `BEGIN IMMEDIATE`: one writer at a time, readers never block |
 | MynaOps poll | `Services/Odp/ServedProject.PollAsync`, every 2 s | Reads `meta.revision`; a revision this app did not write raises "MynaCAD updated the take-off". Own saves are excluded with `NoteOwnRevision` |
 | MynaCAD | none | Never looked at the file after open; no "changed elsewhere" notice |
-| MynaCAD writes | `write_project` (save: drawing, structural details, native model), `OdpSink::save` (`takeoff.record`: header, rows, annotated PDF) | MynaCAD autosave writes only to the recovery folder, never the `.osp` ([AUTOSAVE-BACKUP.md](AUTOSAVE-BACKUP.md)) |
+| MynaCAD writes | `write_project` (save: drawing, structural details, native model), `OdpSink::save` (`takeoff.record`: header, rows, annotated PDF) | MynaCAD autosave writes only to the recovery folder, never the `.acly` ([AUTOSAVE-BACKUP.md](AUTOSAVE-BACKUP.md)) |
 | MynaOps writes | `SetProjectDoc` (File > Save: the project record) | Nothing else in production code (`SetTakeoffRow` / `SetDrawing` are used by tests) |
 | Replace under a running app | MynaOps Project database: Compact (`VACUUM`), Restore (rename a backup over the file) | Both are refused while the file is open elsewhere (the leases, handle check; the active-project pointer was removed in package E) |
 
@@ -27,7 +27,7 @@ drawing, or cloud sync of the project between computers), this is not that; thos
 |---|---|---|---|
 | `drawing`, `drawing_state`, native model (`native.*`, parts), `detail`, history | MynaCAD | MynaOps (drawing, details), viewer | CAD → Ops |
 | `takeoff_header`, `takeoff_row`, annotated PDF assets (`annotated-<slot>.pdf`), level ids and the header `levels` list | MynaCAD (`takeoff.record`) | MynaOps | CAD → Ops |
-| `project_doc` (estimate, rates, running bills, floors, project details) | MynaOps | MynaCAD does not read it today | Ops → CAD only where already shared: the floor list and project details travel through the existing **Export for CAD / Import from CAD** file, not through the `.osp`; live sync does not change that |
+| `project_doc` (estimate, rates, running bills, floors, project details) | MynaOps | MynaCAD does not read it today | Ops → CAD only where already shared: the floor list and project details travel through the existing **Export for CAD / Import from CAD** file, not through the `.acly`; live sync does not change that |
 | `meta.sync.*` (below) | Whoever wrote the revision | Both | Both |
 
 Rules that follow from this:
@@ -79,7 +79,7 @@ One short text in each app, same words:
 | `outofdate` | `Take-off out of date` | A take-off stamp is older than the drawing (above) |
 | `locked` | `Locked` | The file cannot be opened right now (another program holds it; busy longer than the short probe timeout). Not an error: the next poll tries again |
 | `replaced` | `Project file was replaced` | The project id changed, or the revision went **backwards** (a restore or a copy over the file) |
-| `unreadable` | `Project file unreadable` | Not an `.osp`, damaged, partial, or newer than this program reads. The reason is in the tooltip / `project.sync` reply |
+| `unreadable` | `Project file unreadable` | Not an `.acly`, damaged, partial, or newer than this program reads. The reason is in the tooltip / `project.sync` reply |
 | `missing` | `Project file missing` | The path no longer exists |
 | `none` | (nothing shown) | The drawing is not a project file |
 
@@ -106,7 +106,7 @@ MynaCAD: a status text beside "Saved hh:mm" in the status bar, the command `proj
 | 0 | This document | done |
 | 1 | `aad-odp`: `sync.last` and `sync.takeoff.*` in the commit, read-only `sync::probe`; engine `project.sync` (control channel, host method) with accepted-revision tracking; WinUI status text `SyncState` | Rust tests pass (odp 31, engine `project_sync` 4 + 3 unit); fmt, clippy `-D warnings`, `cargo xtask layers` clean; WinUI shell builds; status text read in a window (see below) |
 | 2 | MynaOps (`Office.Shared`: `OdpSync`, `SyncStatusService`, `ProjectFileWatcher`; `sync.last` in `OdpFile.Write`; status text in the status strip; Take-off page accepts on refresh and shows the note) | 11 `OdpSync` xunit tests pass; `BBSApp` builds (Release x64) |
-| 3 | Both apps on one test `.osp` | see below |
+| 3 | Both apps on one test `.acly` | see below |
 
 The existing MynaOps 2 s poll (`ServedProject.PollAsync`) is reused: the status refresh runs inside it and the watcher only calls it earlier. The ops-level-ui `level_status.stale` header flag (fingerprint per level) is separate from the file-level stamp stale marker described above; MynaOps does not yet merge the two.
 
@@ -116,7 +116,7 @@ A MynaCAD started by MynaOps also reads the `config.*` keys on a timer of its ow
 
 ### Run by hand
 
-Run on 2026-11-15 on the merged branches (MynaCAD `claude/osp-live-sync-aa35c6`, MynaOps `live-sync`, both with `main` merged). MynaCAD WinUI shell (debug build, `--control 47911`) and MynaOps (Release build) open on one test file `house.osp` (a drawing with one brick wall, saved with `saveas`, which records the take-off). Each app's status text was read through UI Automation (`ProjectSyncStatus`); MynaCAD's `project.sync` was also read over the control channel. Times are local.
+Run on 2026-11-15 on the merged branches (MynaCAD `claude/osp-live-sync-aa35c6`, MynaOps `live-sync`, both with `main` merged). MynaCAD WinUI shell (debug build, `--control 47911`) and MynaOps (Release build) open on one test file `house.acly` (a drawing with one brick wall, saved with `saveas`, which records the take-off). Each app's status text was read through UI Automation (`ProjectSyncStatus`); MynaCAD's `project.sync` was also read over the control channel. Times are local.
 
 | Step | Seen |
 |---|---|

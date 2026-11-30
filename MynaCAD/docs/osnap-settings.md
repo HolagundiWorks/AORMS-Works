@@ -29,7 +29,7 @@ Owner report (2026-11-17): "Osnap settings pane doesn't exist". Findings:
    (command `osnap.settings` with a menu path); the command line words above.
 4. **Persistence per user:** `shell.json` (`ShellPrefs`, `%LOCALAPPDATA%\AAD\shell.json`) gets an `osnap` object `{ osmode, aperture, hatch, tracking }`.
    The pane saves it after each change; the shell applies it once to each new session through `osnap.settings` after the host starts. Missing or
-   invalid values leave engine defaults. Nothing is written into `.osp` (MynaOps shares that file).
+   invalid values leave engine defaults. Nothing is written into `.acly` (MynaOps shares that file).
 
 ## Areas touched
 

@@ -65,7 +65,7 @@ Largest command families by id prefix: `takeoff.*` 25, `level.*` 16, `plumbing.*
 **File commands overlap the shell.** MynaCAD's File menu (35 commands: new drawing, open, save, save as, plot, sheet sets, import, export, recovery,
 backups) is drawing-level; in ACLAYS the project-level New, Open, Save, Save as and Close are the shell's (plan, "Shell and module
 responsibilities"). Each of the 35 has an outcome below (R2). A command
-that writes the `.osp` must go through the session's save path ([WRITE-OWNERSHIP.md](WRITE-OWNERSHIP.md)).
+that writes the `.acly` must go through the session's save path ([WRITE-OWNERSHIP.md](WRITE-OWNERSHIP.md)).
 
 **The 35 File commands in ACLAYS (R2).** Shell: the shell's command replaces it while ACLAYS has a project open. Drafting: stays a drawing
 command in the Drafting workspace (its menu or command line).
@@ -76,7 +76,7 @@ command in the Drafting workspace (its menu or command line).
 | Drafting | Import (`import`), Drawing Utilities > Recover (`recover`, a damaged drawing comes in through import, never edited in place), Drawing Utilities > Audit (`audit`), Export (`export`), Export for Exchange (`exchange.export`), Export to PDF (`exportpdf`), Print (`plot`, Ctrl+P), Plot Styles (`stylesmanager`), History > Save Milestone, Name This Version, List, Preview, Compare, Restore, Delete Milestone, Prune Automatic Points, Mirror to Office (`history.*`, the drawing's own history table), Revisions > Issue, Edit, Void, Register, Code Style, Clouds from Changes, Draw Revision Table (`revision.*`) |
 | Removed | none |
 
-Because Save is the shell's, the shell's Save must also have the drawing written: the drafting view's unsaved drawing goes into the `.osp`
+Because Save is the shell's, the shell's Save must also have the drawing written: the drafting view's unsaved drawing goes into the `.acly`
 through the engine's own save (`write_project`, a MynaCAD-owned transaction) as part of the same Save, before or after the MynaOps record
 (WRITE-OWNERSHIP.md keeps them two transactions). This is part of task 3.2.
 
@@ -128,7 +128,7 @@ function-key toggles are not ported; their commands (`osnap`, `ortho`, `polar`, 
 | Control channel (`--control PORT`, JSON lines on 127.0.0.1) | `MynaCAD/docs/control-protocol.md` | Standalone MynaCAD only today; **Decision:** whether the Drafting workspace offers it (`aad_host_listen` exists in the host ABI) |
 | MynaOps → MynaCAD launch (`--project`, `--managed`, `--ops-pid`, `--import`, `--control`) and the activation pipe `MynaCAD.<path hash>` | `Office.Shared/MynaCadLauncher.cs`, `apps/aad-winui/LaunchArgs.cs` | Replaced inside ACLAYS by the Drafting workspace on the session's project ([DRAFTING-WORKSPACE.md](DRAFTING-WORKSPACE.md)); Open MynaCAD shows the Drafting tab when the drawing is open there; kept for the standalone products |
 | Leases `.ops.lock`, `.cad.lock` | `Office.Shared/ProjectLease.cs` | The Drafting view holds `.cad.lock` in the shell's process, so a standalone MynaCAD sees the project as held; the shell's own checks ask about other processes (`IsHeldByOther`) |
-| File associations | `MynaOPS/BBSDesktop/installer/O-CoreOp.iss` (`.osp` opens MynaOps, per user), `MynaCAD/packaging/windows/aad.wxs` (MynaCAD offered under Open with for `.dxf` and `.dwg`, machine-wide) | The ACLAYS installer takes `.osp`; a `.dxf` or `.dwg` opened with ACLAYS imports into a project, never edits in place (MynaCAD rule) |
+| File associations | `MynaOPS/BBSDesktop/installer/O-CoreOp.iss` (`.acly` opens MynaOps, per user), `MynaCAD/packaging/windows/aad.wxs` (MynaCAD offered under Open with for `.dxf` and `.dwg`, machine-wide) | The ACLAYS installer takes `.acly`; a `.dxf` or `.dwg` opened with ACLAYS imports into a project, never edits in place (MynaCAD rule) |
 
 ## Decisions
 

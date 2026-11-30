@@ -1,23 +1,25 @@
 # Opening a DWG or DXF: the native working copy
 
+**ACLAYS (2026-11-30).** The working copy is `<name>.acly` (ACLAYS `docs/ACLY-PROJECT-FILE.md`). A working copy an earlier version made, `<name>.osp` beside the source or in the cache, is carried over the first time the source is opened again: copied to `<name>.acly` with `aad_odp::legacy::import_legacy` (checked; the `.osp` is not written) and kept when it is this source's working copy, so its saved edits are not replaced by a fresh conversion. Opening an `.osp` project file imports it the same way and opens the `.acly`; an `.acly` already there is not overwritten ("open it instead").
+
 Status: **implemented** in the engine, the host (`app.open`, the WinUI open path) and `aad-cli`, with tests, and measured on the two drawings
 below. The shell part (status text, the "source changed" question) is implemented in `apps/aad-winui` and compiles; it was not driven in a
 running window (see "Not verified" at the end).
 
 ## Managed mode (Ops-first): import into the project instead
 
-In a MynaCAD started by MynaOps (`--managed --project`, [ops-first-workflow.md](ops-first-workflow.md)) a DWG or DXF is **not** opened and no `<name>.osp` is made beside it: the file is imported into the open project with the engine command `import` (File > Import, `--import`, or the pipe request `import`), the objects become content of the project's drawing, and a Save writes them into the project's `.osp`. Verified by `cargo test -p aad-host --lib managed` (the source folder is unchanged by the import and the save) and by hand with a two-line DXF. Not done in managed mode yet: the `import.<n>.*` provenance keys, the `before-reimport` backup of the project before an import, and a worker with progress for a large DWG (the import runs on the UI thread). A DWG or DXF given to a MynaCAD that was started without a project (Explorer "Open with", drag onto the exe) is handed to MynaOps (`--import-pick`), which asks **Import into the current project / New project from this file / Cancel** ([ops-first-workflow.md](ops-first-workflow.md) 16.3 and 16.5); no `<name>.osp` is made beside the source. The rules below stay true for `--standalone` and for `aad-cli`.
+In a MynaCAD started by MynaOps (`--managed --project`, [ops-first-workflow.md](ops-first-workflow.md)) a DWG or DXF is **not** opened and no `<name>.acly` is made beside it: the file is imported into the open project with the engine command `import` (File > Import, `--import`, or the pipe request `import`), the objects become content of the project's drawing, and a Save writes them into the project's `.acly`. Verified by `cargo test -p aad-host --lib managed` (the source folder is unchanged by the import and the save) and by hand with a two-line DXF. Not done in managed mode yet: the `import.<n>.*` provenance keys, the `before-reimport` backup of the project before an import, and a worker with progress for a large DWG (the import runs on the UI thread). A DWG or DXF given to a MynaCAD that was started without a project (Explorer "Open with", drag onto the exe) is handed to MynaOps (`--import-pick`), which asks **Import into the current project / New project from this file / Cancel** ([ops-first-workflow.md](ops-first-workflow.md) 16.3 and 16.5); no `<name>.acly` is made beside the source. The rules below stay true for `--standalone` and for `aad-cli`.
 
 ## What happens
 
-MynaCAD edits one format: the project file (`.osp`, format `osp` version 1, SQLite; see [PROJECT-FILE.md](PROJECT-FILE.md)). A drawing that is not a
+MynaCAD edits one format: the project file (`.acly`, format `osp` version 1, SQLite; see [PROJECT-FILE.md](PROJECT-FILE.md)). A drawing that is not a
 project file (a `.dwg` or a `.dxf`) is **converted once** into a project file, its *working copy*, and edited there.
 
 - The original is only ever read. **File > Save** writes the working copy. A DWG or DXF is written only by **Save As / Export** with a `.dwg` or
   `.dxf` name, and that is a copy: the drawing stays in its project file, with its unsaved changes (the command line says "Exported a copy to ...").
 - The next time the same DWG or DXF is opened, the working copy is opened instead, without parsing the DWG again, for as long as the original has
   not changed.
-- The tab shows the working copy's name (`plan.osp`) and where it came from; the status bar says where the working copy is.
+- The tab shows the working copy's name (`plan.acly`) and where it came from; the status bar says where the working copy is.
 
 Code: `crates/engine/src/nativefile.rs` (the rules below), `crates/io/src/native.rs` (the encoding), `crates/odp/src/project.rs` (the tables),
 `crates/aad-host/src/lib.rs` (`open_start_with`, `open_poll`, `open_progress`, `open_info`).
@@ -26,23 +28,23 @@ Code: `crates/engine/src/nativefile.rs` (the rules below), `crates/io/src/native
 
 One rule, in this order (`nativefile::slot_for`):
 
-1. `<folder of the source>/<name>.osp`, when that file **is already this source's working copy** (its `meta` says `source.name` = the source's file
+1. `<folder of the source>/<name>.acly`, when that file **is already this source's working copy** (its `meta` says `source.name` = the source's file
    name).
 2. The same path, when **no file of that name exists** and the folder can be written.
 3. Otherwise (a project file of the user's own, or any other file, already has that name; or the folder is read-only): the per-user cache,
-   `%LOCALAPPDATA%\OSAS\native-cache\<16 hex digits of SHA-256 of the source's full path, lower case>\<name>.osp`. `AAD_NATIVE_CACHE` moves the cache.
+   `%LOCALAPPDATA%\OSAS\native-cache\<16 hex digits of SHA-256 of the source's full path, lower case>\<name>.acly`. `AAD_NATIVE_CACHE` moves the cache.
 
-An existing `.osp` that is not this source's working copy is never opened for writing by an import and never replaced. The conversion is built under
-`<name>.osp.importing-<pid>` and renamed into place when it is complete and flushed, so a failed or interrupted conversion leaves no `.osp`.
+An existing `.acly` that is not this source's working copy is never opened for writing by an import and never replaced. The conversion is built under
+`<name>.acly.importing-<pid>` and renamed into place when it is complete and flushed, so a failed or interrupted conversion leaves no `.acly`.
 
-The status line after the open says which case applied, for example: `apw.dwg was converted to the working copy D:\jobs\apw.osp. Save writes the
+The status line after the open says which case applied, for example: `apw.dwg was converted to the working copy D:\jobs\apw.acly. Save writes the
 working copy; the original is not changed.`, with `(in the MynaCAD cache folder)` added in case 3.
 
 ## What a working copy holds
 
 | Where | What |
 |---|---|
-| table `drawing` | The **source bytes, untouched**, under the source's file name (`apw.dwg`), until the first save. A save replaces them with the drawing written by MynaCAD in the same format (DWG stays DWG, DXF stays DXF), exactly as saving into any `.osp` always did. MynaOps and older MynaCAD versions read this row; nothing about it changed. |
+| table `drawing` | The **source bytes, untouched**, under the source's file name (`apw.dwg`), until the first save. A save replaces them with the drawing written by MynaCAD in the same format (DWG stays DWG, DXF stays DXF), exactly as saving into any `.acly` always did. MynaOps and older MynaCAD versions read this row; nothing about it changed. |
 | tables `native_part`, `native_blob` (new) | The **native model**: the drawing as MynaCAD holds it in memory, in parts. `native_part(drawing, seq, hash, entities)` is the ordered list, `native_blob(hash, bytes)` holds each distinct part once, by SHA-256. |
 | `meta` keys `native.format`, `native.drawing`, `native.drawing_sha256`, `native.saved` (new) | The encoding version, which drawing the model belongs to, and **the SHA-256 of the `drawing` row it was made from**. |
 | `meta` keys `source.path`, `source.name`, `source.size`, `source.mtime_ns`, `source.sha256`, `source.drawing_sha256`, `source.import_version`, `source.imported`, `source.insunits` (new) | Where the working copy came from: the source's path, size, last-write time (nanoseconds since 1970), SHA-256 of the whole file, the reader version (`nativefile::IMPORT_VERSION`), the time of the import, and the drawing's `INSUNITS` as read. |
@@ -87,7 +89,7 @@ drawing, measured) and compared with `source.size` and `source.sha256`. A differ
 | changed | saved since its import | The shell asks: **Import again** or **Open the working copy**. Without a person (control channel, `aad-cli import`, `onChanged: auto`) the working copy is opened as it is (`kept`, `sourceChanged: true`) and the status line says so. |
 | unchanged, but imported by an older reader (`source.import_version` differs) | not saved since | Converted again. A saved one is kept. |
 
-A re-import never deletes: the whole project file as it was is first copied to `<name>.backups\<name> <UTC time> before-reimport.osp` (see
+A re-import never deletes: the whole project file as it was is first copied to `<name>.backups\<name> <UTC time> before-reimport.acly` (see
 [AUTOSAVE-BACKUP.md](AUTOSAVE-BACKUP.md)), then the drawing and the native model are replaced **inside the same file** in one transaction, so the
 project keeps its identity (`project_id`), take-off, project record, markups and history.
 
@@ -98,8 +100,8 @@ project keeps its identity (`project_id`), take-off, project record, markups and
 
 The conversion runs on the existing open worker (`aad-open` thread); the UI thread only polls. `Host::open_progress()` (FFI `aad_host_open_progress`)
 gives the stage for the busy indicator: "Checking apw.dwg", "Converting apw.dwg to the native format (first open of this version of the file)",
-"Writing the working copy apw.osp", "Opening the working copy apw.osp", "Preparing the drawing". A failure (unreadable DWG, disk full, no folder to
-write to) is the open's error text; the drawing that was open stays, the source is untouched and no partial `.osp` is left
+"Writing the working copy apw.acly", "Opening the working copy apw.acly", "Preparing the drawing". A failure (unreadable DWG, disk full, no folder to
+write to) is the open's error text; the drawing that was open stays, the source is untouched and no partial `.acly` is left
 (`a_failed_conversion_leaves_no_file_and_the_source_untouched`).
 
 `Host::open_info()` (FFI `aad_host_open_info`, and the result of control `app.open`) is JSON: `native`, `source`, `action`
@@ -110,10 +112,10 @@ each stage) and `message`.
 
 `aad-cli` semantics are unchanged: `run FILE`, `info FILE`, `convert IN OUT` read a DWG or DXF directly and write nothing beside it. New:
 
-- `aad-cli convert IN.(dwg|dxf) OUT.osp`: the conversion to a named project file (OUT must not exist), printing the time of each stage.
+- `aad-cli convert IN.(dwg|dxf) OUT.acly`: the conversion to a named project file (OUT must not exist), printing the time of each stage.
 - `aad-cli import FILE.(dwg|dxf) [--on-changed auto|reimport|keep]`: what the app does on open (make or reuse the working copy), printing the JSON
   above plus `entityCount`.
-- `info`, `run` and `convert` on an `.osp` read the native model when the file has a valid one.
+- `info`, `run` and `convert` on an `.acly` read the native model when the file has a valid one.
 
 The engine command `open {path}` (scripts, MCP, `engine.execute`) still opens a DWG or DXF directly and ties the document to that file, as before;
 only the application's open (`app.open`, File > Open, drag and drop, the recent list) goes through the working copy.
@@ -122,15 +124,15 @@ only the application's open (`app.open`, File > Open, drag and drop, the recent 
 
 Measured on Working Drawing.dwg (release, `a_real_drawing_is_the_same_through_its_native_copy`): 26 210 entities both ways, the decoded drawing
 equals the direct read (`==` on the whole model), 710 250 primitives, 1 137 662 line vertices and 14 961 024 triangle vertices both ways, and 0
-of 3 840 000 PNG pixels differ by more than 2 grey levels. `aad-cli info` took 1030 ms on the DWG and 284 ms on the `.osp`.
+of 3 840 000 PNG pixels differ by more than 2 grey levels. `aad-cli info` took 1030 ms on the DWG and 284 ms on the `.acly`.
 On apw.dwg: 232 212 entities, 3 488 186 primitives, 6 112 531 line vertices and 29 980 602 triangle vertices both ways, 0 of 3 840 000 pixels
-different; `aad-cli info` 6502 ms on the DWG, 2052 ms on the `.osp`.
+different; `aad-cli info` 6502 ms on the DWG, 2052 ms on the `.acly`.
 
 - `aad_io::native` unit tests: a drawing with model space, blocks, layouts, levels and sheet sets decodes to an equal `Drawing` (`==` on the whole
   model); NaN and infinity survive; the same drawing gives the same bytes.
 - `crates/engine/tests/native_open.rs`: the converted drawing equals the direct read, and the reopened working copy equals it again.
 - `apps/aad-cli/tests/native_fidelity.rs`: same `entityCount` from `aad-cli info`, equal drawing, same display-list counts (primitives, line
-  vertices, triangle vertices at full detail), and the PNG of the direct read against the PNG through the `.osp` (pixels differing by more than 2
+  vertices, triangle vertices at full detail), and the PNG of the direct read against the PNG through the `.acly` (pixels differing by more than 2
   grey levels must be under 0.01 %). Runs on the sample drawing in CI and on a real drawing with
   `AAD_PERF_FILE=<file> cargo test --release -p aad-cli --test native_fidelity -- --ignored --nocapture`.
 
@@ -168,6 +170,6 @@ section "Native working copy, autosave and backups (2026-11-11)".
 ## Not verified
 
 - The WinUI shell code (`apps/aad-winui/SafeFiles.cs`, the changes in `MainWindow.xaml.cs`) compiles (`dotnet build -c Debug -p:Platform=x64`)
-  but was not run in a window: the busy text during conversion, the "changed outside MynaCAD" dialog, the tab text `plan.osp (from plan.dwg)`
+  but was not run in a window: the busy text during conversion, the "changed outside MynaCAD" dialog, the tab text `plan.acly (from plan.dwg)`
   and the status message were not seen on screen. The host methods they call are covered by the host tests.
 - A read-only source folder (rule 3) and the per-user cache path are not covered by an automated test.

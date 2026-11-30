@@ -1,7 +1,7 @@
 //! Rolling backups of a project file: the file as it was before a save (or a re-import) replaced its drawing. Where, how many and how to
 //! restore: `docs/AUTOSAVE-BACKUP.md`.
 //!
-//! Backups live in `<name>.backups` beside the project file, one whole `.osp` per backup, named `<name> <UTC time> <reason>.osp`. A backup is
+//! Backups live in `<name>.backups` beside the project file, one whole `.acly` per backup, named `<name> <UTC time> <reason>.acly`. A backup is
 //! written under a temporary name and renamed, so the folder never holds a partial one. After each new backup the folder is pruned by count and
 //! age, so it cannot grow without bound.
 
@@ -59,7 +59,9 @@ fn compact(utc: &str) -> String {
 }
 
 fn parse_name(file_stem: &str, name: &str) -> Option<(String, String)> {
-    let rest = name.strip_prefix(file_stem)?.strip_prefix(' ')?.strip_suffix(".osp")?;
+    // Backups are `.acly`; those made before ACLAYS are `.osp` and are still listed, so they can be restored (their contents are copied in).
+    let rest = name.strip_prefix(file_stem)?.strip_prefix(' ')?;
+    let rest = rest.strip_suffix(".acly").or_else(|| rest.strip_suffix(".osp"))?;
     let (stamp, reason) = rest.split_once(' ').unwrap_or((rest, ""));
     let ok = stamp.len() == 16 && stamp.ends_with('Z') && stamp.chars().filter(char::is_ascii_digit).count() == 14;
     ok.then(|| (stamp.to_string(), reason.to_string()))
@@ -123,11 +125,11 @@ pub(crate) fn keep_copy_at(file: &Path, reason: &str, policy: &Policy, now: &str
     let reason: String = reason.chars().filter(|c| c.is_ascii_alphanumeric() || *c == '-').take(32).collect();
     let s = stem(file);
     // Two backups in one second get a counter, so neither replaces the other.
-    let mut target = dir.join(format!("{s} {now} {reason}.osp"));
+    let mut target = dir.join(format!("{s} {now} {reason}.acly"));
     let mut n = 1;
     while target.exists() && n < 100 {
         n += 1;
-        target = dir.join(format!("{s} {now} {reason}-{n}.osp"));
+        target = dir.join(format!("{s} {now} {reason}-{n}.acly"));
     }
     let tmp = dir.join(format!(".{s}.{}.backup-tmp", std::process::id()));
     let _ = std::fs::remove_file(&tmp);
@@ -197,7 +199,7 @@ mod tests {
     #[test]
     fn a_backup_is_a_whole_project_file_and_the_folder_is_pruned_by_count() {
         let dir = tempfile::tempdir().unwrap();
-        let file = project(dir.path(), "House.osp", b"one");
+        let file = project(dir.path(), "House.acly", b"one");
         let policy = Policy { count: 3, max_age_days: 90 };
         for i in 0..6 {
             let made = keep_copy_at(&file, "save", &policy, &format!("20261110T1200{i:02}Z")).unwrap();
@@ -208,19 +210,19 @@ mod tests {
         assert_eq!(kept.iter().map(|b| b.stamp.as_str()).collect::<Vec<_>>(), ["20261110T120005Z", "20261110T120004Z", "20261110T120003Z"]);
         assert!(kept.iter().all(|b| b.reason == "save"));
         // No temporary file is left behind.
-        assert!(std::fs::read_dir(folder(&file)).unwrap().flatten().all(|e| e.file_name().to_string_lossy().ends_with(".osp")));
+        assert!(std::fs::read_dir(folder(&file)).unwrap().flatten().all(|e| e.file_name().to_string_lossy().ends_with(".acly")));
     }
 
     #[test]
     fn old_backups_go_but_the_newest_always_stays_and_strangers_are_not_touched() {
         let dir = tempfile::tempdir().unwrap();
-        let file = project(dir.path(), "House.osp", b"one");
+        let file = project(dir.path(), "House.acly", b"one");
         let policy = Policy { count: 5, max_age_days: 30 };
         keep_copy_at(&file, "save", &policy, "20260101T000000Z").unwrap();
         keep_copy_at(&file, "save", &policy, "20260105T000000Z").unwrap();
         let stranger = folder(&file).join("notes.txt");
         std::fs::write(&stranger, b"mine").unwrap();
-        let other = folder(&file).join("Other 20200101T000000Z save.osp");
+        let other = folder(&file).join("Other 20200101T000000Z save.acly");
         std::fs::write(&other, b"x").unwrap();
         // A year later both are old: the newest stays.
         assert_eq!(prune(&file, &policy, "20270101T000000Z"), 1);
@@ -253,7 +255,7 @@ mod tests {
     #[test]
     fn two_backups_in_one_second_are_both_kept() {
         let dir = tempfile::tempdir().unwrap();
-        let file = project(dir.path(), "House.osp", b"one");
+        let file = project(dir.path(), "House.acly", b"one");
         let policy = Policy::default();
         let a = keep_copy_at(&file, "save", &policy, "20261110T120000Z").unwrap();
         let b = keep_copy_at(&file, "save", &policy, "20261110T120000Z").unwrap();
@@ -267,7 +269,7 @@ mod tests {
     #[test]
     fn restore_puts_a_backup_back_and_keeps_what_it_replaced() {
         let dir = tempfile::tempdir().unwrap();
-        let file = project(dir.path(), "House.osp", b"one");
+        let file = project(dir.path(), "House.acly", b"one");
         let policy = Policy::default();
         let first = keep_copy_at(&file, "save", &policy, "20261110T120000Z").unwrap();
         {
@@ -280,8 +282,8 @@ mod tests {
         let kept = restore(&file, &first, &policy).unwrap();
         assert_eq!(body(&file), b"one");
         assert_eq!(body(&kept), b"two", "what the restore replaced is itself a backup");
-        assert!(restore(&file, &dir.path().join("missing.osp"), &policy).is_err());
-        let junk = dir.path().join("junk.osp");
+        assert!(restore(&file, &dir.path().join("missing.acly"), &policy).is_err());
+        let junk = dir.path().join("junk.acly");
         std::fs::write(&junk, b"not a project").unwrap();
         assert!(restore(&file, &junk, &policy).is_err());
         assert_eq!(body(&file), b"one", "a bad backup changes nothing");

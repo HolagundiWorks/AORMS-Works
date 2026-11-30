@@ -10,7 +10,7 @@ use aad_doc::Drawing;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-/// Project key (drawing project data and `.osp` `meta`) holding the drafting units.
+/// Project key (drawing project data and `.acly` `meta`) holding the drafting units.
 pub const UNITS_KEY: &str = "draftingUnits";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]

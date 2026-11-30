@@ -56,13 +56,13 @@ powershell -File BBSDesktop\installer\build-installer.ps1 -CadStage "D:\path\to\
 
 Pass the folder containing `ODraft.WinUi.exe` and `aad_host.dll`. The suite staging layout with these files under `app\` is also supported.
 The resulting Setup.exe is under `BBSDesktop/artifacts/installer/`. It provides one Start menu entry for the combined product.
-Open or create an `.osp` project there, then launch MynaCAD from the project. MynaCAD opens in its own window, and its saved take-off is available in MynaOps.
-For a release smoke test, install the bundle in a clean Windows user account and verify the shortcut, double-clicking an `.osp` file,
+Open or create an `.acly` project there, then launch MynaCAD from the project. MynaCAD opens in its own window, and its saved take-off is available in MynaOps.
+For a release smoke test, install the bundle in a clean Windows user account and verify the shortcut, double-clicking an `.acly` file,
 launching CAD from the project, and seeing a saved CAD take-off in MynaOps. Uninstall and check that the installed files are removed and the project still opens after reinstalling.
 
 External clients own agent API connections. Setup stops legacy headless AI hosts during upgrades.
 
-The `.osp` association belongs to MynaOps only (`O-CoreOp.iss`, [ops-first-workflow.md](ops-first-workflow.md) 16.2): the default verb **Open** runs `O-CoreOp.exe "%1"`, written on every install so an upgrade replaces the old MynaCAD default, and the earlier `ocoreop` verb is deleted.
+The `.acly` association belongs to MynaOps only (`O-CoreOp.iss`, [ops-first-workflow.md](ops-first-workflow.md) 16.2): the default verb **Open** runs `O-CoreOp.exe "%1"`, written on every install so an upgrade replaces the old MynaCAD default, and the earlier `ocoreop` verb is deleted.
 
 ## Update channel (check-only)
 

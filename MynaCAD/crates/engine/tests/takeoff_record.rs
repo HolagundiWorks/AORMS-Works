@@ -65,7 +65,7 @@ fn measure(s: &mut Session) {
 fn temp(name: &str) -> std::path::PathBuf {
     let dir = std::env::temp_dir().join(format!("aad-takeoff-record-{}-{name}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    dir.join("house.osp")
+    dir.join("house.acly")
 }
 
 fn record(s: &mut Session, path: &std::path::Path) -> Value {
@@ -292,18 +292,18 @@ fn the_default_file_is_the_open_project_and_nothing_else_takes_a_take_off() {
     // A drawing that is not a project file has nowhere to record into.
     s.state_mut().unwrap().path = Some(dir.join("house.dxf").to_string_lossy().to_string());
     let err = s.execute("takeoff.record", &json!({"annotate": false})).unwrap_err().to_string();
-    assert!(err.contains(".osp"), "{err}");
+    assert!(err.contains(".acly"), "{err}");
     // A project file is where it goes.
-    let project = dir.join("house.osp");
+    let project = dir.join("house.acly");
     s.state_mut().unwrap().path = Some(project.to_string_lossy().to_string());
     let r = s.execute("takeoff.record", &json!({"annotate": false})).unwrap();
-    assert!(r["path"].as_str().unwrap().ends_with("house.osp"), "{r}");
+    assert!(r["path"].as_str().unwrap().ends_with("house.acly"), "{r}");
     assert!(project.exists());
     // A file that is not a project file is refused and left alone.
     let other = dir.join("entities.vdb");
     std::fs::write(&other, b"not a project").unwrap();
     let err = s.execute("takeoff.record", &json!({"path": other.to_string_lossy()})).unwrap_err().to_string();
-    assert!(err.contains(".osp"), "{err}");
+    assert!(err.contains(".acly"), "{err}");
     assert_eq!(std::fs::read(&other).unwrap(), b"not a project", "the file was not touched");
     std::fs::remove_dir_all(&dir).ok();
 }

@@ -25,7 +25,7 @@ mod auditor;
 const USAGE: &str = "usage:
   aad-cli info FILE.(dxf|dwg|osp)
   aad-cli convert IN.(dxf|dwg|osp) OUT.(dxf|dwg|svg|png|pdf) [FRAMING]
-  aad-cli convert IN.(dxf|dwg) OUT.osp          convert once to a native project file (OUT must not exist; prints what it did and the time of each stage)
+  aad-cli convert IN.(dxf|dwg) OUT.acly          convert once to a native project file (OUT must not exist; prints what it did and the time of each stage)
   aad-cli import FILE.(dxf|dwg) [--on-changed auto|reimport|keep]   open as the app does: make or reuse the working copy, print where it is
   aad-cli run [FILE | --sample | --metric] [--script TEXT] [--script-file F.scr] [--cmd 'id {json}']... [--save OUT.dxf] [--export OUT.(png|svg|pdf)] [FRAMING]
   aad-cli commands [FILTER]
@@ -187,8 +187,8 @@ fn info(path: &str) -> Result<(), String> {
 }
 
 fn export(s: &Session, out: &str) -> Result<(), String> {
-    // A project file (`.osp`) takes the drawing as a revision, with its structural details, as a save from the app does.
-    if out.to_ascii_lowercase().ends_with(".osp") {
+    // A project file (`.acly`) takes the drawing as a revision, with its structural details, as a save from the app does.
+    if out.to_ascii_lowercase().ends_with(".acly") {
         let d = s.doc().map_err(|e| e.to_string())?;
         let n = aad_engine::nativefile::write_project(out, d, Some("dxf"))?;
         eprintln!("wrote {out} ({n} bytes)");
@@ -254,7 +254,7 @@ fn convert(args: &[String]) -> Result<(), String> {
     let [i, o] = files.as_slice() else { return Err(USAGE.into()) };
     check_framed_output(framing, Some(o))?;
     // A drawing converted to a project file: the import the app does on the first open, to a named file. The source is only read.
-    if o.to_ascii_lowercase().ends_with(".osp") && !i.to_ascii_lowercase().ends_with(".osp") {
+    if o.to_ascii_lowercase().ends_with(".acly") && !i.to_ascii_lowercase().ends_with(".acly") {
         let info = aad_engine::nativefile::import_to(i, o)?;
         println!("{}", serde_json::to_string_pretty(&info).unwrap_or_default());
         return Ok(());

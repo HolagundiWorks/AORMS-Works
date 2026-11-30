@@ -237,7 +237,7 @@ fn connect_persists_the_tables_and_the_takeoff_record_carries_them() {
     assert_eq!(kept["stacks"].as_array().unwrap().len(), stacks.len());
     assert_eq!(kept["fixtures"].as_array().unwrap().len(), 2);
 
-    let path = std::env::temp_dir().join(format!("aad-plumb-takeoff-{}.osp", std::process::id()));
+    let path = std::env::temp_dir().join(format!("aad-plumb-takeoff-{}.acly", std::process::id()));
     let rec = s.execute("takeoff.record", &json!({"path": path.to_string_lossy(), "annotate": false})).unwrap();
     assert_eq!(rec["counts"]["plumbing"], 2, "{rec}");
     assert_eq!(rec["counts"]["plumbing_fixtures"], 2, "{rec}");

@@ -17,7 +17,7 @@ text of the key (for text that is not JSON). Unknown names are ignored by a read
 
 Oversize and deeply nested values, thousands of levels and byte-level mutations are generated in the tests of both languages, not committed.
 
-`config-rust.osp` was written by the Rust writer from `valid/full.json` (plus a `config.applied.cad` report, a local key), and
-`config-csharp.osp` by the C# writer from the same file; each language reads the other's file and rewriting the same configuration over
+`config-rust.acly` was written by the Rust writer from `valid/full.json` (plus a `config.applied.cad` report, a local key), and
+`config-csharp.acly` by the C# writer from the same file; each language reads the other's file and rewriting the same configuration over
 either changes nothing. Regenerate them with `cargo test -p aad-odp regenerate_rust_fixture -- --ignored` and, in MynaOps,
 `CONFIG_FIXTURE_OUT=<folder> dotnet test --filter Regenerate_the_csharp`; then copy both files to both repos.

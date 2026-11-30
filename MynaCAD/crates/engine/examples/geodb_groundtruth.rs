@@ -3,7 +3,7 @@
 //! layer, set every layer to `0`, classify from geometry alone and score the result against the
 //! remembered layers.
 //!
-//! `cargo run --release -p aad-engine --example geodb_groundtruth -- <file.dwg|.dxf|.osp> [--units mm] [--misses N] [--edit]`
+//! `cargo run --release -p aad-engine --example geodb_groundtruth -- <file.dwg|.dxf|.acly> [--units mm] [--misses N] [--edit]`
 //!
 //! The truth classes come from layer names (`*WALL*`, `*DOOR*`, `*WIND*`); the rules never see them,
 //! because every layer is `0` when the model is built.
@@ -17,7 +17,7 @@ use aad_geodb::{BuildOptions, GeoModel};
 
 fn load(path: &str) -> Result<Drawing, String> {
     let lower = path.to_ascii_lowercase();
-    if lower.ends_with(".osp") {
+    if lower.ends_with(".acly") {
         let odp = aad_odp::Odp::open(std::path::Path::new(path)).map_err(|e| e.to_string())?;
         let names = odp.drawing_names().map_err(|e| e.to_string())?;
         let name = names.first().ok_or("the project has no drawing")?;

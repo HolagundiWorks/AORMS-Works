@@ -92,7 +92,7 @@ AORMS Connect / Bridge (sign-in, Online projects, Push/Pull, Bind/Flush, outbox)
 
 7. ~~A check for two drawings that measure the same floor~~ MynaOps now warns in the import preview (`CadImporter.WarnAboutOverlap`, 5 tests); whether MynaCAD should also warn when recording is **owner**'s call (see overlap notes in `docs/PROJECT-FILE.md`).
 8. A notice when MynaCAD has re-recorded a drawing since it was imported.
-9. MynaCAD side (not in this repository): `takeoff.record`, stable `refs`, slab spans, `takeoff.annotate`, room/entity level, `wall_ref` on deduct openings, A-WALL face thickness, and take-off honesty notes are built. Still open there: product E2E against live CoreOp on a shared `.osp`, scanned-PDF underlay polish, interactive company-file project picker UI. See [MIGRATION-OSP.md](MIGRATION-OSP.md).
+9. MynaCAD side (not in this repository): `takeoff.record`, stable `refs`, slab spans, `takeoff.annotate`, room/entity level, `wall_ref` on deduct openings, A-WALL face thickness, and take-off honesty notes are built. Still open there: product E2E against live CoreOp on a shared `.acly`, scanned-PDF underlay polish, interactive company-file project picker UI. See [MIGRATION-OSP.md](MIGRATION-OSP.md).
 
 **Suite joins** (MynaHub roadmap numbers): shared company file + live sync (2.2); `ProjectRef` / estimate `ArtifactRef` stamped on company-file saves and Estimate page (2.3); MynaHub fee proposals + RA summary via `project_estimate_summary` / `project_ra_summary` (2.4); **share estimate / RA drafts to Studio** via `aqc.estimate.draft` / `aqc.ra.draft.*` ([STUDIO-DRAFT-SHARE.md](STUDIO-DRAFT-SHARE.md)); Studio inbox approve/lock still open; MCP server still open (2.5). Suite-linked CoreOp no longer creates clients/projects (use Studio). Next trust gate: human/Windows GUI E2E.
 
@@ -105,9 +105,9 @@ AORMS Connect / Bridge (sign-in, Online projects, Push/Pull, Bind/Flush, outbox)
 
 ## Done recently ✅
 
-- Take-off moved to MynaCAD; the PDF take-off panel and canvas removed; the Take-off page reads the open `.osp` (several drawings per project) and stores the annotated drawing PDF; **the stored PDFs are embedded in the project report and the estimate PDF**.
+- Take-off moved to MynaCAD; the PDF take-off panel and canvas removed; the Take-off page reads the open `.acly` (several drawings per project) and stores the annotated drawing PDF; **the stored PDFs are embedded in the project report and the estimate PDF**.
 - Engine builds with clang/MinGW as well as MSVC (the installer script no longer needs Visual Studio for it).
-- CAD import and export; `.osp` take-off; the MynaOps shell and the shared design; company-file / OSAS ticket flow.
+- CAD import and export; `.acly` take-off; the MynaOps shell and the shared design; company-file / OSAS ticket flow.
 
 ## Deferred 💤
 
@@ -135,13 +135,13 @@ AORMS Connect / Bridge (sign-in, Online projects, Push/Pull, Bind/Flush, outbox)
 
 ## CAD take-off and project file (2026-10-30; Connect removed 2026-10-28)
 
-Take-off from drawings and PDFs is done in **MynaCAD**, recorded in the shared **`.osp`**, and read here ([PROJECT-FILE.md](PROJECT-FILE.md), [AADT.md](AADT.md)). AORMS portal sign-in / Online projects / project sync were removed.
+Take-off from drawings and PDFs is done in **MynaCAD**, recorded in the shared **`.acly`**, and read here ([PROJECT-FILE.md](PROJECT-FILE.md), [AADT.md](AADT.md)). AORMS portal sign-in / Online projects / project sync were removed.
 
 | Step | What | State |
 |------|------|-------|
 | Bridge contract | `hcw-aqc-bridge` v1 schema, samples and spec in [bridge/](bridge/README.md) | ✅ |
 | Import from CAD | `AQC.CadImport` + File > Import from CAD…, preview, idempotent, one undo | ✅ |
 | Export for CAD | File > Export for CAD… (levels, project, beam depths) | ✅ |
-| Take-off (MynaCAD) | Take-off page reads the open `.osp`; several drawings; company-file grouping | ✅ |
+| Take-off (MynaCAD) | Take-off page reads the open `.acly`; several drawings; company-file grouping | ✅ |
 | Annotated drawing | Fetch, verify (SHA-256) and store MynaCAD's PDF | ✅ |
-| MynaCAD writes the take-off | `takeoff.record` / annotate into `.osp` | ✅ built; E2E / underlay polish open |
+| MynaCAD writes the take-off | `takeoff.record` / annotate into `.acly` | ✅ built; E2E / underlay polish open |

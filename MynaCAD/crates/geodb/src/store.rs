@@ -1,4 +1,4 @@
-//! The tables in the project file (`.osp`), all prefixed `geo_`.
+//! The tables in the project file (`.acly`), all prefixed `geo_`.
 //!
 //! The geometry tables are derived: they can be dropped and rebuilt at any time, and a file whose
 //! `geo_schema` version differs from [`SCHEMA_VERSION`] has them dropped and recreated. Two
@@ -485,7 +485,7 @@ mod tests {
     #[test]
     fn schema_is_created_rebuilt_on_a_new_version_and_keeps_rules_and_reviews() {
         let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("p.osp");
+        let path = dir.path().join("p.acly");
         let conn = open(&path).unwrap();
         assert!(has_rtree(&conn), "the bundled SQLite has the R*Tree module");
         let mut r = Rules::default();
@@ -508,7 +508,7 @@ mod tests {
     #[test]
     fn meta_is_written_only_when_the_project_has_a_meta_table() {
         let dir = tempfile::tempdir().unwrap();
-        let conn = open(&dir.path().join("p.osp")).unwrap();
+        let conn = open(&dir.path().join("p.acly")).unwrap();
         assert!(!write_meta(&conn, "drafting_units", "metric").unwrap(), "a bare file has no meta table");
         conn.execute_batch("CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID;").unwrap();
         assert!(write_meta(&conn, "drafting_units", "metric").unwrap());

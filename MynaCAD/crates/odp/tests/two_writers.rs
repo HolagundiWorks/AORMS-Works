@@ -6,7 +6,7 @@ use aad_odp::{Odp, TakeoffRow};
 #[test]
 fn four_writers_and_a_reader_on_one_file() {
     let dir = tempfile::tempdir().unwrap();
-    let path = dir.path().join("busy.osp");
+    let path = dir.path().join("busy.acly");
     drop(Odp::create(&path, "Busy").unwrap());
 
     const WRITERS: u32 = 4;

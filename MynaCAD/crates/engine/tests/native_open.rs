@@ -71,7 +71,7 @@ fn the_first_open_converts_beside_the_source_and_the_next_reuses_it() {
 
     let first = nativefile::open_for_edit(&src.to_string_lossy(), OnChanged::Auto, &quiet).unwrap();
     assert_eq!((first.info.action.as_str(), first.info.location.as_str()), ("imported", "beside"));
-    assert_eq!(Path::new(&first.path), d.work.join("Plan.osp"));
+    assert_eq!(Path::new(&first.path), d.work.join("Plan.acly"));
     assert!(!first.info.from_native);
     assert_eq!(first.drawing, want, "the converted drawing is the drawing a direct read gives");
     assert!(leftovers(&d.work).is_empty(), "{:?}", leftovers(&d.work));
@@ -102,7 +102,7 @@ fn a_project_of_the_users_with_the_same_name_is_never_touched() {
     let src = d.work.join("Plan.dxf");
     write_dxf(&src, 3);
     // The user's own project file has the name the working copy would take.
-    let own = d.work.join("Plan.osp");
+    let own = d.work.join("Plan.acly");
     {
         let mut odp = aad_odp::Odp::create(&own, "Mine").unwrap();
         let mut e = odp.edit().unwrap();
@@ -124,10 +124,10 @@ fn a_project_of_the_users_with_the_same_name_is_never_touched() {
     // A file that is not a project at all is not touched either.
     let other = d.work.join("Other.dxf");
     write_dxf(&other, 1);
-    std::fs::write(d.work.join("Other.osp"), b"not a project file").unwrap();
+    std::fs::write(d.work.join("Other.acly"), b"not a project file").unwrap();
     let opened = nativefile::open_for_edit(&other.to_string_lossy(), OnChanged::Auto, &quiet).unwrap();
     assert_eq!(opened.info.location, "cache");
-    assert_eq!(std::fs::read(d.work.join("Other.osp")).unwrap(), b"not a project file");
+    assert_eq!(std::fs::read(d.work.join("Other.acly")).unwrap(), b"not a project file");
 }
 
 #[test]
@@ -227,14 +227,14 @@ fn a_failed_conversion_leaves_no_file_and_the_source_untouched() {
     std::fs::write(&src, b"AC1032 this is not a drawing at all").unwrap();
     let e = nativefile::open_for_edit(&src.to_string_lossy(), OnChanged::Auto, &quiet).err().unwrap();
     assert!(!e.is_empty());
-    assert!(!d.work.join("Broken.osp").exists());
+    assert!(!d.work.join("Broken.acly").exists());
     assert!(leftovers(&d.work).is_empty(), "{:?}", leftovers(&d.work));
     assert_eq!(std::fs::read(&src).unwrap(), b"AC1032 this is not a drawing at all");
     assert!(nativefile::open_for_edit(&d.work.join("missing.dxf").to_string_lossy(), OnChanged::Auto, &quiet).is_err());
     // An explicit conversion never replaces a file.
     let good = d.work.join("Good.dxf");
     write_dxf(&good, 1);
-    let out = d.work.join("Out.osp");
+    let out = d.work.join("Out.acly");
     nativefile::import_to(&good.to_string_lossy(), &out.to_string_lossy()).unwrap();
     assert!(nativefile::import_to(&good.to_string_lossy(), &out.to_string_lossy()).unwrap_err().contains("already exists"));
 }
@@ -248,7 +248,7 @@ fn saving_a_working_copy_keeps_revisions_honest_and_exporting_leaves_it_in_place
     let first = nativefile::open_for_edit(&src.to_string_lossy(), OnChanged::Auto, &quiet).unwrap();
     let mut s = Session::empty();
     aad_engine::cmd::file::finish_open(&mut s, aad_engine::cmd::file::prepare(first.drawing), &first.path).unwrap();
-    assert_eq!(s.state().unwrap().title, "Plan.osp");
+    assert_eq!(s.state().unwrap().title, "Plan.acly");
     s.execute("circle", &json!({ "center": [5.0, 5.0], "radius": 2.0 })).unwrap();
     s.execute("qsave", &json!({})).unwrap();
     let rev = aad_odp::Odp::open(Path::new(&first.path)).unwrap().revision().unwrap();
@@ -263,7 +263,7 @@ fn saving_a_working_copy_keeps_revisions_honest_and_exporting_leaves_it_in_place
     assert!(out.is_file());
     let st = s.state().unwrap();
     assert_eq!(st.path.as_deref(), Some(first.path.as_str()));
-    assert_eq!(st.title, "Plan.osp");
+    assert_eq!(st.title, "Plan.acly");
     assert!(st.is_dirty(), "an export does not save the project");
     assert!(s.log.iter().any(|l| l.contains("Exported a copy")));
     assert_eq!(direct(&out).entity_count(), s.doc().unwrap().entity_count());
@@ -305,4 +305,57 @@ fn a_save_whose_backup_cannot_be_made_fails_and_leaves_the_file_as_it_was() {
     assert_eq!(s.doc().unwrap().entity_count(), entities - 1, "the drawing as it was before the save");
     assert_eq!(s.state().unwrap().path.as_deref(), Some(first.path.as_str()));
     assert_eq!(aad_engine::backup::list(&native).len(), 2, "what the restore replaced is a backup too");
+}
+
+/// ACLAYS docs/ACLY-PROJECT-FILE.md: a working copy an earlier version left as `<name>.osp` (here with a saved edit) is carried over as the
+/// `.acly` working copy, so the edit is not replaced by a fresh conversion, and the `.osp` is not written.
+#[test]
+fn an_osp_working_copy_from_before_aclays_is_carried_over_with_its_edits() {
+    let d = dirs();
+    let src = d.work.join("Plan.dxf");
+    write_dxf(&src, 5);
+    let first = nativefile::open_for_edit(&src.to_string_lossy(), OnChanged::Auto, &quiet).unwrap();
+    let mut s = Session::empty();
+    let prepared = aad_engine::cmd::file::prepare(first.drawing);
+    aad_engine::cmd::file::finish_open(&mut s, prepared, &first.path).unwrap();
+    s.execute("circle", &json!({ "center": [5.0, 5.0], "radius": 2.0 })).unwrap();
+    s.execute("qsave", &json!({})).unwrap();
+    let edited = s.doc().unwrap().clone();
+    drop(s);
+    // what an earlier version left beside the drawing
+    let osp = d.work.join("Plan.osp");
+    std::fs::rename(&first.path, &osp).unwrap();
+    for suffix in ["-wal", "-shm"] {
+        let _ = std::fs::remove_file(format!("{}{suffix}", first.path));
+    }
+    let osp_bytes = std::fs::read(&osp).unwrap();
+
+    let reopened = nativefile::open_for_edit(&src.to_string_lossy(), OnChanged::Auto, &quiet).unwrap();
+
+    assert_eq!(Path::new(&reopened.path), d.work.join("Plan.acly"));
+    assert_eq!(reopened.info.action, "reused", "the carried-over working copy is reused, not converted again");
+    assert_eq!(reopened.drawing, edited, "the saved edit is there");
+    assert_eq!(std::fs::read(&osp).unwrap(), osp_bytes, "the .osp is not written");
+}
+
+/// Opening an `.osp` project file imports it as `<name>.acly` and opens that; a second open of the `.osp` is refused with "open it instead".
+#[test]
+fn opening_an_osp_project_imports_it_once() {
+    let d = dirs();
+    let src = d.work.join("Plan.dxf");
+    write_dxf(&src, 3);
+    let first = nativefile::open_for_edit(&src.to_string_lossy(), OnChanged::Auto, &quiet).unwrap();
+    let osp = d.work.join("House.osp");
+    std::fs::rename(&first.path, &osp).unwrap();
+    for suffix in ["-wal", "-shm"] {
+        let _ = std::fs::remove_file(format!("{}{suffix}", first.path));
+    }
+
+    let opened = nativefile::open_for_edit(&osp.to_string_lossy(), OnChanged::Auto, &quiet).unwrap();
+    assert_eq!(Path::new(&opened.path), d.work.join("House.acly"));
+    assert!(opened.info.message.starts_with("Imported House.osp as House.acly"), "{}", opened.info.message);
+    assert_eq!(opened.drawing, first.drawing);
+
+    let again = nativefile::open_for_edit(&osp.to_string_lossy(), OnChanged::Auto, &quiet).err().unwrap_or_default();
+    assert!(again.contains("open it instead"), "{again}");
 }

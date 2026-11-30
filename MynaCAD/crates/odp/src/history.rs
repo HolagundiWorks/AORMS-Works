@@ -1,4 +1,5 @@
-//! Drawing version history, kept in the project file (`.osp`) or, for a drawing that is not one, in a sidecar `<drawing>.history.osp`.
+//! Drawing version history, kept in the project file (`.acly`) or, for a drawing that is not one, in a sidecar `<drawing>.history.acly`
+//! (a sidecar made before ACLAYS, `<drawing>.history.osp`, keeps being used, so no history is lost).
 //!
 //! Opaque payloads only: the engine supplies entity / definition / layout JSON bytes.
 //! Ids use kinds `0x40`–`0x45` so they never clash with take-off kinds 1–9.
@@ -687,14 +688,20 @@ fn decode_member_ids(payload: &[u8]) -> Vec<u64> {
     out
 }
 
-/// Where the history of a drawing is kept: in the project file itself, else beside the drawing as `<drawing>.history.osp`.
+/// Where the history of a drawing is kept: in the project file itself, else beside the drawing as `<drawing>.history.acly`, or in the
+/// `<drawing>.history.osp` an earlier version made when that one exists and the new one does not.
 pub fn sidecar_path(drawing_path: &Path) -> PathBuf {
-    if drawing_path.extension().is_some_and(|e| e.eq_ignore_ascii_case("osp")) {
+    if drawing_path.extension().is_some_and(|e| e.eq_ignore_ascii_case("acly")) {
         return drawing_path.to_path_buf();
     }
-    let mut s = drawing_path.as_os_str().to_os_string();
-    s.push(".history.osp");
-    PathBuf::from(s)
+    let with = |suffix: &str| {
+        let mut s = drawing_path.as_os_str().to_os_string();
+        s.push(suffix);
+        PathBuf::from(s)
+    };
+    let current = with(".history.acly");
+    let earlier = with(".history.osp");
+    if !current.exists() && earlier.exists() { earlier } else { current }
 }
 
 #[cfg(test)]
@@ -723,7 +730,7 @@ mod tests {
     #[test]
     fn save_restore_round_trip_and_share_rows() {
         let dir = tempfile::tempdir().expect("temp");
-        let path = dir.path().join("d.dxf.history.osp");
+        let path = dir.path().join("d.dxf.history.acly");
         let mut db = HistoryDb::open(&path, "draw-1").expect("open");
         let a = row(br#"{"h":1}"#, [0.0, 0.0, 1.0, 1.0]);
         let b = row(br#"{"h":2}"#, [2.0, 2.0, 3.0, 3.0]);
@@ -770,7 +777,7 @@ mod tests {
     #[test]
     fn refuses_foreign_drawing_id() {
         let dir = tempfile::tempdir().expect("temp");
-        let path = dir.path().join("d.history.osp");
+        let path = dir.path().join("d.history.acly");
         let mut db = HistoryDb::open(&path, "a").expect("open");
         db.save_milestone(MilestoneIn {
             name: "x".into(),
@@ -792,7 +799,7 @@ mod tests {
     #[test]
     fn hash_collision_probes() {
         let dir = tempfile::tempdir().expect("temp");
-        let path = dir.path().join("c.history.osp");
+        let path = dir.path().join("c.history.acly");
         let mut db = HistoryDb::open(&path, "d").expect("open");
         // Force two different payloads into the same n by inserting manually then putting.
         let n = 42u64;
@@ -806,7 +813,7 @@ mod tests {
     #[test]
     fn prune_keeps_recent_autos() {
         let dir = tempfile::tempdir().expect("temp");
-        let path = dir.path().join("p.history.osp");
+        let path = dir.path().join("p.history.acly");
         let mut db = HistoryDb::open(&path, "d").expect("open");
         for i in 0..5 {
             db.save_milestone(MilestoneIn {
@@ -841,7 +848,7 @@ mod tests {
     #[test]
     fn revision_cannot_be_deleted() {
         let dir = tempfile::tempdir().expect("temp");
-        let path = dir.path().join("r.history.osp");
+        let path = dir.path().join("r.history.acly");
         let mut db = HistoryDb::open(&path, "d").expect("open");
         let id = db
             .save_milestone(MilestoneIn {
@@ -860,6 +867,19 @@ mod tests {
 
     #[test]
     fn sidecar_path_appends_suffix() {
-        assert_eq!(sidecar_path(Path::new("C:/a/house.dxf")), PathBuf::from("C:/a/house.dxf.history.osp"));
+        assert_eq!(sidecar_path(Path::new("C:/a/house.dxf")), PathBuf::from("C:/a/house.dxf.history.acly"));
+    }
+
+    #[test]
+    fn a_sidecar_from_before_aclays_keeps_being_used_until_a_new_one_exists() {
+        let dir = tempfile::tempdir().unwrap();
+        let drawing = dir.path().join("house.dxf");
+        let earlier = dir.path().join("house.dxf.history.osp");
+        let current = dir.path().join("house.dxf.history.acly");
+        assert_eq!(sidecar_path(&drawing), current, "no sidecar yet: the new name");
+        std::fs::write(&earlier, b"").unwrap();
+        assert_eq!(sidecar_path(&drawing), earlier, "only the earlier one: it keeps the history");
+        std::fs::write(&current, b"").unwrap();
+        assert_eq!(sidecar_path(&drawing), current, "both: the new one");
     }
 }

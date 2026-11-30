@@ -58,7 +58,7 @@ fn takeoff_tables_round_trip_through_the_project_file() {
 
     let dir = std::env::temp_dir().join(format!("aad-takeoff-restore-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let project = dir.join("house.osp");
+    let project = dir.join("house.acly");
     s.execute("takeoff.record", &json!({"path": project.to_string_lossy(), "annotate": false})).unwrap();
 
     s.execute("takeoff.clear", &json!({})).unwrap();

@@ -13,7 +13,7 @@ capability row is in [status.md](status.md); the geometry database's use of it i
 - **Nothing changes without a review.** The wizard lists the layers with a suggestion for each, then a
   review page (the engine's `preview`) with the counts, then Apply. No automatic apply.
 - **The imported names are kept.** The source layer name of every moved object is recorded in the project
-  entry `layerSources` (saved with the drawing in DXF/DWG extension data and in the `.osp`), so the
+  entry `layerSources` (saved with the drawing in DXF/DWG extension data and in the `.acly`), so the
   names stay after the emptied layers are purged. The Properties panel shows `Source layer` for a single
   selected object that was moved.
 - **Geometry and marks stay.** Only the layer of an object changes. Take-off marks, building-element

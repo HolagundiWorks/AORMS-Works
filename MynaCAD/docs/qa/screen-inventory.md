@@ -4,7 +4,7 @@ Scope: `apps/aad-winui` (WinUI 3 shell). Engine menu paths from `crates/engine` 
 
 **Testing status:** all rows default to `not_tested` (no pass/fail claimed). **Evidence:** — until linked from the QA campaign.
 
-**Retired (2026-10):** ShilpiDB / `vdb.*` UI rows were removed from this inventory when take-off moved into `.osp`.
+**Retired (2026-10):** ShilpiDB / `vdb.*` UI rows were removed from this inventory when take-off moved into `.acly`.
 
 | ID | Surface | Type | Source file | How opened | Testing status | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -313,7 +313,7 @@ Populated at runtime from host menu JSON (`BuildMenus()`). Top-level order: File
 | menu.takeoff.list | Architecture > Take-off > List | menu | crates/engine/src/cmd/takeoff.rs (+ host chrome) | Menu bar path; command id takeoff.list via StartCommand / accelerator | not_tested | — |
 | menu.underlay.list | Architecture > Take-off > List PDF Underlays | menu | crates/engine/src/cmd/underlay.rs (+ host chrome) | Menu bar path; command id underlay.list via StartCommand / accelerator | not_tested | — |
 | menu.takeoff.rates | Architecture > Take-off > Rates | menu | crates/engine/src/cmd/schedule.rs (+ host chrome) | Menu bar path; command id takeoff.rates via StartCommand / accelerator | not_tested | — |
-| menu.takeoff.record | Architecture > Take-off > Record in project file (.osp) | menu | crates/engine/src/cmd/takeoffrec.rs (+ host chrome) | Menu bar path; command id takeoff.record via StartCommand / accelerator | not_tested | — |
+| menu.takeoff.record | Architecture > Take-off > Record in project file (.acly) | menu | crates/engine/src/cmd/takeoffrec.rs (+ host chrome) | Menu bar path; command id takeoff.record via StartCommand / accelerator | not_tested | — |
 | menu.takeoff.rects | Architecture > Take-off > Rectangles | menu | crates/engine/src/cmd/takeoff.rs (+ host chrome) | Menu bar path; command id takeoff.rects via StartCommand / accelerator | not_tested | — |
 | menu.underlay.remove | Architecture > Take-off > Remove PDF Underlay | menu | crates/engine/src/cmd/underlay.rs (+ host chrome) | Menu bar path; command id underlay.remove via StartCommand / accelerator | not_tested | — |
 | menu.takeoff.restore | Architecture > Take-off > Restore Tables | menu | crates/engine/src/cmd/takeoff.rs (+ host chrome) | Menu bar path; command id takeoff.restore via StartCommand / accelerator | not_tested | — |

@@ -1,7 +1,7 @@
-//! Native project files: the drawing inside a `.osp`, and the working copy a foreign drawing (DWG, DXF) is converted into the first time it is
+//! Native project files: the drawing inside a `.acly`, and the working copy a foreign drawing (DWG, DXF) is converted into the first time it is
 //! opened. Design and rules: `docs/NATIVE-OPEN.md`.
 //!
-//! A `.osp` keeps the drawing twice: as DXF or DWG bytes in the `drawing` table (what MynaOps and older versions read) and as the native model
+//! A `.acly` keeps the drawing twice: as DXF or DWG bytes in the `drawing` table (what MynaOps and older versions read) and as the native model
 //! (`aad_io::native`, tables `native_part` / `native_blob`), which opens without parsing. The native model is used only while it carries the hash
 //! of the `drawing` row beside it, so a row written by another program always wins.
 
@@ -239,11 +239,11 @@ fn cache_root() -> PathBuf {
     }
 }
 
-/// The working copy of `source` in the per-user cache: `<cache>/<16 hex digits of the hash of the source's full path>/<name>.osp`.
+/// The working copy of `source` in the per-user cache: `<cache>/<16 hex digits of the hash of the source's full path>/<name>.acly`.
 pub fn cache_path(source: &Path) -> PathBuf {
     let full = std::fs::canonicalize(source).unwrap_or_else(|_| source.to_path_buf());
     let key = aad_odp::sha256_hex(full.to_string_lossy().to_lowercase().as_bytes());
-    cache_root().join(key.get(..16).unwrap_or("0")).join(format!("{}.osp", stem(source)))
+    cache_root().join(key.get(..16).unwrap_or("0")).join(format!("{}.acly", stem(source)))
 }
 
 /// Where an existing project file says it was imported from: `(source file name, stored stamp)`; `None` when it is not a working copy.
@@ -271,6 +271,20 @@ fn is_working_copy_of(path: &Path, source_name: &str) -> Option<bool> {
     Some(ours)
 }
 
+/// Carry an `.osp` working copy over to `acly` (ACLAYS `docs/ACLY-PROJECT-FILE.md`): a checked copy, kept when it is a working copy of
+/// `source_name`, removed otherwise. Does nothing when `acly` exists or `osp` does not; a failed copy leaves things as they were.
+#[cfg(not(target_arch = "wasm32"))]
+fn migrate_working_copy(osp: &Path, acly: &Path, source_name: &str) {
+    if acly.exists() || !osp.exists() {
+        return;
+    }
+    if let Ok(copy) = aad_odp::legacy::import_legacy(osp)
+        && is_working_copy_of(&copy, source_name) != Some(true)
+    {
+        let _ = std::fs::remove_file(&copy);
+    }
+}
+
 enum Slot {
     /// A working copy of this source exists here.
     Existing(PathBuf, &'static str),
@@ -288,11 +302,17 @@ fn can_create_in(dir: &Path) -> bool {
     ok
 }
 
-/// The rule for where a working copy lives: beside the source as `<name>.osp` when that file is already this source's working copy, or does not
+/// The rule for where a working copy lives: beside the source as `<name>.acly` when that file is already this source's working copy, or does not
 /// exist and the folder can be written; otherwise (a project of the user's own has the name, or the folder is read-only) in the per-user cache.
 fn slot_for(source: &Path) -> Result<Slot, String> {
     let name = file_name(source);
-    let beside = source.with_extension("osp");
+    let beside = source.with_extension("acly");
+    // A working copy an earlier version made is an `.osp` (beside the source or in the cache): carried over as the `.acly` working copy, so saved
+    // edits in it are not replaced by a fresh conversion. Kept only when it is this source's working copy.
+    #[cfg(not(target_arch = "wasm32"))]
+    for acly in [beside.clone(), cache_path(source)] {
+        migrate_working_copy(&acly.with_extension("osp"), &acly, &name);
+    }
     match is_working_copy_of(&beside, &name) {
         Some(true) => return Ok(Slot::Existing(beside, "beside")),
         None if beside.parent().is_some_and(can_create_in) => return Ok(Slot::Free(beside, "beside")),
@@ -390,7 +410,7 @@ fn convert(bytes: &[u8], name: &str) -> Result<Drawing, String> {
     (hooks.read)(bytes, name)
 }
 
-/// Convert `source` (DWG or DXF) into a new project file at `out`, which must not exist. For scripts and tests (`aad-cli convert IN OUT.osp`).
+/// Convert `source` (DWG or DXF) into a new project file at `out`, which must not exist. For scripts and tests (`aad-cli convert IN OUT.acly`).
 pub fn import_to(source: &str, out: &str) -> Result<OpenInfo, String> {
     let (src, target) = (Path::new(source), Path::new(out));
     if target.exists() {
@@ -418,6 +438,18 @@ pub fn import_to(source: &str, out: &str) -> Result<OpenInfo, String> {
 /// is only ever read. `progress` receives one line per stage for the status bar.
 pub fn open_for_edit(path: &str, on_changed: OnChanged, progress: &dyn Fn(&str)) -> Result<Opened, String> {
     let src = Path::new(path);
+    // A project file from before ACLAYS (.osp) is never opened as a project: it is imported as a checked .acly copy beside it, which opens
+    // (ACLAYS docs/ACLY-PROJECT-FILE.md). The .osp is not written; an .acly already there is not overwritten ("open it instead").
+    #[cfg(not(target_arch = "wasm32"))]
+    if crate::cmd::file::is_legacy_container(path) {
+        progress(&format!("Importing {}", file_name(src)));
+        let acly = aad_odp::legacy::import_legacy(src).map_err(|e| format!("{path}: {e}"))?;
+        let acly = acly.to_string_lossy().into_owned();
+        let mut opened = open_for_edit(&acly, on_changed, progress)?;
+        opened.info.message =
+            format!("Imported {} as {}. {}", file_name(src), file_name(Path::new(&acly)), opened.info.message).trim_end().to_string();
+        return Ok(opened);
+    }
     if crate::cmd::file::is_container(path) {
         progress(&format!("Opening {}", file_name(src)));
         let t = Instant::now();

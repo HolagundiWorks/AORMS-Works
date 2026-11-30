@@ -1,4 +1,4 @@
-//! The project configuration MynaOps writes into the `.osp` (`aad-odp::config`), applied to the drawing: `project.config.apply`, and the one-time
+//! The project configuration MynaOps writes into the `.acly` (`aad-odp::config`), applied to the drawing: `project.config.apply`, and the one-time
 //! proposal a legacy drawing offers for adoption: `project.config.propose`. Spec: `docs/ops-first-workflow.md` sections 4.4 and 4.5.
 //!
 //! `project.config.apply` is one engine step (one undo entry, "Project configuration") that is whole or nothing: every part runs through the existing

@@ -3,7 +3,7 @@
 //!
 //! Building and classifying never change the drawing. `geodb.apply` first makes a preview
 //! (handle, from layer, to layer, rule, confidence) and only an explicit `approve: true` moves
-//! anything, as one undo step. The tables are written to the open project file (`.osp`) when there
+//! anything, as one undo step. The tables are written to the open project file (`.acly`) when there
 //! is one, and are never part of the project's change log, so they are never synced.
 
 use std::collections::HashMap;

@@ -29,7 +29,7 @@ Each entry keeps its existing fields (`name`, `height_mm` = floor to floor, `sla
 
 A project floor (`floors`) and a level with the same name (case-insensitive) are one entry. A level with no project floor of that name is appended with `name`, `height_mm` (the level's height) , `id` and `elevation_mm` only. A drawing without explicit levels writes the list exactly as before.
 
-There is no new table and no new `.osp` meta key: the list rides in the existing take-off header JSON.
+There is no new table and no new `.acly` meta key: the list rides in the existing take-off header JSON.
 
 ## Reader rules (MynaOps)
 

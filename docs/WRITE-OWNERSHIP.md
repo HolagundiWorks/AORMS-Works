@@ -5,7 +5,7 @@ Status: **inventory, Phase 2 task 2.1; gap 1 fixed by task 2.2, gap 2 by 2.4, ga
 
 ## The file
 
-A project is one SQLite `.osp` in WAL mode. Two implementations write it: `aad-odp` (MynaCAD, Rust, `crates/odp`) and `OdpFile` (MynaOps, .NET,
+A project is one SQLite `.acly` in WAL mode. Two implementations write it: `aad-odp` (MynaCAD, Rust, `crates/odp`) and `OdpFile` (MynaOps, .NET,
 `BBSDesktop/Office.Shared/OdpFile*.cs`). Both use `BEGIN IMMEDIATE`, raise `meta.revision` by one per commit, append `change` rows and write
 `meta.sync.last`. A second writer waits up to five seconds for the lock. Local keys (`session.*`, `native.*`, `config.applied.cad`,
 `config.proposal`) are written without a revision.
@@ -23,9 +23,9 @@ A project is one SQLite `.osp` in WAL mode. Two implementations write it: `aad-o
 | Ops project document (estimate, bills, tasks, quantities, POs, rates) | `project_doc` | MynaOps Save | `BBSApp/Services/ProjectFiles.cs` `Save` (51) via `OdpFile.SetProjectDoc` | One revision |
 | Session holder heartbeat | `session.holder` | MynaOps every 30 s | `Office.Shared/ProjectSession.cs` | Local key |
 | Whole-file replace | file | MynaOps Compact, Backup, Restore (`Office.Shared/ProjectDatabase.cs` 232, 303, 335); MynaCAD backup restore (`crates/engine/src/backup.rs` 158) | `File.Move` / rename of a temp copy | Requires the database offline |
-| Recovery snapshots | `%LOCALAPPDATA%\OSAS\recovery\…` | MynaCAD autosave | `crates/aad-host/src/autosave.rs` | Never touches the `.osp` |
+| Recovery snapshots | `%LOCALAPPDATA%\OSAS\recovery\…` | MynaCAD autosave | `crates/aad-host/src/autosave.rs` | Never touches the `.acly` |
 
-### Files outside the `.osp` that a project uses
+### Files outside the `.acly` that a project uses
 
 | Data | Location | Writer |
 |---|---|---|
@@ -63,7 +63,7 @@ route for Save As. Evidence for or against comes from task 2.6.
    `project_doc` row for row, the record, SQLite integrity), and only then renames it to the chosen name; an existing target is backed up first.
    The window switches to the new file only after that. The project ID is kept (owner decision). Refused while MynaCAD has the project open.
 3. **Annotated PDFs live beside the file. Kept there (owner decision, 2026-11-29); task 2.5 moves them with the project.** MynaOps' verified
-   copies stay in `<name>.assets/annotated/`; the `.osp` format does not change and a copy of the `.osp` alone still loses them. Before a project
+   copies stay in `<name>.assets/annotated/`; the `.acly` format does not change and a copy of the `.acly` alone still loses them. Before a project
    has a file they are kept in the app data folder; the first save now moves them beside the new file, and Save As (2.4) will move them to
    `<newname>.assets/annotated/`. The move is copy, verify, save, then delete the old copies (`Office.Shared/AnnotatedFolder.cs`).
 4. **No save serialization in MynaOps. Fixed (task 2.3).** Save is invoked from the File menu, the Home page, Sync now and before launching
@@ -78,7 +78,7 @@ route for Save As. Evidence for or against comes from task 2.6.
    should be the only publisher.
 
 7. **A first save to an existing file wrote into it. Fixed (owner decision 2026-11-29: replace with a backup).** When a project without a
-   `.osp` is saved (Save, or Save as of such a project) to a file that already exists, a fresh project file is written under a temporary name
+   `.acly` is saved (Save, or Save as of such a project) to a file that already exists, a fresh project file is written under a temporary name
    beside it, the existing file is kept as a `before-replace` backup in its `.backups` folder, and the new file is renamed over it. Refused while
    the existing file is open in another program. `Office.Shared/ProjectFirstSave.cs`.
 

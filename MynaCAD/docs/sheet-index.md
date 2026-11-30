@@ -19,7 +19,7 @@ title blocks; it does not own anything.
 
 One JSON document in the drawing's project data under the **new key `sheetidx1`** (`Drawing::project`,
 the same map that already carries `compose1`, `revisions`, `details`). Nothing else changes in the
-file: `.osp` and DXF/DWG already round-trip the project map, MynaOps shares the `.osp` and ignores
+file: `.acly` and DXF/DWG already round-trip the project map, MynaOps shares the `.acly` and ignores
 unknown keys, and a drawing without the key behaves as before. Damaged JSON is treated as "no sheet
 index" and never panics.
 

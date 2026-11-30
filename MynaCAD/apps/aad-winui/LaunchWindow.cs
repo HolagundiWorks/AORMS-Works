@@ -6,7 +6,7 @@ namespace Aad.WinUi;
 
 /// <summary>
 /// What MynaCAD shows when it is started without a project (docs/ops-first-workflow.md, section 2.4, decision Q2: no scratchpad): it asks the user to start
-/// MynaOps, hands over and exits. A project file (<c>.osp</c>) is passed to MynaOps to open and a drawing as <c>--import-pick</c> (see <see cref="FileHandover"/>); MynaCAD then exits without a window.
+/// MynaOps, hands over and exits. A project file (<c>.acly</c>, or an <c>.osp</c> that MynaOps imports) is passed to MynaOps to open and a drawing as <c>--import-pick</c> (see <see cref="FileHandover"/>); MynaCAD then exits without a window.
 /// </summary>
 internal sealed class LaunchWindow : Window
 {

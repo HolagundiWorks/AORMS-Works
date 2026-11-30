@@ -1,11 +1,11 @@
 //! Make a project file from a drawing.
-//! Run: cargo run -p aad-odp --example pack -- <out.osp> <name> [--drawing file.dwg]
+//! Run: cargo run -p aad-odp --example pack -- <out.acly> <name> [--drawing file.dwg]
 use std::path::{Path, PathBuf};
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.len() < 2 {
-        eprintln!("usage: pack <out.osp> <name> [--drawing file.dwg]");
+        eprintln!("usage: pack <out.acly> <name> [--drawing file.dwg]");
         std::process::exit(2);
     }
     let out = PathBuf::from(&args[0]);

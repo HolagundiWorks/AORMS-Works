@@ -2009,7 +2009,8 @@ public sealed partial class MainWindow : Window
             }
             var picker = new FileOpenPicker();
             InitializeWithWindow.Initialize(picker, hwnd);
-            picker.FileTypeFilter.Add(".osp");
+            picker.FileTypeFilter.Add(".acly");
+            picker.FileTypeFilter.Add(".osp");      // a project from before ACLAYS: opening it imports it as a .acly copy
             picker.FileTypeFilter.Add(".dxf");
             picker.FileTypeFilter.Add(".dwg");
             var file = await picker.PickSingleFileAsync();
@@ -2059,7 +2060,7 @@ public sealed partial class MainWindow : Window
         InitializeWithWindow.Initialize(save, hwnd);
         if (!IsManaged)
         {
-            save.FileTypeChoices.Add("Project (drawing and take-off)", new List<string> { ".osp" });
+            save.FileTypeChoices.Add("Project (drawing and take-off)", new List<string> { ".acly" });
         }
         save.FileTypeChoices.Add("DXF", new List<string> { ".dxf" });
         save.FileTypeChoices.Add("DWG", new List<string> { ".dwg" });
@@ -6042,7 +6043,7 @@ public sealed partial class MainWindow : Window
         foreach (var doc in _documents.ToList())
         {
             var drawing = doc;
-            // A working copy says where it came from: "plan.osp (from plan.dwg)"; the star marks unsaved changes.
+            // A working copy says where it came from: "plan.acly (from plan.dwg)"; the star marks unsaved changes.
             var from = string.IsNullOrEmpty(drawing.Source) ? "" : " (from " + System.IO.Path.GetFileName(drawing.Source) + ")";
             var title = drawing.Title + from + (drawing.Dirty ? " *" : "");
             var current = drawing.Active;

@@ -101,7 +101,7 @@ pub fn specs() -> Vec<CommandSpec> {
             .alias(&["mrestore"])
             .params(
                 "{name?: one take-off (default every saved take-off), at?: [x,y], clear?: bool (default true; erase MEASURE-TABLE first), \
-                 path?: project file (.osp) from takeoff.record, project?: true for the open project} \
+                 path?: project file (.acly) from takeoff.record, project?: true for the open project} \
                  → {restored: [name], tables, source: drawing|project}",
             ),
         CommandSpec::new("takeoff.draw", "Draw Take-off", run_draw).menu(&["Architecture", "Take-off", "Draw"]).alias(&["mdraw"]).params(

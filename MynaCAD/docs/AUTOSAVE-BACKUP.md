@@ -1,19 +1,21 @@
 # Autosave, crash recovery and backups
 
+**ACLAYS (2026-11-30).** Project files and their backups are `.acly`. Backups an earlier version made (`<name> <UTC time> <reason>.osp` in the same folder) are still listed and can be restored: a restore copies their contents into the `.acly`. A drawing's history sidecar is `<drawing>.history.acly`; a `<drawing>.history.osp` an earlier version made keeps being used while no `.history.acly` exists, so no history is lost.
+
 Status: **implemented** in the engine and the host with headless tests (including a host process killed in the middle of editing). The shell part
 (status text, the restore question on start, File > Restore from Backup) is implemented in `apps/aad-winui` and compiles; it was not driven in a
 running window, see "Not verified" at the end.
 
 What existed before (and still does): a DXF or DWG written directly keeps the file it first replaces as `<file>.bak`, once; a save of a DXF or DWG
-records a restore point in the drawing history (`<drawing>.history.osp`, pruned to 20 automatic points or 30 days) and a revision sidecar
-(`<file>.aadrev.json`). There was no autosave, no recovery after a crash and no backup of a project file (`.osp`).
+records a restore point in the drawing history (`<drawing>.history.acly`, pruned to 20 automatic points or 30 days) and a revision sidecar
+(`<file>.aadrev.json`). There was no autosave, no recovery after a crash and no backup of a project file (`.acly`).
 
 ## What is kept, where, how often
 
 | | What | Where | When | How many |
 |---|---|---|---|---|
 | **Recovery snapshot** | The unsaved state of each open drawing that has unsaved changes, as native-model parts ([NATIVE-OPEN.md](NATIVE-OPEN.md)) | `%LOCALAPPDATA%\OSAS\recovery\rec-<pid>-<n>\` (`AAD_RECOVERY_DIR` moves it; a folder left by a crashed run with the same name is never reused, the new one gets `-2`, `-3`, ...). Never in the drawing's folder, never in the drawing's file | Every `AUTOSAVESECS` seconds (default **120**) while there are changes not yet in a snapshot, and **10 s after the last edit** of a burst | One per open drawing. Removed when the drawing is saved or closed, or the program ends normally |
-| **Backup** | The whole project file as it was before a save changed its drawing (or before a re-import or a restore replaced it) | `<name>.backups\<name> <UTC time> <reason>.osp` beside the project file (for a working copy in the cache folder: beside it there) | On every save that changes the drawing | The newest `BACKUPCOUNT` (default **5**); of those, any older than 90 days except the newest |
+| **Backup** | The whole project file as it was before a save changed its drawing (or before a re-import or a restore replaced it) | `<name>.backups\<name> <UTC time> <reason>.acly` beside the project file (for a working copy in the cache folder: beside it there) | On every save that changes the drawing | The newest `BACKUPCOUNT` (default **5**); of those, any older than 90 days except the newest |
 
 Settings: system variables `AUTOSAVESECS` (0 turns the timer off, otherwise 10 to 3600) and `BACKUPCOUNT` (0 to 50, 0 keeps none), set with
 `SETVAR` for the session, or for every session in the shell preferences `%LOCALAPPDATA%\AAD\shell.json` (`"autosaveSeconds": 120`,
@@ -23,7 +25,7 @@ a restore makes of what it replaces is kept.
 
 ## Autosave (`crates/aad-host/src/autosave.rs`, `crates/engine/src/recovery.rs`)
 
-- **It never touches the user's file.** A snapshot goes to the recovery folder only. The `.osp`, its `meta.revision`, its `change` log and its
+- **It never touches the user's file.** A snapshot goes to the recovery folder only. The `.acly`, its `meta.revision`, its `change` log and its
   modified time are exactly what the last save left; MynaOps sees nothing.
 - **It does not block the UI.** `Autosave::tick` runs on every pump of the host and compares pointers and clocks (the drawing is a persistent
   structure, so "has it changed" is one pointer comparison). The snapshot itself is taken of an immutable copy of the drawing on a thread
@@ -74,7 +76,7 @@ source, that the project file's revision did not move until the save, and that t
   save fails with the reason and the file is unchanged (a save never destroys the only earlier version).
 - **How:** SQLite `VACUUM INTO` a temporary name in the backups folder, then a rename. It reads one consistent state, so it is safe while MynaOps
   has the file open, and a backup is a complete project file that opens by itself.
-- **Pruning:** after each new backup. Only files named `<name> <16-character UTC stamp>[ reason].osp` are counted or removed; anything else in the
+- **Pruning:** after each new backup. Only files named `<name> <16-character UTC stamp>[ reason].acly` are counted or removed; anything else in the
   folder is left alone.
 - Reasons in the name: `save`, `before-reimport` (the source DWG or DXF changed and was imported again), `before-restore`.
 - Cost: one copy of the project file per changing save (see PERFORMANCE.md for the time on a 250 MB file), and up to `BACKUPCOUNT` files of that
@@ -86,7 +88,7 @@ source, that the project file's revision did not move until the save, and that t
   as a new unnamed drawing and changes nothing. **Restore** asks about unsaved changes, replaces the project file with the backup (the file as it
   was is first kept as a `before-restore` backup), and reopens it.
 - **Managed mode (Ops-first):** MynaCAD offers only **Open a copy**; the Restore button and `backup.restore` are refused ("projects open through MynaOps"), because a restore replaces the file MynaOps has open. Restore moves to the MynaOps database manager (package A). After a crash the restore question lists only snapshots of the managed project.
-- **By hand:** a backup is an ordinary `.osp`. Copy it out of `<name>.backups` and open it.
+- **By hand:** a backup is an ordinary `.acly`. Copy it out of `<name>.backups` and open it.
 - **At the command line or from a script:** the engine command `BACKUP.RESTORE` (also the File menu item when the shell does not handle it)
   lists the backups of the active project file without arguments, and with `{backup: <path>}` restores one and reopens the drawing from it
   (refused while the drawing has unsaved changes unless `discard: true`).
@@ -146,4 +148,4 @@ On Working Drawing.dwg (26 210 entities): backup 27 ms, save 1.27 s, snapshots 4
 
 ## Crash recovery of a project file shared with MynaOps
 
-A project (`.osp`) is written by two programs: MynaOps refreshes `session.holder` every 30 seconds and MynaCAD writes `config.applied.cad`, so the file's time says nothing about the drawing. A snapshot of a project file therefore records the stored hash of the project's drawing (`drawingSha` in the manifest) and `recovery.list` offers it while that hash is unchanged; a changed hash means the drawing was saved after the snapshot and the snapshot is discarded. A manifest without `drawingSha` (older) and any other file keep the file-time rule. Test: `recovery::tests::a_project_snapshot_is_judged_by_its_drawing_not_by_the_file_time`. Found by the Ops-first end-to-end run ([ops-first-workflow.md](ops-first-workflow.md) section 14, D7).
+A project (`.acly`) is written by two programs: MynaOps refreshes `session.holder` every 30 seconds and MynaCAD writes `config.applied.cad`, so the file's time says nothing about the drawing. A snapshot of a project file therefore records the stored hash of the project's drawing (`drawingSha` in the manifest) and `recovery.list` offers it while that hash is unchanged; a changed hash means the drawing was saved after the snapshot and the snapshot is discarded. A manifest without `drawingSha` (older) and any other file keep the file-time rule. Test: `recovery::tests::a_project_snapshot_is_judged_by_its_drawing_not_by_the_file_time`. Found by the Ops-first end-to-end run ([ops-first-workflow.md](ops-first-workflow.md) section 14, D7).

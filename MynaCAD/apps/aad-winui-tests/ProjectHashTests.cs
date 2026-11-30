@@ -19,12 +19,15 @@ public class ProjectHashTests
 public class FileHandoverTests
 {
     [Theory]
-    [InlineData(@"C:\p\house.osp", HandoverKind.Project)]
+    [InlineData(@"C:\p\house.acly", HandoverKind.Project)]
+    [InlineData(@"C:\p\HOUSE.ACLY", HandoverKind.Project)]
+    [InlineData(@"C:\p\house.osp", HandoverKind.Project)]      // from before ACLAYS: MynaOps imports it
     [InlineData(@"C:\p\HOUSE.OSP", HandoverKind.Project)]
     [InlineData(@"C:\p\plan.dxf", HandoverKind.Drawing)]
     [InlineData(@"C:\p\plan.DWG", HandoverKind.Drawing)]
     [InlineData(@"C:\p\notes.txt", HandoverKind.None)]
     [InlineData(@"C:\p\house.osp.bak", HandoverKind.None)]
+    [InlineData(@"C:\p\house.acly.bak", HandoverKind.None)]
     [InlineData("", HandoverKind.None)]
     [InlineData(null, HandoverKind.None)]
     public void A_file_is_classified_by_its_extension(string? file, HandoverKind expected) => Assert.Equal(expected, FileHandover.Classify(file));

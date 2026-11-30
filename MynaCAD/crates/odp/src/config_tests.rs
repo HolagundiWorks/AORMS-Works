@@ -88,7 +88,7 @@ fn the_configuration_round_trips_through_its_json_forms() {
 
 #[test]
 fn one_ops_write_is_one_revision_and_a_second_identical_write_is_none() {
-    let (_d, path) = temp_file("p.osp");
+    let (_d, path) = temp_file("p.acly");
     let mut odp = Odp::create(&path, "House").unwrap();
     assert!(!read(&odp).unwrap().configured(), "a new file is not configured");
     let mut c = full();
@@ -123,7 +123,7 @@ fn one_ops_write_is_one_revision_and_a_second_identical_write_is_none() {
 
 #[test]
 fn the_local_report_keys_are_not_revisions() {
-    let (_d, path) = temp_file("p.osp");
+    let (_d, path) = temp_file("p.acly");
     let mut odp = Odp::create(&path, "House").unwrap();
     let mut c = full();
     c.rev = None;
@@ -145,7 +145,7 @@ fn the_local_report_keys_are_not_revisions() {
 
 #[test]
 fn a_proposal_is_written_once_for_a_legacy_file() {
-    let (_d, path) = temp_file("p.osp");
+    let (_d, path) = temp_file("p.acly");
     let mut odp = Odp::create(&path, "House").unwrap();
     let p = Proposal {
         v: 1,
@@ -165,7 +165,7 @@ fn a_proposal_is_written_once_for_a_legacy_file() {
 
 #[test]
 fn a_file_with_a_too_new_schema_or_an_oversize_value_is_an_error_not_a_crash() {
-    let (_d, path) = temp_file("p.osp");
+    let (_d, path) = temp_file("p.acly");
     let mut odp = Odp::create(&path, "House").unwrap();
     odp.set_local_meta(&[("config.schema", r#"{"v":1,"min_reader":7}"#)]).unwrap();
     assert!(matches!(read(&odp), Err(ConfigError::TooNew(7))));
@@ -178,7 +178,7 @@ fn a_file_with_a_too_new_schema_or_an_oversize_value_is_an_error_not_a_crash() {
 
 #[test]
 fn a_damaged_report_key_is_left_out_with_a_note() {
-    let (_d, path) = temp_file("p.osp");
+    let (_d, path) = temp_file("p.acly");
     let mut odp = Odp::create(&path, "House").unwrap();
     odp.set_local_meta(&[("config.applied.cad", "{not json"), ("config.proposal", r#"{"v":3}"#)]).unwrap();
     let l = read(&odp).unwrap();
@@ -257,7 +257,7 @@ fn hostile_config_never_panics() {
 
 #[test]
 fn hostile_values_in_a_file_never_panic() {
-    let (_d, path) = temp_file("p.osp");
+    let (_d, path) = temp_file("p.acly");
     let mut odp = Odp::create(&path, "House").unwrap();
     for (k, v) in
         [("config.schema", "{\"v\":1}"), ("config.levels", "\u{0}\u{1}"), ("config.tabs", "{\"v\":1,\"items\":[null]}"), ("config.rev", "[]")]
@@ -267,17 +267,17 @@ fn hostile_values_in_a_file_never_panic() {
         let _ = probe(&path);
     }
     // Not a project file at all.
-    let junk = path.with_file_name("junk.osp");
+    let junk = path.with_file_name("junk.acly");
     std::fs::write(&junk, b"this is not sqlite").unwrap();
     assert!(probe(&junk).is_err());
-    assert!(probe(&path.with_file_name("missing.osp")).is_err());
+    assert!(probe(&path.with_file_name("missing.acly")).is_err());
 }
 
-/// The file the Rust writer made from `valid/full.json` is committed (`config-rust.osp`) and read by C#; this one reads the C# writer's file.
+/// The file the Rust writer made from `valid/full.json` is committed (`config-rust.acly`) and read by C#; this one reads the C# writer's file.
 #[test]
 fn the_files_written_by_either_language_read_the_same() {
     let expect = full();
-    for name in ["config-rust.osp", "config-csharp.osp"] {
+    for name in ["config-rust.acly", "config-csharp.acly"] {
         let src = fixtures().join(name);
         let (_d, copy) = temp_file(name);
         std::fs::copy(&src, &copy).unwrap_or_else(|e| panic!("{name}: {e}"));
@@ -296,7 +296,7 @@ fn the_files_written_by_either_language_read_the_same() {
         assert_eq!(l.read.config.titleblock, expect.titleblock, "{name}");
         let odp = Odp::open(&copy).unwrap();
         assert_eq!(read(&odp).unwrap().read.config.levels, expect.levels, "{name}");
-        if name == "config-rust.osp" {
+        if name == "config-rust.acly" {
             assert_eq!(l.applied, Some(fixture_applied()), "MynaCAD's report is read back");
         }
     }
@@ -306,7 +306,7 @@ fn the_files_written_by_either_language_read_the_same() {
 fn rewriting_the_same_configuration_over_a_file_the_other_language_wrote_changes_nothing() {
     let mut c = full();
     c.rev = None;
-    for name in ["config-rust.osp", "config-csharp.osp"] {
+    for name in ["config-rust.acly", "config-csharp.acly"] {
         let (_d, copy) = temp_file(name);
         std::fs::copy(fixtures().join(name), &copy).unwrap();
         let mut odp = Odp::open(&copy).unwrap();
@@ -316,11 +316,11 @@ fn rewriting_the_same_configuration_over_a_file_the_other_language_wrote_changes
     }
 }
 
-/// Regenerate `config-rust.osp` (`cargo test -p aad-odp regenerate_rust_fixture -- --ignored`).
+/// Regenerate `config-rust.acly` (`cargo test -p aad-odp regenerate_rust_fixture -- --ignored`).
 #[test]
 #[ignore]
 fn regenerate_rust_fixture() {
-    let path = fixtures().join("config-rust.osp");
+    let path = fixtures().join("config-rust.acly");
     let _ = std::fs::remove_file(&path);
     let mut odp = Odp::create(&path, "Config fixture").unwrap();
     let mut c = full();
@@ -331,7 +331,7 @@ fn regenerate_rust_fixture() {
     odp.checkpoint().unwrap();
 }
 
-/// The report the committed `config-rust.osp` carries.
+/// The report the committed `config-rust.acly` carries.
 fn fixture_applied() -> Applied {
     Applied {
         v: 1,

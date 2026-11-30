@@ -48,9 +48,9 @@ fn save_and_restore_round_trip_model() {
     let saved = s.execute("history.save", &json!({"name": "m1", "scope": "project"})).unwrap();
     let id = saved["id"].as_u64().unwrap();
     assert!({
-        // the history of a drawing that is not a project file is the sidecar path + ".history.osp"
+        // the history of a drawing that is not a project file is the sidecar path + ".history.acly"
         let mut p = path.as_os_str().to_os_string();
-        p.push(".history.osp");
+        p.push(".history.acly");
         PathBuf::from(p).exists()
     });
 
@@ -92,7 +92,7 @@ fn second_unchanged_milestone_shares_object_rows() {
     s.execute("history.save", &json!({"name": "b", "scope": "project"})).unwrap();
 
     let mut hist = path.as_os_str().to_os_string();
-    hist.push(".history.osp");
+    hist.push(".history.acly");
     let records = aad_odp::Odp::open(&PathBuf::from(hist)).unwrap().history_records().unwrap();
     let objects = records.keys().filter(|id| aad_odp::history::kind_of(**id) == aad_odp::history::KIND_OBJECT).count();
     // One line → one object row, shared by both milestones.
@@ -179,7 +179,7 @@ fn hostile_history_file_does_not_panic() {
     let path = temp_dxf("hostile");
     let mut s = session_with_path(&path);
     let mut hist = path.as_os_str().to_os_string();
-    hist.push(".history.osp");
+    hist.push(".history.acly");
     std::fs::write(&hist, b"NOT A PROJECT FILE, only garbage").unwrap();
     // Ensure a drawing id so open is attempted.
     let _ = s.execute("history.list", &json!({}));

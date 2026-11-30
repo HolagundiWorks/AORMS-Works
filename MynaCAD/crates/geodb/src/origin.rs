@@ -6,7 +6,7 @@ use aad_doc::Drawing;
 use serde::Serialize;
 use serde_json::{Value, json};
 
-/// Project key (drawing project data and `.osp` `meta`) holding the MynaCAD origin stamp.
+/// Project key (drawing project data and `.acly` `meta`) holding the MynaCAD origin stamp.
 pub const ORIGIN_KEY: &str = "trenOrigin";
 
 #[derive(Clone, Debug, Serialize)]

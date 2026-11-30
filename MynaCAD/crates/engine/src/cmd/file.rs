@@ -23,7 +23,7 @@ pub struct IoHooks {
 
 static IO: OnceLock<IoHooks> = OnceLock::new();
 
-/// Project files (`.osp`): one file that holds the drawing and the take-off. The host installs the reader and writer (it links `aad-odp`); a drawing opened
+/// Project files (`.acly`): one file that holds the drawing and the take-off. The host installs the reader and writer (it links `aad-odp`); a drawing opened
 /// from one stays tied to the project file, so saving writes the drawing back into it in one revision and take-off recording goes into it too.
 pub struct ContainerHooks {
     /// The drawing inside the project file (from its native model, or parsed from the DXF or DWG bytes it stores).
@@ -43,8 +43,13 @@ pub fn container() -> Option<&'static ContainerHooks> {
     CONTAINER.get()
 }
 
-/// True for a project file path (`.osp`).
+/// True for a project file path (`.acly`; ACLAYS `docs/ACLY-PROJECT-FILE.md`). Kept as a string test so it builds for wasm too.
 pub fn is_container(path: &str) -> bool {
+    std::path::Path::new(path).extension().is_some_and(|e| e.eq_ignore_ascii_case("acly"))
+}
+
+/// True for a project file from before ACLAYS (`.osp`): it is imported as a `.acly` copy when opened, never opened as a project.
+pub fn is_legacy_container(path: &str) -> bool {
     std::path::Path::new(path).extension().is_some_and(|e| e.eq_ignore_ascii_case("osp"))
 }
 
@@ -55,7 +60,7 @@ fn format_hint(path: Option<&str>) -> Option<String> {
 }
 
 fn read_container(path: &str) -> std::result::Result<Drawing, String> {
-    let c = container().ok_or_else(|| "project files (.osp) are not available in this build".to_string())?;
+    let c = container().ok_or_else(|| "project files (.acly) are not available in this build".to_string())?;
     (c.read)(path)
 }
 
@@ -208,6 +213,9 @@ pub fn read_drawing_file(path: &str) -> std::result::Result<Prepared, String> {
     if is_container(path) {
         return read_container(path).map(prepare);
     }
+    if is_legacy_container(path) {
+        return Err(format!("{path} is a project file from before ACLAYS: open it to import it as a .acly project first"));
+    }
     let hooks = io().ok_or_else(|| "file formats are not available in this build".to_string())?;
     let bytes = std::fs::read(path).map_err(|e| format!("{path}: {e}"))?;
     (hooks.read)(&bytes, path).map(prepare)
@@ -322,7 +330,7 @@ fn run_backup_restore(s: &mut Session, p: &Value) -> Result<Value> {
             .path
             .clone()
             .filter(|f| is_container(f))
-            .ok_or_else(|| bad("backup.restore", "backups are kept for project files (.osp); this drawing is not saved in one"))?;
+            .ok_or_else(|| bad("backup.restore", "backups are kept for project files (.acly); this drawing is not saved in one"))?;
         let path = std::path::Path::new(&file);
         let Some(backup) = str_param(p, "backup") else {
             let list = crate::backup::list(path);
@@ -383,7 +391,7 @@ fn run_closeall(s: &mut Session, _p: &Value) -> Result<Value> {
     ok()
 }
 
-/// Whether writing `path` is an export: the drawing lives in a project file (`.osp`) and `path` is a DXF or DWG. The file is written, and the
+/// Whether writing `path` is an export: the drawing lives in a project file (`.acly`) and `path` is a DXF or DWG. The file is written, and the
 /// drawing stays in its project file with its unsaved changes, so Save keeps writing the native file and the export is a copy.
 fn is_export(s: &Session, path: &str) -> bool {
     is_drawing_file(path) && !is_container(path) && s.state().is_ok_and(|st| st.path.as_deref().is_some_and(is_container))
@@ -412,7 +420,7 @@ pub(crate) fn save_to(s: &mut Session, path: &str) -> Result<usize> {
     }
     if is_container(path) {
         // A project file is written in place, one revision (never replaced as a whole file: another program may have it open).
-        let c = container().ok_or_else(|| bad("save", "project files (.osp) are not available in this build"))?;
+        let c = container().ok_or_else(|| bad("save", "project files (.acly) are not available in this build"))?;
         let hint = format_hint(s.state()?.path.as_deref());
         let n = (c.write)(path, &super::xref::without_overlays(s.doc()?), hint.as_deref()).map_err(|e| bad("save", e))?;
         #[cfg(not(target_arch = "wasm32"))]
@@ -637,7 +645,7 @@ impl SaveJob {
     /// Write the file; returns the byte count.
     pub fn run(&self) -> std::result::Result<usize, String> {
         if is_container(&self.path) {
-            let c = container().ok_or_else(|| "project files (.osp) are not available in this build".to_string())?;
+            let c = container().ok_or_else(|| "project files (.acly) are not available in this build".to_string())?;
             return (c.write)(&self.path, &super::xref::without_overlays(&self.doc), self.format_hint.as_deref());
         }
         let hooks = io().ok_or_else(|| "file formats are not available in this build".to_string())?;

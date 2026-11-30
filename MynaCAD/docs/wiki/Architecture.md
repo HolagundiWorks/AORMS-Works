@@ -21,7 +21,7 @@ User-visible behaviour is a command in `crates/engine/src/cmd/*` with an id, lab
 No `unwrap`, `expect`, `panic!` or `unsafe` in non-test code (the host and the DWG worker job object are the documented exceptions). Input from files, the command line, MCP and the control channel is treated as hostile. `Session::execute` runs under `catch_unwind` as a last resort.
 
 ## Files
-A foreign DWG or DXF is never edited in place: it opens as a native `.osp` working copy with autosave and backups; DWG/DXF output is an explicit export. The `.osp` is shared with MynaOps.
+A foreign DWG or DXF is never edited in place: it opens as a native `.acly` working copy with autosave and backups; DWG/DXF output is an explicit export. The `.acly` is shared with MynaOps.
 
 ## The AI agent
 MynaCAD only proposes calls to allow-listed tools; geometry, repairs and quantities always come from deterministic engine commands. MynaOps hosts the model.

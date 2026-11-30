@@ -15,7 +15,7 @@ public enum LaunchMode
 
 /// <summary>
 /// Command-line options forwarded from <c>o-draft.exe</c> (the <c>aad</c> cargo binary) or passed when starting Aad.WinUi directly.
-/// <code>ODraft.WinUi.exe --managed --project "C:\p\house.osp" --ops-pid 1234 [--import "plan.dxf"]... [--control 47911]</code>
+/// <code>ODraft.WinUi.exe --managed --project "C:\p\house.acly" --ops-pid 1234 [--import "plan.dxf"]... [--control 47911]</code>
 /// </summary>
 public sealed class LaunchArgs
 {
@@ -140,7 +140,7 @@ public sealed class LaunchArgs
         };
     }
 
-    /// <summary>A managed start needs an absolute path of an existing project file (<c>.osp</c>); a drawing is never opened as a project.</summary>
+    /// <summary>A managed start needs an absolute path of an existing project file (<c>.acly</c>); a drawing is never opened as a project.</summary>
     private static string? CheckProject(string? project)
     {
         if (string.IsNullOrWhiteSpace(project))
@@ -151,9 +151,9 @@ public sealed class LaunchArgs
         {
             return "The project path must be an absolute path.";
         }
-        if (!string.Equals(Path.GetExtension(project), ".osp", StringComparison.OrdinalIgnoreCase))
+        if (!string.Equals(Path.GetExtension(project), ".acly", StringComparison.OrdinalIgnoreCase))
         {
-            return "This is not a project file (.osp): " + Path.GetFileName(project);
+            return "This is not a project file (.acly): " + Path.GetFileName(project);
         }
         if (!File.Exists(project))
         {

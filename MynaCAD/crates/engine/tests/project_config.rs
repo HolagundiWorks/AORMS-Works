@@ -292,7 +292,7 @@ fn a_project_without_a_schema_or_with_garbage_is_an_error() {
     assert!(s.execute("project.config.apply", &json!({})).is_err());
     assert!(s.execute("project.config.apply", &json!({ "config": { "levels": { "v": 1, "next_cid": 1, "items": [] } } })).is_err(), "no schema");
     assert!(s.execute("project.config.apply", &json!({ "config": "text" })).is_err());
-    assert!(s.execute("project.config.apply", &json!({ "path": "Z:/does/not/exist.osp" })).is_err());
+    assert!(s.execute("project.config.apply", &json!({ "path": "Z:/does/not/exist.acly" })).is_err());
     let r = s.execute("project.config.apply", &json!({ "config": config(json!({ "levels": { "v": 2, "x": 1 } })) })).unwrap();
     assert_eq!(item(&r, "config")["status"], "refused", "a part from a newer version is left out and said so: {r}");
     assert_eq!(r["result"], "partial");
@@ -330,7 +330,7 @@ fn hostile_config_params_never_panic() {
 #[test]
 fn the_result_is_recorded_into_the_file_as_a_local_key_and_a_proposal_for_a_legacy_file() {
     let dir = tempfile::tempdir().unwrap();
-    let path = dir.path().join("p.osp");
+    let path = dir.path().join("p.acly");
     let path_s = path.to_string_lossy().to_string();
     let (mut s, c) = adopted();
 
@@ -361,7 +361,7 @@ fn the_result_is_recorded_into_the_file_as_a_local_key_and_a_proposal_for_a_lega
 #[test]
 fn a_bound_level_carries_its_configuration_id_in_the_takeoff_header() {
     let dir = tempfile::tempdir().unwrap();
-    let path = dir.path().join("t.osp");
+    let path = dir.path().join("t.acly");
     let mut s = Session::new();
     apply(
         &mut s,

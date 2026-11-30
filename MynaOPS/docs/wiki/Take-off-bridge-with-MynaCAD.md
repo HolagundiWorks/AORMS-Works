@@ -1,6 +1,6 @@
 # Take-off bridge with MynaCAD
 
-MynaCAD writes the take-off as records in the shared `.osp` (`takeoff.record`: a header plus one record per wall, opening, column, lintel, room, slab, electrical board and circuit). MynaOps reads them (Project > Take-off).
+MynaCAD writes the take-off as records in the shared `.acly` (`takeoff.record`: a header plus one record per wall, opening, column, lintel, room, slab, electrical board and circuit). MynaOps reads them (Project > Take-off).
 
 - The contract is in `docs/PROJECT-FILE.md`, `docs/bridge/` and `docs/bridge/LEVEL-IDS.md`. Record kinds 0, 2 and 10 to 255 are reserved; adding a kind or an optional field is not a new version.
 - **Level ids:** rows optionally carry `level_id` next to the level name, and each header `levels` entry optionally carries `id` and `elevation_mm`. Old readers ignore the extra fields; a drawing without named levels writes what it always wrote. The importer resolves a row's level by id first, so a renamed level still lands on the right floor. `TakeoffLevels` groups and filters quantities per level.
@@ -12,4 +12,4 @@ MynaCAD writes the take-off as records in the shared `.osp` (`takeoff.record`: a
 
 ## Live sync
 
-The status strip shows `Synced`, `Updated by MynaCAD at hh:mm`, `Take-off out of date`, `Locked`, `Project file was replaced` or `Project file unreadable` for the open `.osp`. It only reads the file; the Take-off page reloads when it is open. Code and what was run by hand: `docs/bridge/LIVE-SYNC.md`.
+The status strip shows `Synced`, `Updated by MynaCAD at hh:mm`, `Take-off out of date`, `Locked`, `Project file was replaced` or `Project file unreadable` for the open `.acly`. It only reads the file; the Take-off page reloads when it is open. Code and what was run by hand: `docs/bridge/LIVE-SYNC.md`.

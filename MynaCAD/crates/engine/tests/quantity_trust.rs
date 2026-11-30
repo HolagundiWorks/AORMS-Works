@@ -1,5 +1,5 @@
 //! Quantity-trust checklist: known wall / opening numbers through
-//! fixture drawing → `takeoff.record` / bridge / `.osp`, catching double-count,
+//! fixture drawing → `takeoff.record` / bridge / `.acly`, catching double-count,
 //! `wall_ref`, and thickness regressions.
 //!
 //! Expected numbers are also published as
@@ -54,7 +54,7 @@ fn layer(s: &mut Session, name: &str) {
 fn temp(name: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("aad-quantity-trust-{}-{name}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    dir.join("quantity-trust.osp")
+    dir.join("quantity-trust.acly")
 }
 
 fn cleanup(path: &Path) {
@@ -208,7 +208,7 @@ fn maybe_export(bridge: &Value, vdb: &Path, scene: &TrustScene) {
         "bridge": bridge,
     });
     std::fs::write(dir.join("quantity-trust-checklist.json"), serde_json::to_string_pretty(&checklist).unwrap()).unwrap();
-    std::fs::copy(vdb, dir.join("quantity-trust.osp")).unwrap();
+    std::fs::copy(vdb, dir.join("quantity-trust.acly")).unwrap();
     eprintln!("quantity-trust export written under {}", dir.display());
 }
 
