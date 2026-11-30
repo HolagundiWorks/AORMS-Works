@@ -111,6 +111,22 @@ public sealed partial class MainWindow
             await OpenCadWithImportAsync(s, importDrawing);
     }
 
+    async void ImportDrawing_Click(object sender, RoutedEventArgs e) => await ImportDrawingDialogAsync();
+
+    /// <summary>
+    /// File &gt; Import drawing: pick a DWG or DXF, then import it into the open project or make a new project from it (<see cref="ImportPickAsync"/>).
+    /// The drawing engine converts it inside the project file, on the Drafting page; nothing is written beside the source.
+    /// </summary>
+    internal async Task ImportDrawingDialogAsync()
+    {
+        var picker = new Windows.Storage.Pickers.FileOpenPicker { ViewMode = Windows.Storage.Pickers.PickerViewMode.List, SuggestedStartLocation = Windows.Storage.Pickers.PickerLocationId.DocumentsLibrary };
+        picker.FileTypeFilter.Add(".dwg");
+        picker.FileTypeFilter.Add(".dxf");
+        WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(this));
+        var file = await picker.PickSingleFileAsync();
+        if (file is not null) await ImportPickAsync(file.Path);
+    }
+
     /// <summary>
     /// A drawing given on the command line (<c>--import-pick</c>): import it into the open project, make a new project from it, or cancel. The
     /// drawing engine converts it inside the project file.
