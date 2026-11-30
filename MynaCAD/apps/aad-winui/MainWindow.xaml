@@ -424,7 +424,7 @@
                         <Image x:Name="WelcomeLogo" MaxWidth="{StaticResource WelcomeLogoMaxWidth}" HorizontalAlignment="Left" Stretch="Uniform" AutomationProperties.Name="MynaCAD" />
                     </Border>
                     <TextBlock
-                        Text="Start a drawing or open the project file (.osp) shared with MynaOps. Company details for title blocks come from a file exported in MynaHub."
+                        Text="Start a drawing or open the project file (.acly) shared with MynaOps. Company details for title blocks come from a file exported in MynaHub."
                         TextWrapping="WrapWholeWords"
                         FontSize="{StaticResource FontSizeBody}"
                         Foreground="{ThemeResource TextPrimaryBrush}" />
