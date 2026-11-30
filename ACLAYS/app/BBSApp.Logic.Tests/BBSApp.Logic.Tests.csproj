@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The MynaOps shell's non-UI logic (import into the project, quantities, estimate) compiled for net8.0 so it can be tested without Windows
+    (ACLAYS docs/IMPLEMENTATION.md, Phase 4). The files are linked from BBSApp, not copied; files that need WinUI, Windows APIs or QuestPDF are left out.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>BBSApp.Logic.Tests</RootNamespace>
+    <NoWarn>$(NoWarn);CS8600;CS8602;CS8603;CS8604;CS8618;CS8619;CS8625</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\BBSApp\Services\**\*.cs" Exclude="..\BBSApp\Services\AppNotify.cs;..\BBSApp\Services\PdfExport.cs;..\BBSApp\Services\SketchPdf.cs;..\BBSApp\Services\StoredAnnotatedPdf.cs;..\BBSApp\Services\TakeoffAnnotatedPdf.cs" LinkBase="BBSApp\Services" />
+    <Compile Include="..\BBSApp\Models\**\*.cs" LinkBase="BBSApp\Models" />
+    <Compile Include="..\BBSApp\Branding.cs" Link="BBSApp\Branding.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.10" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The reference estimate (EstimateBaselineTests): the take-off fixture shared with AQC.CadImport.Tests, and the expected lines. -->
+    <None Include="..\AQC.CadImport.Tests\fixtures\small-house.json" Link="fixtures\small-house.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Baselines\*.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The native engine (steel, bar bending), where CMake puts it: BBSDesktop/build (cmake -S BBSDesktop -B BBSDesktop/build). On Linux the
+         library is bbs_engine.so; .NET looks for the name the shell imports, so it is copied as bbs_engine.dll. -->
+    <None Include="..\build\bbs_engine.dll" Link="bbs_engine.dll" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\build\bbs_engine.dll')" />
+    <None Include="..\build\bbs_engine.so" Link="bbs_engine.dll" CopyToOutputDirectory="PreserveNewest" Condition="!Exists('..\build\bbs_engine.dll') And Exists('..\build\bbs_engine.so')" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AQC.CadImport\AQC.CadImport.csproj" />
+    <ProjectReference Include="..\Office.Shared\Office.Shared.csproj" />
+  </ItemGroup>
+</Project>

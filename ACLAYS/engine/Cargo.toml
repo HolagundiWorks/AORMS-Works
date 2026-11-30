@@ -1,0 +1,67 @@
+# ACLAYS drafting engine: the MynaCAD crates ACLAYS builds, as its own copy.
+# Copied from MynaCAD at commit f919b55 (see ../docs/ENGINE-COPY.md); changes here do not flow back.
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.6.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.90"
+repository = "https://github.com/HolagundiWorks/MynaWorks"
+
+[workspace.dependencies]
+# internal
+aad-geom = { path = "crates/geom" }
+aad-dxf = { path = "crates/dxf" }
+aad-dwg = { path = "crates/dwg" }
+aad-color = { path = "crates/color" }
+aad-doc = { path = "crates/doc" }
+aad-fonts = { path = "crates/fonts" }
+aad-render = { path = "crates/render" }
+aad-io = { path = "crates/io" }
+aad-engine = { path = "crates/engine" }
+aad-host = { path = "crates/aad-host" }
+aad-agent = { path = "crates/agent" }
+aad-auditor = { path = "crates/auditor" }
+aad-llm = { path = "crates/llm" }
+aad-odp = { path = "crates/odp" }
+aad-geodb = { path = "crates/geodb" }
+aad-param = { path = "crates/param" }
+aad-vello = { path = "crates/vello" }
+
+# foundation
+thiserror = "2"
+serde = { version = "1", features = ["derive", "rc"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+log = "0.4"
+rayon = "1"
+# Ear-clipping triangulation of glyph outlines (ISC).
+earcutr = "0.5"
+
+# rendering / formats
+tiny-skia = { version = "0.11", default-features = false, features = ["std", "simd", "png-format"] }
+skrifa = "0.47"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "tiff"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+dbg_macro = "warn"
+todo = "warn"
+too_many_arguments = "allow"
+type_complexity = "allow"
+
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.dev]
+opt-level = 1
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 16
+debug = 0
