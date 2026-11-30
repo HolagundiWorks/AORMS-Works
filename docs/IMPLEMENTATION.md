@@ -39,6 +39,7 @@ revised, and the page or code that carries it is named.
 | R4 | A key for the Drafting tab; F1 outside Drafting | **Ctrl+0** for Drafting (Ctrl+1 to Ctrl+7 keep their tabs; nothing happens when the Drafting tab is absent); F1 does nothing outside Drafting, as today | Keeps existing habits | `MainWindow.xaml.cs` `Window_KeyDown` |
 | R5 | Control channel for the drawing in the window | Not offered yet; agents keep `aad-cli mcp` headless | The plan asks for a consent flow and schema first | none |
 | R6 | Sample members in new projects | A project the wizard creates, or a MynaCAD file opened without a MynaOps record, starts with **no sample members**; the samples stay only in the start state before any project is open | An estimate should hold only what was measured (the plan's "expect one priced line") | `ProjectStore.Reset(withSamples)`, `OpsProject.SeedStoreFromConfig`, `ProjectFiles.OpenInto` |
+| O1 | Licence of MynaWorks | **Owner's answer (2026-11-30): keep the same open source licences.** The combined application is AGPL-3.0-or-later as MynaOps is, with MynaOps' commercial option; MynaCAD MIT OR Apache-2.0; MynaUI MIT | Owner decision, not a recommendation | `LICENSING.md`, `docs/LICENSING-REVIEW.md` |
 
 ## Phase 1: drafting host (in progress)
 

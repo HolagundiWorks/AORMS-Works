@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
 # The source layout keeps the licences apart (docs/LICENSING-REVIEW.md, question 5): MynaCAD (MIT OR Apache-2.0) and MynaUI (MIT) never carry
 # AGPL code, and no MynaCAD or MynaUI project references a MynaOps project. Run from the repository root; exits non-zero on a violation.
 set -euo pipefail

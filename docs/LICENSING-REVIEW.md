@@ -30,14 +30,18 @@ under `MynaCAD/` was changed. The shell's `ProjectDrafting.cs` declares the host
 
 ## Questions for the release owner
 
-1. **Licence of the MynaWorks installer.** With the shell AGPL, the installer distributes an AGPL program: is it released under the AGPL (with
-   the corresponding source offered), under the commercial licence, or both, as MynaOps is today?
+1. **Licence of the MynaWorks installer. Answered by the owner (2026-11-30): keep the same open source licences.** The combined application is
+   AGPL-3.0-or-later, as MynaOps is, with MynaOps' commercial option on the same terms; MynaCAD stays MIT OR Apache-2.0 and MynaUI MIT
+   ([LICENSING.md](../LICENSING.md)). What that asks of the installer (release work, plan Phase 5): ship the AGPL text and the MIT and Apache
+   texts with the notices of all three components; offer the complete corresponding source of the MynaWorks build that is shipped (for example a
+   tag of this repository named in the About box and the installer); and keep the source offer for every release.
 2. **QuestPDF.** Its Community licence depends on the licensee's annual revenue; above the threshold a paid licence is required. Which licence
    covers MynaWorks' distribution and its users? (`MynaOPS/NOTICE` already flags it.)
-3. **MynaCAD inside an AGPL product.** MynaCAD stays MIT OR Apache-2.0 on its own. Confirm that shipping `aad_host.dll` inside the MynaWorks
-   installer needs only its notices (`NOTICE`, `ATTRIBUTION.md`, `THIRD_PARTY_LICENSES.md`) and that the standalone MynaCAD packages are
-   unchanged.
+3. **MynaCAD inside an AGPL product.** Settled with question 1: MynaCAD stays MIT OR Apache-2.0 on its own and inside MynaWorks; shipping
+   `aad_host.dll` needs its notices (`NOTICE`, `ATTRIBUTION.md`, `THIRD_PARTY_LICENSES.md`), and the standalone MynaCAD packages are unchanged.
 4. **One notices file.** The installer needs the three components' notices together with the NuGet and Rust third-party lists; who generates it,
    and from which sources (`cargo xtask licenses` covers Rust only)?
-5. **Repository rule.** Add a CI check that fails when a file under `MynaCAD/` carries an AGPL SPDX header or references a MynaOps project, so
-   the source layout cannot drift (the archived component workflows do not run at the repository root, README).
+5. **Repository rule.** Done: `tools/check-layout.sh` fails on an AGPL licence header under `MynaCAD/` or `MynaUI/` and on a MynaCAD or MynaUI
+   project or crate referencing MynaOps; it runs in the repository CI (`.github/workflows/mynaworks-ci.yml`).
+
+Still open: question 2 (QuestPDF) and question 4 (who generates the combined notices file).
