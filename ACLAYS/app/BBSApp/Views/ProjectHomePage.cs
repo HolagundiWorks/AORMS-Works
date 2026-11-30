@@ -149,6 +149,8 @@ public sealed class ProjectHomePage : Page
         var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
         actions.Children.Add(OpsUi.Button("Open project…", true, "Home.Open", () => _ = App.MainWindow?.OpenProjectDialogAsync()));
         actions.Children.Add(OpsUi.Button("New project…", false, "Home.New", () => _ = App.MainWindow?.NewProjectAsync()));
+        // Start from a client's DWG or DXF: a new project is made from it (or it goes into the open one), converted on the Drafting page.
+        actions.Children.Add(OpsUi.Button("Import drawing…", false, "Home.ImportDrawing", () => _ = App.MainWindow?.ImportDrawingDialogAsync()));
         _page.Children.Add(actions);
         var recent = new StackPanel { Spacing = 4 };
         AutomationProperties.SetAutomationId(recent, "Home.Recent");

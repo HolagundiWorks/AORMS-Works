@@ -40,7 +40,7 @@ Sections 1 and 2 (without MynaCAD's own `cargo xtask ci`) also run in the reposi
 | 2.7 | Two MynaOps on one file over a share: save in one, then in the other | The conflict dialog: Overwrite, Save as a new file, Cancel behave as labelled |
 | 1.5 | Start without `aad_host.dll`, show Drafting; add the DLL, Retry | The Drafting tab is there; the reason and Retry; other pages and Save work meanwhile; Retry opens the drawing |
 | O3 | File > Show drawing, and Home > Show drawing | The Drafting page with the project's drawing; no other program starts |
-| O3 | File > Import drawing (DWG/DXF)… with a project open, then Import into project (and once with no project: New project) | The drawing is imported on the Drafting page ("Imported … Save to keep it."); Save keeps it; nothing is written beside the DWG |
+| O3 | File > Import drawing (DWG/DXF)… with a project open, then Import into project; and with no project open, Home > Import drawing… then New project | The drawing is imported on the Drafting page ("Imported … Save to keep it."); Save keeps it; nothing is written beside the DWG |
 | O3 | Project database: Compact and Restore with the drawing open (saved), then with unsaved drawing edits | Saved: the drawing closes, the action runs, the drawing reopens on the Drafting page. Unsaved: refused, nothing changed |
 | 3.2 | With the drawing open in Drafting, start MynaCAD on the same project from Explorer | MynaCAD does not open it |
 | 3.2 | With MynaCAD already open on the project, show Drafting | "MynaCAD has this project open in its own window" and Retry |

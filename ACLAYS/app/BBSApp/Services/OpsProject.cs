@@ -59,22 +59,6 @@ public static class OpsProject
         Changed?.Invoke();
     }
 
-    /// <summary>
-    /// Wait until no other program holds the project's CAD lease (a standalone MynaCAD opened on the same file; ACLAYS does not start or control
-    /// it, so the user closes it there). True when none holds it.
-    /// </summary>
-    public static async Task<bool> CloseCadAsync(string path, TimeSpan timeout, CancellationToken ct = default)
-    {
-        if (!ProjectLease.IsHeldByOther(path, ProjectLease.AppCad)) return true;
-        var until = DateTime.UtcNow + timeout;
-        while (ProjectLease.IsHeldByOther(path, ProjectLease.AppCad))
-        {
-            if (ct.IsCancellationRequested || DateTime.UtcNow >= until) return false;
-            await Task.Delay(200, CancellationToken.None).ConfigureAwait(false);
-        }
-        return true;
-    }
-
     public static async Task<OfflineResult> GoOfflineAsync(CancellationToken ct = default)
     {
         if (Session is not { } s) return new OfflineResult(false, "No project is open.");
