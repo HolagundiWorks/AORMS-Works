@@ -19,7 +19,7 @@ public class OdpSyncTests : IDisposable
         try { Directory.Delete(_dir, true); } catch (IOException) { }
     }
 
-    string NewFile(string name = "p.osp")
+    string NewFile(string name = "p.acly")
     {
         var path = Path.Combine(_dir, name);
         using var odp = OdpFile.Create(path, "House");
@@ -82,17 +82,17 @@ public class OdpSyncTests : IDisposable
     [Fact]
     public void Missing_empty_foreign_cut_and_hostile_files_are_results_not_exceptions()
     {
-        Assert.Equal(SyncState.Missing, OdpSync.Probe(Path.Combine(_dir, "nope.osp")).Failure);
+        Assert.Equal(SyncState.Missing, OdpSync.Probe(Path.Combine(_dir, "nope.acly")).Failure);
         Assert.Equal(SyncState.Missing, OdpSync.Probe(null).Failure);
-        var empty = Path.Combine(_dir, "empty.osp"); File.WriteAllBytes(empty, Array.Empty<byte>());
+        var empty = Path.Combine(_dir, "empty.acly"); File.WriteAllBytes(empty, Array.Empty<byte>());
         Assert.Equal(SyncState.Unreadable, OdpSync.Probe(empty).Failure);
-        var text = Path.Combine(_dir, "text.osp"); File.WriteAllText(text, "this is not a database at all, but it is long enough to look like a file header");
+        var text = Path.Combine(_dir, "text.acly"); File.WriteAllText(text, "this is not a database at all, but it is long enough to look like a file header");
         Assert.Equal(SyncState.Unreadable, OdpSync.Probe(text).Failure);
-        var good = NewFile("good.osp");
+        var good = NewFile("good.acly");
         using (var odp = OdpFile.Open(good)) for (var i = 0; i < 40; i++) odp.SetTakeoffRow(1, 3, (uint)i, "{\"n\":" + i + "}");
         using (var db = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = good, Pooling = false }.ToString())) { db.Open(); new SqliteCommand("PRAGMA wal_checkpoint(TRUNCATE)", db).ExecuteNonQuery(); }
         var bytes = File.ReadAllBytes(good);
-        var cut = Path.Combine(_dir, "cut.osp"); File.WriteAllBytes(cut, bytes[..(bytes.Length / 2)]);
+        var cut = Path.Combine(_dir, "cut.acly"); File.WriteAllBytes(cut, bytes[..(bytes.Length / 2)]);
         Assert.Equal(SyncState.Unreadable, OdpSync.Probe(cut).Failure);
         // Hostile sync values: ignored, capped, never thrown.
         Sql(good, "INSERT INTO meta (key, value) VALUES ('sync.last', $v) ON CONFLICT(key) DO UPDATE SET value = $v", ("$v", new string('x', 100_000)));
@@ -230,7 +230,7 @@ public class OdpSyncTests : IDisposable
     [Fact]
     public async Task Realtime_off_pauses_the_detector_counts_waiting_with_one_probe_and_sync_now_reads_once()
     {
-        var path = NewFile("rt.osp");
+        var path = NewFile("rt.acly");
         await SyncStatusService.SetRealtimeAsync(path, true);
         try
         {

@@ -36,7 +36,7 @@ public sealed class ProjectAdoptionTests : OpsFirstTestBase
     /// <summary>A project file as MynaCAD leaves it: a drawing, take-off rows, a header with levels, a proposal. No configuration.</summary>
     string Legacy(bool withProposal = true, bool withDoc = true, bool withHeader = true)
     {
-        var path = Project("Legacy.osp", drawing: "AC1027 the drawing bytes");
+        var path = Project("Legacy.acly", drawing: "AC1027 the drawing bytes");
         using (var odp = OdpFile.Open(path))
         {
             if (withDoc) odp.SetProjectDoc(Doc);
@@ -153,7 +153,7 @@ public sealed class ProjectAdoptionTests : OpsFirstTestBase
     [Fact]
     public void A_file_with_nothing_still_gets_a_valid_proposal()
     {
-        var p = Project("Bare.osp");
+        var p = Project("Bare.acly");
         var prop = ProjectAdoption.Propose(p);
         Assert.Empty(prop.Config.Levels!.Items);
         Assert.Equal(new[] { "defaults" }, prop.Sources);
@@ -165,7 +165,7 @@ public sealed class ProjectAdoptionTests : OpsFirstTestBase
     [Fact]
     public void Hostile_header_levels_are_skipped_not_fatal()
     {
-        var p = Project("Hostile.osp");
+        var p = Project("Hostile.acly");
         RawSql(p, "INSERT INTO takeoff_header (slot, state, json) VALUES (0, 'x', $j)",
             ("$j", """{"levels":[{"name":"","id":1},{"name":"ok","id":-4,"elevation_mm":"NaN"},{"name":"ok2","id":2,"elevation_mm":1e999},"junk",7]}"""));
         RawSql(p, "INSERT INTO takeoff_header (slot, state, json) VALUES (1, 'x', 'not json')");

@@ -1,6 +1,6 @@
 # The project file (.osp)
 
-A MynaOps project is a **project file, `.osp`**: one SQLite file that holds the drawing, the take-off MynaCAD recorded, and everything MynaOps keeps for the project (estimate and revisions, running bills, tasks, quantities, purchase orders, contracts, stores, rates, settings). MynaCAD and MynaOps open the same file. **Migration from ShilpiDB / `.vdb`:** [MIGRATION-OSP.md](MIGRATION-OSP.md). The company file stays Studio's and is read-only here (name, address, GSTIN, letterhead). The names, roles and links of the whole suite are in [SUITE.md](SUITE.md); the format and sync plan are in the MynaHub repository, `docs/ODP-PROJECT-FILE-AND-SYNC.md`.
+A MynaOps project is a **project file, `.acly`** (ACLAYS; before ACLAYS the extension was `.osp`, and an `.osp` is now imported as a `.acly` copy from File > Open, ACLAYS `docs/ACLY-PROJECT-FILE.md`): one SQLite file that holds the drawing, the take-off MynaCAD recorded, and everything MynaOps keeps for the project (estimate and revisions, running bills, tasks, quantities, purchase orders, contracts, stores, rates, settings). MynaCAD and MynaOps open the same file. **Migration from ShilpiDB / `.vdb`:** [MIGRATION-OSP.md](MIGRATION-OSP.md). The company file stays Studio's and is read-only here (name, address, GSTIN, letterhead). The names, roles and links of the whole suite are in [SUITE.md](SUITE.md); the format and sync plan are in the MynaHub repository, `docs/ODP-PROJECT-FILE-AND-SYNC.md`.
 
 ## What MynaOps does with it
 

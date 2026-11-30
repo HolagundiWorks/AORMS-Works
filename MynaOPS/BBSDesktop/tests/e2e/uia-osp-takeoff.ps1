@@ -3,7 +3,7 @@
   [Parameter(Mandatory = $true)][string]$Osp,
   [int]$MinToAdd = 0
 )
-# UIA: launch with a .osp on the command line, open Take-off, refresh, read preview.
+# UIA: launch with a .acly on the command line, open Take-off, refresh, read preview.
 $ErrorActionPreference = 'Continue'
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
 Add-Type -AssemblyName System.Windows.Forms
@@ -69,7 +69,7 @@ try {
     if ($win -and $win.Current.Name -notmatch 'Untitled') { break }
   }
 
-  # Project opens from the command line (.osp); open Take-off from File menu.
+  # Project opens from the command line (.acly); open Take-off from File menu.
   $opened = $false
   for ($i = 0; $i -lt 25; $i++) {
     [void](Safe-Invoke (Find-Name $win "File"))

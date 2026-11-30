@@ -31,7 +31,7 @@ public sealed class ProjectFileWatcher : IDisposable
         {
             var dir = Path.GetDirectoryName(Path.GetFullPath(projectPath));
             if (dir is null || !Directory.Exists(dir)) return;
-            // The name filter also matches "<name>.osp-wal", where a write shows up first.
+            // The name filter also matches "<name>.acly-wal", where a write shows up first.
             var w = new FileSystemWatcher(dir, Path.GetFileName(projectPath) + "*") { NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.Size | NotifyFilters.FileName, EnableRaisingEvents = false };
             w.Changed += (_, _) => Kick();
             w.Created += (_, _) => Kick();

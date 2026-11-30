@@ -11,7 +11,7 @@ namespace Office.Shared;
 /// <summary>
 /// The running MynaOps receives a file request from a second start (a double-clicked project, a drawing handed over by MynaCAD) so that no second window
 /// opens (docs/ops-first-workflow.md 16.4). A named pipe for the current user: one JSON line in, one JSON line out.
-/// <code>{"cmd":"open","path":"C:\\p\\house.osp"}   {"cmd":"import-pick","path":"C:\\p\\plan.dxf"}   {"cmd":"activate"}   gives {"ok":true} or {"ok":false,"error":"..."}</code>
+/// <code>{"cmd":"open","path":"C:\\p\\house.acly"}   {"cmd":"import-pick","path":"C:\\p\\plan.dxf"}   {"cmd":"activate"}   gives {"ok":true} or {"ok":false,"error":"..."}</code>
 /// </summary>
 public sealed class OpsInstance : IDisposable
 {

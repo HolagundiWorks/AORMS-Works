@@ -151,7 +151,7 @@ public sealed class ContentionTests : OpsFirstTestBase
     {
         var (path, mine) = Opened();
         using (var other = OdpFile.Open(path)) other.SetProjectDoc("{\"name\":\"theirs\"}");
-        var target = Path.Combine(Dir, "Mine.osp");
+        var target = Path.Combine(Dir, "Mine.acly");
 
         var ex = Assert.Throws<ProjectSaveException>(() => ProjectSaveAs.Run(path, target, "{\"name\":\"mine\"}", Details, Array.Empty<StoreLevel>(), NobodyHasIt, expected: mine));
         Assert.Equal(SavePart.Conflict, ex.Part);

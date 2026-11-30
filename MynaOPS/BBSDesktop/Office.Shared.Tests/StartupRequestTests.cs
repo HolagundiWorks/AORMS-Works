@@ -20,7 +20,7 @@ public sealed class StartupRequestTests : IDisposable
     [Fact]
     public void A_project_path_opens_and_a_drawing_is_offered_for_import()
     {
-        var osp = Touch("House.osp");
+        var osp = Touch("House.acly");
         var dxf = Touch("plan.DXF");
         Assert.Equal(new StartupRequest(StartupKind.OpenProject, osp), StartupRequest.Parse(new[] { osp }));
         Assert.Equal(new StartupRequest(StartupKind.OpenProject, osp), StartupRequest.Parse(new[] { "\"" + osp + "\"" }));
@@ -33,9 +33,9 @@ public sealed class StartupRequestTests : IDisposable
     public void Other_files_missing_files_and_wrong_kinds_are_not_requests()
     {
         var txt = Touch("notes.txt");
-        var osp = Touch("A.osp");
+        var osp = Touch("A.acly");
         Assert.Equal(StartupRequest.None, StartupRequest.Parse(new[] { txt }));
-        Assert.Equal(StartupRequest.None, StartupRequest.Parse(new[] { Path.Combine(_dir, "missing.osp") }));
+        Assert.Equal(StartupRequest.None, StartupRequest.Parse(new[] { Path.Combine(_dir, "missing.acly") }));
         Assert.Equal(StartupRequest.None, StartupRequest.Parse(new[] { "--import-pick", osp }));           // a project is never import-picked
         Assert.Null(StartupRequest.Make(StartupKind.OpenProject, Touch("B.dxf")));                         // a drawing is never opened as a project
         Assert.Equal(StartupRequest.None, StartupRequest.Parse(new[] { "--ai-host" }));
@@ -44,7 +44,7 @@ public sealed class StartupRequestTests : IDisposable
     [Fact]
     public void Hostile_text_never_throws()
     {
-        foreach (var bad in new[] { "", " ", "\0.osp", "a\0b.osp", new string('x', 5000) + ".osp", "C:\\a|b?.osp", "CON:.osp", "::", "\"", "--import-pick" })
+        foreach (var bad in new[] { "", " ", "\0.acly", "a\0b.acly", new string('x', 5000) + ".acly", "C:\\a|b?.acly", "CON:.acly", "::", "\"", "--import-pick" })
         {
             Assert.Equal(StartupRequest.None, StartupRequest.Parse(new[] { bad }));
             Assert.Equal(StartupRequest.None, StartupRequest.Parse(new[] { "--import-pick", bad }));
@@ -56,7 +56,7 @@ public sealed class StartupRequestTests : IDisposable
     [Fact]
     public async Task A_second_start_forwards_its_request_to_the_running_MynaOps()
     {
-        var osp = Touch("House.osp");
+        var osp = Touch("House.acly");
         var dwg = Touch("plan.dwg");
         var got = new List<StartupRequest>();
         var name = "MynaOps.test." + Guid.NewGuid().ToString("N");
@@ -72,7 +72,7 @@ public sealed class StartupRequestTests : IDisposable
     [Fact]
     public void Nobody_running_means_no_forward()
     {
-        var osp = Touch("House.osp");
+        var osp = Touch("House.acly");
         Assert.False(OpsInstance.TryForward(new StartupRequest(StartupKind.OpenProject, osp), TimeSpan.FromMilliseconds(200), "MynaOps.test.none." + Guid.NewGuid().ToString("N")));
     }
 
@@ -83,7 +83,7 @@ public sealed class StartupRequestTests : IDisposable
     [InlineData("{\"cmd\":5}")]
     [InlineData("{\"cmd\":\"open\"}")]
     [InlineData("{\"cmd\":\"open\",\"path\":5}")]
-    [InlineData("{\"cmd\":\"open\",\"path\":\"relative\\\\x.osp\"}")]
+    [InlineData("{\"cmd\":\"open\",\"path\":\"relative\\\\x.acly\"}")]
     [InlineData("{\"cmd\":\"import-pick\",\"path\":\"C:\\\\no\\\\such.dxf\"}")]
     [InlineData("{\"cmd\":\"launch-missiles\"}")]
     public void A_bad_request_is_answered_not_ok_and_never_reaches_the_handler(string line)
@@ -98,7 +98,7 @@ public sealed class StartupRequestTests : IDisposable
     [Fact]
     public void A_handler_that_cannot_take_the_request_makes_the_reply_not_ok()
     {
-        var osp = Touch("House.osp");
+        var osp = Touch("House.acly");
         using var server = new OpsInstance(_ => false, "MynaOps.test.busy");
         Assert.Contains("\"ok\":false", server.Handle("{\"cmd\":\"open\",\"path\":" + System.Text.Json.JsonSerializer.Serialize(osp) + "}"));
     }

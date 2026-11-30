@@ -28,7 +28,7 @@ public sealed class ProjectInfo
     public string Pan { get; set; } = "";
     /// <summary>Absolute or relative path to project logo image (png/jpg).</summary>
     public string LogoPath { get; set; } = "";
-    /// <summary>The project file (<c>.osp</c>) this project opens; take-off is read from it on the Take-off page.</summary>
+    /// <summary>The project file (<c>.acly</c>) this project opens; take-off is read from it on the Take-off page.</summary>
     public string OspPath { get; set; } = "";
     /// <summary>Annotated drawing PDFs fetched from the project file, one per drawing.</summary>
     public List<StoredAnnotatedDrawing> AnnotatedDrawings { get; } = new();

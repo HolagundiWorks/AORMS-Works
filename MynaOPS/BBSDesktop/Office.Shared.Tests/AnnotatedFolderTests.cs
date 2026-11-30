@@ -31,14 +31,14 @@ public sealed class AnnotatedFolderTests : IDisposable
     {
         var unsaved = Path.Combine(_dir, "app", "annotated");
         Assert.Equal(unsaved, AnnotatedFolder.For(null, unsaved));
-        Assert.Equal(Path.Combine(_dir, "House.assets", "annotated"), AnnotatedFolder.For(Path.Combine(_dir, "House.osp"), unsaved));
+        Assert.Equal(Path.Combine(_dir, "House.assets", "annotated"), AnnotatedFolder.For(Path.Combine(_dir, "House.acly"), unsaved));
     }
 
     [Fact]
     public void A_move_copies_and_verifies_then_commit_removes_the_old_copies_and_empty_folders()
     {
-        var from = AnnotatedFolder.For(Path.Combine(_dir, "Old.osp"), "");
-        var to = AnnotatedFolder.For(Path.Combine(_dir, "New.osp"), "");
+        var from = AnnotatedFolder.For(Path.Combine(_dir, "Old.acly"), "");
+        var to = AnnotatedFolder.For(Path.Combine(_dir, "New.acly"), "");
         var a = Pdf(from, "Ground-1234.pdf", "ground", "d1");
         var b = Pdf(from, "First-5678.pdf", "first", "d2");
 
@@ -62,7 +62,7 @@ public sealed class AnnotatedFolderTests : IDisposable
     public void Abandon_after_a_failed_save_removes_the_copies_and_keeps_the_originals()
     {
         var from = Path.Combine(_dir, "app", "annotated");
-        var to = AnnotatedFolder.For(Path.Combine(_dir, "New.osp"), "");
+        var to = AnnotatedFolder.For(Path.Combine(_dir, "New.acly"), "");
         var a = Pdf(from, "Ground.pdf", "ground", "d1");
 
         var move = AnnotatedFolder.Copy(new[] { a }, from, to);
@@ -76,8 +76,8 @@ public sealed class AnnotatedFolderTests : IDisposable
     [Fact]
     public void A_missing_or_changed_file_is_skipped_and_keeps_its_path()
     {
-        var from = AnnotatedFolder.For(Path.Combine(_dir, "Old.osp"), "");
-        var to = AnnotatedFolder.For(Path.Combine(_dir, "New.osp"), "");
+        var from = AnnotatedFolder.For(Path.Combine(_dir, "Old.acly"), "");
+        var to = AnnotatedFolder.For(Path.Combine(_dir, "New.acly"), "");
         var changed = Pdf(from, "Changed.pdf", "as recorded", "d1");
         File.WriteAllText(changed.Path, "edited since");
         var missing = new AnnotatedFile("d2", Path.Combine(from, "Gone.pdf"), "00");
@@ -94,8 +94,8 @@ public sealed class AnnotatedFolderTests : IDisposable
     [Fact]
     public void A_file_outside_the_folder_being_left_is_copied_but_never_removed()
     {
-        var from = AnnotatedFolder.For(Path.Combine(_dir, "Old.osp"), "");
-        var to = AnnotatedFolder.For(Path.Combine(_dir, "New.osp"), "");
+        var from = AnnotatedFolder.For(Path.Combine(_dir, "Old.acly"), "");
+        var to = AnnotatedFolder.For(Path.Combine(_dir, "New.acly"), "");
         var elsewhere = Pdf(Path.Combine(_dir, "Documents"), "Mine.pdf", "user's own", "d1");
 
         var move = AnnotatedFolder.Copy(new[] { elsewhere }, from, to);
@@ -109,7 +109,7 @@ public sealed class AnnotatedFolderTests : IDisposable
     public void A_target_with_other_bytes_gets_a_new_name_and_one_with_the_same_bytes_is_reused()
     {
         var from = Path.Combine(_dir, "app", "annotated");
-        var to = AnnotatedFolder.For(Path.Combine(_dir, "New.osp"), "");
+        var to = AnnotatedFolder.For(Path.Combine(_dir, "New.acly"), "");
         var a = Pdf(from, "Ground.pdf", "ground", "d1");
         var b = Pdf(Path.Combine(_dir, "app2"), "First.pdf", "first", "d2");
         Pdf(to, "Ground.pdf", "something else", "x");
@@ -128,7 +128,7 @@ public sealed class AnnotatedFolderTests : IDisposable
     [Fact]
     public void A_file_already_in_the_target_folder_stays_put()
     {
-        var folder = AnnotatedFolder.For(Path.Combine(_dir, "House.osp"), "");
+        var folder = AnnotatedFolder.For(Path.Combine(_dir, "House.acly"), "");
         var a = Pdf(folder, "Ground.pdf", "ground", "d1");
         var move = AnnotatedFolder.Copy(new[] { a }, folder, folder);
         AnnotatedFolder.Commit(move);

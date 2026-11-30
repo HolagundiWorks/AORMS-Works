@@ -7,7 +7,7 @@ using Office.Shared;
 namespace BBSApp.Services.Odp;
 
 /// <summary>
-/// The take-off in a project file (<c>.osp</c>) in the record form the importer reads: headers and rows with the id <c>kind &lt;&lt; 56 | slot &lt;&lt; 32 | n</c>
+/// The take-off in a project file (<c>.acly</c>) in the record form the importer reads: headers and rows with the id <c>kind &lt;&lt; 56 | slot &lt;&lt; 32 | n</c>
 /// and the annotated PDF of a drawing cut into chunk records.
 /// </summary>
 static class OdpTakeoffAdapter

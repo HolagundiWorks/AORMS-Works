@@ -140,7 +140,7 @@ public sealed class ProjectSaveTests : OpsFirstTestBase
     [Fact]
     public void A_missing_file_is_the_file_part()
     {
-        var ex = Assert.Throws<ProjectSaveException>(() => ProjectSave.Commit(Path.Combine(Dir, "gone.osp"), "{}", Details(), Array.Empty<StoreLevel>()));
+        var ex = Assert.Throws<ProjectSaveException>(() => ProjectSave.Commit(Path.Combine(Dir, "gone.acly"), "{}", Details(), Array.Empty<StoreLevel>()));
         Assert.Equal(SavePart.File, ex.Part);
         Assert.Contains("no longer there", ex.Message);
     }

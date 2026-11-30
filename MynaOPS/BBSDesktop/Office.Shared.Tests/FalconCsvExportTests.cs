@@ -145,7 +145,7 @@ public class FalconCsvExportTests
     public void Refuses_a_project_with_no_osp()
     {
         Assert.Contains("no project file", Assert.Throws<FalconCsvException>(() => FalconCsvExport.ReadOsp(null)).Message);
-        Assert.Contains("no project file", Assert.Throws<FalconCsvException>(() => FalconCsvExport.ReadOsp(Path.Combine(Path.GetTempPath(), "nope-" + Guid.NewGuid() + ".osp"))).Message);
+        Assert.Contains("no project file", Assert.Throws<FalconCsvException>(() => FalconCsvExport.ReadOsp(Path.Combine(Path.GetTempPath(), "nope-" + Guid.NewGuid() + ".acly"))).Message);
     }
 
     [Fact]
@@ -171,7 +171,7 @@ public class FalconCsvExportTests
     [Fact]
     public void Reads_meta_from_a_real_osp()
     {
-        var path = Path.Combine(Path.GetTempPath(), "falcon-csv-" + Guid.NewGuid().ToString("N") + ".osp");
+        var path = Path.Combine(Path.GetTempPath(), "falcon-csv-" + Guid.NewGuid().ToString("N") + ".acly");
         try
         {
             using (OdpFile.Create(path, "Demo Villa")) { }

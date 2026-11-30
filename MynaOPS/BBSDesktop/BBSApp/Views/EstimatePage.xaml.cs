@@ -290,7 +290,7 @@ public sealed partial class EstimatePage : Page
         Info.IsOpen = true;
     }
 
-    /// <summary>The CSV MynaHub imports (contract <c>osas-falcon-csv/1</c>): estimate, measured-to-date, and the take-off from the project's .osp. Nothing is written when it is refused.</summary>
+    /// <summary>The CSV MynaHub imports (contract <c>osas-falcon-csv/1</c>): estimate, measured-to-date, and the take-off from the project's .acly. Nothing is written when it is refused.</summary>
     private async void ExportKivoCsv_Click(object sender, RoutedEventArgs e)
     {
         void Show(string message, InfoBarSeverity severity)

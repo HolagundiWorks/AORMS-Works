@@ -70,7 +70,7 @@ public sealed class AiHostTests : IDisposable
     public void The_host_arguments_are_recognised_in_any_case()
     {
         Assert.True(HeadlessAiHost.IsHostArgument(new[] { "--AI-HOST" }));
-        Assert.False(HeadlessAiHost.IsHostArgument(new[] { "C:\\p\\House.osp" }));
+        Assert.False(HeadlessAiHost.IsHostArgument(new[] { "C:\\p\\House.acly" }));
         Assert.True(HeadlessAiHost.IsStopArgument(new[] { "--ai-host-stop" }));
         // with no headless host running, asking one to stop does nothing
         Assert.False(HeadlessAiHost.RequestStop());

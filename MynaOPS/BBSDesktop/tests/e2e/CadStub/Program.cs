@@ -17,9 +17,9 @@ Log("start args: " + string.Join(" ", args.Select(a => a.Contains(' ') ? "\"" + 
 string? project = null;
 for (var i = 0; i < args.Length - 1; i++)
     if (args[i] == "--project") project = args[i + 1];
-if (!args.Contains("--managed") || project is null || !project.EndsWith(".osp", StringComparison.OrdinalIgnoreCase))
+if (!args.Contains("--managed") || project is null || !project.EndsWith(".acly", StringComparison.OrdinalIgnoreCase))
 {
-    Log("refused: needs --managed --project <file.osp>");
+    Log("refused: needs --managed --project <file.acly>");
     return 2;
 }
 project = Path.GetFullPath(project);

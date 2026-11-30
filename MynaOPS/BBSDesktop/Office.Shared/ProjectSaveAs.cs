@@ -99,24 +99,7 @@ public static class ProjectSaveAs
         ProjectFilePlace.RemoveSidecars(tmp);
     }
 
-    static Dictionary<string, long> Counts(SqliteConnection db)
-    {
-        var tables = new List<string>();
-        using (var cmd = db.CreateCommand())
-        {
-            cmd.CommandText = "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name";
-            using var r = cmd.ExecuteReader();
-            while (r.Read()) tables.Add(r.GetString(0));
-        }
-        var counts = new Dictionary<string, long>(StringComparer.Ordinal);
-        foreach (var t in tables.Where(t => Array.IndexOf(Written, t) < 0))
-        {
-            using var cmd = db.CreateCommand();
-            cmd.CommandText = "SELECT count(*) FROM \"" + t.Replace("\"", "\"\"") + "\"";
-            counts[t] = Convert.ToInt64(cmd.ExecuteScalar(), System.Globalization.CultureInfo.InvariantCulture);
-        }
-        return counts;
-    }
+    static Dictionary<string, long> Counts(SqliteConnection db) => ProjectFilePlace.Counts(db, Written);
 
     static bool Same(Dictionary<string, long> a, Dictionary<string, long> b) => a.Count == b.Count && a.All(kv => b.TryGetValue(kv.Key, out var v) && v == kv.Value);
 

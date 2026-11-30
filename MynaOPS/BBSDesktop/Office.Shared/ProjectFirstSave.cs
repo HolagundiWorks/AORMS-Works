@@ -7,7 +7,7 @@ namespace Office.Shared;
 public sealed record ProjectFirstSaved(string Path, long Revision, string? ReplacedBackup, ProjectDocBase Base);
 
 /// <summary>
-/// The first save of a project that has no <c>.osp</c> (MynaOps docs/PROJECT-FILE.md, "First save"): a new project file holding the project record.
+/// The first save of a project that has no <c>.acly</c> (MynaOps docs/PROJECT-FILE.md, "First save"): a new project file holding the project record.
 /// A file already at the chosen name is never written into: it is refused while open elsewhere, otherwise kept as a <c>before-replace</c> backup and
 /// replaced. The new file is built under a temporary name, so the chosen name holds either the old file or the complete new one.
 /// </summary>

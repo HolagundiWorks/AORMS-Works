@@ -1,9 +1,9 @@
-﻿# MynaCAD takeoff.record (aad-cli, same engine as WinUI) → shared .osp → MynaOps Take-off import UIA.
+﻿# MynaCAD takeoff.record (aad-cli, same engine as WinUI) → shared .acly → MynaOps Take-off import UIA.
 param(
   [string]$OutDir = "$env:TEMP\ocoreop",
   [string]$ODraftRoot,
   [string]$DraftOutDir = "$env:TEMP\odraft",
-  [string]$Osp = (Join-Path $env:TEMP "e2e-fresh-house.osp"),
+  [string]$Osp = (Join-Path $env:TEMP "e2e-fresh-house.acly"),
   [int]$MinToAdd = 1,
   [switch]$SkipBuild,
   [switch]$SkipDraftWinUi

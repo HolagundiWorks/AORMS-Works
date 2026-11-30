@@ -6,7 +6,7 @@
 )
 # Ops-first package E, real MynaOps and real MynaCAD (docs/ops-first-workflow.md 16): a project made by MynaCAD alone is opened the way a double-click
 # opens it (O-CoreOp.exe <osp>), adopted (with MynaCAD reading the drawing), opened in MynaCAD, a second start is forwarded, MynaCAD started with a
-# DXF or an .osp hands over to MynaOps, close both. PASS/FAIL lines; nothing outside $Sandbox is touched (OSTUDIO_LOCAL_DIR moves the local state there).
+# DXF or an .acly hands over to MynaOps, close both. PASS/FAIL lines; nothing outside $Sandbox is touched (OSTUDIO_LOCAL_DIR moves the local state there).
 $ErrorActionPreference = 'Continue'
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
 Add-Type -AssemblyName System.Drawing
@@ -102,7 +102,7 @@ function Mine([string]$name) { @(Get-Process -Name $name -ErrorAction SilentlyCo
 function Count-Proc([string]$name) { (Mine $name).Count }
 
 "== E1. a project made by MynaCAD alone (no configuration), and a stale pointer file"
-$legacy = Join-Path $projects "Legacy.osp"
+$legacy = Join-Path $projects "Legacy.acly"
 $cad0 = Start-Process -FilePath $CadExe -ArgumentList @("--standalone", "--control", "47954") -PassThru
 $env:AAD_CONTROL_PORT = "47955"
 Wait-Until { try { (Ctl 47954 "ping" @{}) -ne $null } catch { $false } } 30000 | Out-Null
@@ -118,9 +118,9 @@ if (-not $cad0.HasExited) { $cad0.Kill() }
 Check "the legacy file has no configuration" ((Sql $legacy "select count(*) from meta where key='config.schema'") -eq "0")
 $hash0 = Sql $legacy "select sha256 from drawing"; $bytes0 = Sql $legacy "select hex(bytes) from drawing"
 New-Item -ItemType Directory -Force $local | Out-Null
-Set-Content (Join-Path $local "active-project.json") '{"format":"studio-active-project","version":1,"project":"C:\\x\\old.osp"}'
+Set-Content (Join-Path $local "active-project.json") '{"format":"studio-active-project","version":1,"project":"C:\\x\\old.acly"}'
 
-"== E2. double-click path: O-CoreOp.exe <project.osp> opens MynaOps with the Adopt window"
+"== E2. double-click path: O-CoreOp.exe <project.acly> opens MynaOps with the Adopt window"
 $app = Start-Process -FilePath $OpsExe -ArgumentList @("`"$legacy`"") -PassThru
 $ad = Get-Win $app.Id "Adopt project settings"
 Check "Adopt window appears for the file given on the command line" ($null -ne $ad)
@@ -150,7 +150,7 @@ Invoke-El (Find-Id $ad "Adopt.Adopt") | Out-Null
 Check "config written by Adopt" (Wait-Until { (Sql $legacy "select count(*) from meta where key='config.schema'") -eq "1" })
 Check "drawing row hash unchanged" ((Sql $legacy "select sha256 from drawing") -eq $hash0)
 Check "drawing bytes unchanged" ((Sql $legacy "select hex(bytes) from drawing") -eq $bytes0)
-$bk = @(Get-ChildItem (Join-Path $projects "Legacy.backups") -Filter "* manual.osp" -ErrorAction SilentlyContinue)
+$bk = @(Get-ChildItem (Join-Path $projects "Legacy.backups") -Filter "* manual.acly" -ErrorAction SilentlyContinue)
 Check "a manual backup was made first" ($bk.Count -eq 1)
 
 "== E5. Open MynaCAD: managed run, levels bound, take-off bridge"
@@ -167,7 +167,7 @@ Ctl 47955 "engine.execute" @{ command = "takeoff.record"; params = @{ levels = "
 Ctl 47955 "app.save" @{} | Out-Null
 Check "take-off header written" (Wait-Until { [int](Sql $legacy "select count(*) from takeoff_header") -ge 1 } 20000)
 
-"== E6. MynaCAD started with a DXF and with an .osp (launch screen hand-over)"
+"== E6. MynaCAD started with a DXF and with an .acly (launch screen hand-over)"
 $dxf = Join-Path $src "plan.dxf"
 "0`nSECTION`n2`nENTITIES`n0`nLINE`n8`n0`n10`n0.0`n20`n0.0`n11`n10.0`n21`n0.0`n0`nENDSEC`n0`nEOF" | Set-Content $dxf
 $beforeFiles = @(Get-ChildItem $src).Count
@@ -192,11 +192,11 @@ $fl = if ($wiz) { [string](Find-Id $wiz "NewProject.File").GetCurrentPropertyVal
 Check "New project from this file opens the wizard named after the drawing" ($null -ne $wiz -and $nm -eq "plan" -and $fl -eq "plan") "name=[$nm] file=[$fl]"
 Shot $wiz "e6-new-from-file-wizard"
 Invoke-El (Find-Id $wiz "NewProject.Cancel") | Out-Null
-Check "cancelling the wizard closes it and creates nothing" ((Wait-Until { $null -eq (Get-Win $app.Id "New project" 1000) } 10000) -and @(Get-ChildItem $projects | Where-Object { $_.Extension -eq ".osp" }).Count -eq 1) (($projects | Get-ChildItem | ForEach-Object Name) -join ",")
+Check "cancelling the wizard closes it and creates nothing" ((Wait-Until { $null -eq (Get-Win $app.Id "New project" 1000) } 10000) -and @(Get-ChildItem $projects | Where-Object { $_.Extension -eq ".acly" }).Count -eq 1) (($projects | Get-ChildItem | ForEach-Object Name) -join ",")
 Check "no file appeared beside the DXF" (@(Get-ChildItem $src).Count -eq $beforeFiles)
 $h2 = Start-Process -FilePath $CadExe -ArgumentList @("`"$legacy`"") -PassThru
 Wait-Until { $h2.HasExited } 20000 | Out-Null
-Check "MynaCAD with an .osp handed over and exited" ($h2.HasExited)
+Check "MynaCAD with an .acly handed over and exited" ($h2.HasExited)
 Check "MynaCAD did not open the project itself (one MynaCAD, the managed one)" ((Count-Proc "ODraft.WinUi") -eq 1)
 
 "== E7. close both"

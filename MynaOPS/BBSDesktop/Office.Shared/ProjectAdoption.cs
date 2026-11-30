@@ -17,7 +17,7 @@ public sealed record AdoptionProposal(ProjectConfig Config, IReadOnlyList<string
 public sealed record AdoptionResult(ConfigWritten Written, string Backup);
 
 /// <summary>
-/// Adopting an existing project file (docs/ops-first-workflow.md section 4.5): a <c>.osp</c> without <c>config.schema</c> (a MynaCAD project, or one
+/// Adopting an existing project file (docs/ops-first-workflow.md section 4.5): a <c>.acly</c> without <c>config.schema</c> (a MynaCAD project, or one
 /// MynaOps edited before) gets its configuration written by MynaOps. Nothing is written before <see cref="Adopt"/>; adopting makes a <c>manual</c>
 /// backup first, writes only <c>config.*</c> keys (never a drawing table) and so leaves the <c>drawing</c> rows byte for byte as they were.
 /// </summary>

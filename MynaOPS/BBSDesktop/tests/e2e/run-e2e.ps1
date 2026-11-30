@@ -1,7 +1,7 @@
 # Build MynaOps to $OutDir (if needed) and run UIA e2e scripts.
 param(
   [string]$OutDir = "$env:TEMP\ocoreop",
-  [string]$Osp = (Resolve-Path "$PSScriptRoot\..\..\Office.Shared.Tests\Fixtures\small.osp").Path,
+  [string]$Osp = (Resolve-Path "$PSScriptRoot\..\..\Office.Shared.Tests\Fixtures\small.acly").Path,
   [switch]$SkipBuild
 )
 $ErrorActionPreference = "Stop"

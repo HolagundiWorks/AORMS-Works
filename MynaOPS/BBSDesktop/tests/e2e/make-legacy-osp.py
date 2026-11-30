@@ -1,5 +1,5 @@
 # Makes a small project file the way MynaCAD leaves one before the Ops-first workflow: a drawing, take-off rows, a take-off header with levels,
-# a config.proposal (MynaCAD's local key) and no config.* keys. Used by uia-ops-first.ps1 to drive the Adopt page. Usage: python -I make-legacy-osp.py <out.osp>
+# a config.proposal (MynaCAD's local key) and no config.* keys. Used by uia-ops-first.ps1 to drive the Adopt page. Usage: python -I make-legacy-osp.py <out.acly>
 import hashlib
 import json
 import sqlite3

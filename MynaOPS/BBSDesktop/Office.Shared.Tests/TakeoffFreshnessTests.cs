@@ -70,8 +70,8 @@ public sealed class TakeoffFreshnessTests : OpsFirstTestBase
     [Fact]
     public void A_file_mynacad_wrote_reads_as_recorded_after_its_drawing()
     {
-        var path = Path.Combine(Dir, "small.osp");
-        File.Copy(Path.Combine(AppContext.BaseDirectory, "Fixtures", "small.osp"), path);   // written by aad-odp (MynaCAD)
+        var path = Path.Combine(Dir, "small.acly");
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "Fixtures", "small.acly"), path);   // written by aad-odp (MynaCAD)
         using var odp = OdpFile.Open(path);
         var f = Assert.Single(TakeoffFreshness.Of(odp));
         Assert.Equal(1, f.DrawingSaved);

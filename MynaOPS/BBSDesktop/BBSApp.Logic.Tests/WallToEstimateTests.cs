@@ -83,7 +83,7 @@ public sealed class WallToEstimateTests : IDisposable
 
     string NewProject()
     {
-        var path = Path.Combine(_dir, "House.osp");
+        var path = Path.Combine(_dir, "House.acly");
         using (OdpFile.Create(path, "House")) { }
         _store.FilePath = path;
         return path;

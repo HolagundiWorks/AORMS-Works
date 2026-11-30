@@ -31,7 +31,7 @@ public abstract class OpsFirstTestBase : IDisposable
     }
 
     /// <summary>A project file with a drawing and a few take-off rows (what MynaCAD would have recorded).</summary>
-    protected string Project(string name = "House.osp", string drawing = "one")
+    protected string Project(string name = "House.acly", string drawing = "one")
     {
         var path = Path.Combine(Dir, name);
         using var odp = OdpFile.Create(path, Path.GetFileNameWithoutExtension(name));
@@ -156,7 +156,7 @@ public sealed class ProjectLeaseTests : OpsFirstTestBase
         Assert.Null(ProjectLease.ParseBody("[1,2]"));
         Assert.Null(ProjectLease.ParseBody("{\"pid\":-3}"));
         Assert.Null(ProjectLease.ParseBody("{\"pid\":\"x\"}"));
-        Assert.Equal(7, ProjectLease.ParseBody("{\"app\":\"cad\",\"pid\":7,\"started_utc\":\"2026-11-15T10:00:00Z\",\"project\":\"C:\\\\a.osp\"}")?.Pid);
+        Assert.Equal(7, ProjectLease.ParseBody("{\"app\":\"cad\",\"pid\":7,\"started_utc\":\"2026-11-15T10:00:00Z\",\"project\":\"C:\\\\a.acly\"}")?.Pid);
     }
 
     [Fact]

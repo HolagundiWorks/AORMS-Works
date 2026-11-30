@@ -8,7 +8,7 @@ using System.Text.Json.Nodes;
 
 namespace Office.Shared;
 
-// The project configuration kept in the .osp (meta.config.*): the contract between MynaOps (the only writer) and MynaCAD (reads and applies it).
+// The project configuration kept in the .acly (meta.config.*): the contract between MynaOps (the only writer) and MynaCAD (reads and applies it).
 // This is the .NET side of aad_odp::config (MynaCAD's Rust crate): the same keys, the same rules, tested against the same JSON fixtures
 // (Office.Shared.Tests/Fixtures/config). Spec: docs/ops-first-workflow.md sections 4.1 to 4.5; file layout: docs/PROJECT-FILE.md.
 //

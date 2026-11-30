@@ -11,7 +11,7 @@ public sealed record LevelSpec(string Name, string Code, double ElevationMm, dou
 /// <summary>What the create-project wizard collects (docs/ops-first-workflow.md section 1.2).</summary>
 public sealed class NewProjectRequest
 {
-    /// <summary>The folder of the new <c>.osp</c> and its file name (with or without the extension).</summary>
+    /// <summary>The folder of the new <c>.acly</c> and its file name (with or without the extension).</summary>
     public string Folder { get; set; } = "";
     public string FileName { get; set; } = "";
 

@@ -98,7 +98,7 @@ public sealed class ConfigPublishTests : OpsFirstTestBase
     [Fact]
     public void A_file_without_configuration_is_not_written()
     {
-        var p = Project("Legacy.osp");
+        var p = Project("Legacy.acly");
         using var odp = OdpFile.Open(p);
         var rev = odp.Revision();
         Assert.Null(ConfigPublisher.Publish(odp, Details(), new[] { new StoreLevel("A", 3000, 150, 450) }));

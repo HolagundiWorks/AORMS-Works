@@ -21,7 +21,7 @@ public sealed class ProjectDatabaseTests : IDisposable
 
     static readonly Func<string, OpenElsewhereResult> NotOpen = _ => OpenElsewhereResult.No;
 
-    string Project(string name = "House.osp", int rows = 3, string drawing = "one")
+    string Project(string name = "House.acly", int rows = 3, string drawing = "one")
     {
         var path = Path.Combine(_dir, name);
         using var odp = OdpFile.Create(path, Path.GetFileNameWithoutExtension(name));
@@ -56,7 +56,7 @@ public sealed class ProjectDatabaseTests : IDisposable
     [Fact]
     public void Info_refuses_a_file_that_is_not_a_project()
     {
-        var path = Path.Combine(_dir, "notes.osp");
+        var path = Path.Combine(_dir, "notes.acly");
         File.WriteAllText(path, "hello");
         Assert.Throws<InvalidDataException>(() => ProjectDatabase.Info(path));
     }
@@ -89,7 +89,7 @@ public sealed class ProjectDatabaseTests : IDisposable
     {
         var path = Project();
         var backup = ProjectDatabase.Backup(path);
-        Func<string, OpenElsewhereResult> open = _ => new OpenElsewhereResult(true, "MynaCAD (House.osp)");
+        Func<string, OpenElsewhereResult> open = _ => new OpenElsewhereResult(true, "MynaCAD (House.acly)");
         var c = Assert.Throws<InvalidOperationException>(() => ProjectDatabase.Compact(path, open));
         Assert.Contains("MynaCAD", c.Message);
         Assert.Throws<InvalidOperationException>(() => ProjectDatabase.Restore(path, backup, open));
@@ -118,7 +118,7 @@ public sealed class ProjectDatabaseTests : IDisposable
         File.WriteAllText(pointer, "{\"format\":\"studio-active-project\",\"version\":1,\"project\":\"" + path.Replace("\\", "\\\\") + "\"}");
         Assert.False(ProjectDatabase.OpenElsewhere(path).IsOpen);
         Assert.True(ProjectDatabase.SamePath(path, path.ToUpperInvariant()));
-        Assert.False(ProjectDatabase.SamePath(path, Path.Combine(_dir, "Other.osp")));
+        Assert.False(ProjectDatabase.SamePath(path, Path.Combine(_dir, "Other.acly")));
         Assert.False(ProjectDatabase.SamePath(null, path));
     }
 
@@ -127,11 +127,11 @@ public sealed class ProjectDatabaseTests : IDisposable
     {
         var path = Project();
         var made = ProjectDatabase.Backup(path, nowUtc: new DateTime(2026, 11, 11, 9, 30, 5, DateTimeKind.Utc));
-        Assert.Equal(Path.Combine(_dir, "House.backups", "House 20261111T093005Z manual.osp"), made);
+        Assert.Equal(Path.Combine(_dir, "House.backups", "House 20261111T093005Z manual.acly"), made);
         Assert.Equal("one", DrawingText(made));
         // a second one in the same second gets a counter instead of replacing the first
         var again = ProjectDatabase.Backup(path, nowUtc: new DateTime(2026, 11, 11, 9, 30, 5, DateTimeKind.Utc));
-        Assert.EndsWith("manual-2.osp", again);
+        Assert.EndsWith("manual-2.acly", again);
         Assert.Equal(2, ProjectDatabase.ListBackups(path).Count);
         Assert.Empty(Directory.GetFiles(Path.Combine(_dir, "House.backups"), "*tmp*"));
     }
@@ -144,26 +144,26 @@ public sealed class ProjectDatabaseTests : IDisposable
         ProjectDatabase.Backup(path, "save", new DateTime(2026, 11, 10, 8, 0, 0, DateTimeKind.Utc));
         ProjectDatabase.Backup(path, nowUtc: new DateTime(2026, 11, 11, 8, 0, 0, DateTimeKind.Utc));
         File.WriteAllText(Path.Combine(folder, "notes.txt"), "keep me");
-        File.WriteAllText(Path.Combine(folder, "Other 20261111T080000Z save.osp"), "not ours");
-        File.WriteAllText(Path.Combine(folder, "House latest.osp"), "no stamp");
+        File.WriteAllText(Path.Combine(folder, "Other 20261111T080000Z save.acly"), "not ours");
+        File.WriteAllText(Path.Combine(folder, "House latest.acly"), "no stamp");
         var list = ProjectDatabase.ListBackups(path);
         Assert.Equal(new[] { "manual", "save" }, list.Select(b => b.Reason).ToArray());
         Assert.Equal(new DateTime(2026, 11, 11, 8, 0, 0, DateTimeKind.Utc), list[0].WhenUtc);
     }
 
     [Theory]
-    [InlineData("House 20261110T174455Z save.osp", "20261110T174455Z", "save")]
-    [InlineData("House 20261110T174455Z before-restore.osp", "20261110T174455Z", "before-restore")]
-    [InlineData("House 20261110T174455Z.osp", "20261110T174455Z", "")]
+    [InlineData("House 20261110T174455Z save.acly", "20261110T174455Z", "save")]
+    [InlineData("House 20261110T174455Z before-restore.acly", "20261110T174455Z", "before-restore")]
+    [InlineData("House 20261110T174455Z.acly", "20261110T174455Z", "")]
     public void Backup_names_parse_like_MynaCADs(string name, string stamp, string reason)
     {
         Assert.Equal((stamp, reason), ProjectDatabase.ParseBackupName("House", name));
     }
 
     [Theory]
-    [InlineData("House 2026-11-10 save.osp")]
-    [InlineData("Houses 20261110T174455Z save.osp")]
-    [InlineData("House 20261110T174455Z save.osp.bak")]
+    [InlineData("House 2026-11-10 save.acly")]
+    [InlineData("Houses 20261110T174455Z save.acly")]
+    [InlineData("House 20261110T174455Z save.acly.bak")]
     public void Other_names_are_not_backups(string name)
     {
         Assert.Null(ProjectDatabase.ParseBackupName("House", name));
@@ -180,7 +180,7 @@ public sealed class ProjectDatabaseTests : IDisposable
         Assert.Equal("first", DrawingText(path));
         Assert.NotNull(kept);
         Assert.Equal("second", DrawingText(kept!));
-        Assert.EndsWith("before-restore.osp", kept);
+        Assert.EndsWith("before-restore.acly", kept);
         Assert.False(File.Exists(path + "-wal"));
         Assert.Empty(Directory.GetFiles(_dir, "*tmp*"));
         Assert.Empty(ProjectDatabase.IntegrityCheck(path));
@@ -190,7 +190,7 @@ public sealed class ProjectDatabaseTests : IDisposable
     public void Restore_accepts_only_a_backup_of_this_file()
     {
         var path = Project();
-        var stranger = Project("Other.osp");
+        var stranger = Project("Other.acly");
         Assert.Throws<InvalidOperationException>(() => ProjectDatabase.Restore(path, stranger, NotOpen));
     }
 }

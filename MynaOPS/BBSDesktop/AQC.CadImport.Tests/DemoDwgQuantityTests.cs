@@ -8,7 +8,7 @@ using Xunit.Abstractions;
 
 namespace AQC.CadImport.Tests;
 
-/// <summary>Headless CoreOp import plan for a DEMO take-off .osp (set <c>DEMO_OSP_PATH</c>).</summary>
+/// <summary>Headless CoreOp import plan for a DEMO take-off .acly (set <c>DEMO_OSP_PATH</c>).</summary>
 public sealed class DemoDwgQuantityTests(ITestOutputHelper log)
 {
     static List<TakeoffRecord> RecordsFromOsp(string path)

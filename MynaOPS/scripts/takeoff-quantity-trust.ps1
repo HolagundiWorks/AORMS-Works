@@ -3,7 +3,7 @@
 # through take-off records → CadImport assertions.
 #
 # Depends on QuantityTrustTests (MynaOps PR #26).
-# Full product E2E (WinUI Draft → .osp → CoreOp Take-off page + PDF)
+# Full product E2E (WinUI Draft → .acly → CoreOp Take-off page + PDF)
 # is in the OSAS store runbook docs/takeoff-e2e-runbook.md — not automated here.
 #
 # Usage (from repo root):
@@ -35,7 +35,7 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 Write-Host ""
 Write-Host "CoreOp quantity-trust harness done."
 Write-Host "Still needs a Windows GUI machine (takeoff-e2e-runbook.md):"
-Write-Host "  - Draft WinUI measure → Record in project file (.osp)"
+Write-Host "  - Draft WinUI measure → Record in project file (.acly)"
 Write-Host "  - CoreOp Take-off Read + Fetch annotated PDF + report embed"
 Write-Host "  - QS audit of expected_face_m2 (32.67) on a real project"
 Write-Host "  - Signing / clean install"

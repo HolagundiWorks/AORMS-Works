@@ -34,6 +34,14 @@
             </uap:SupportedFileTypes>
           </uap:FileTypeAssociation>
         </uap:Extension>
+        <uap:Extension Category="windows.fileTypeAssociation">
+          <uap:FileTypeAssociation Name="aclaysproject">
+            <uap:DisplayName>ACLAYS project</uap:DisplayName>
+            <uap:SupportedFileTypes>
+              <uap:FileType>.acly</uap:FileType>
+            </uap:SupportedFileTypes>
+          </uap:FileTypeAssociation>
+        </uap:Extension>
       </Extensions>
     </Application>
   </Applications>

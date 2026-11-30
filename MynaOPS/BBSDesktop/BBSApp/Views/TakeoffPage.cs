@@ -15,7 +15,7 @@ using WinRT.Interop;
 namespace BBSApp.Views;
 
 /// <summary>
-/// Take-off. Drawings and PDFs are measured in MynaCAD, which records the take-off in the project file (<c>.osp</c>) that MynaOps has open too.
+/// Take-off. Drawings and PDFs are measured in MynaCAD, which records the take-off in the project file (<c>.acly</c>) that MynaOps has open too.
 /// This page lists the drawings recorded there, reads one drawing's take-off into the same import preview as
 /// File > Import from CAD (nothing is written before the user accepts), and fetches the annotated drawing PDF MynaCAD generated.
 /// </summary>
@@ -183,7 +183,7 @@ public sealed class TakeoffPage : Page
     {
         var p = ProjectFile;
         _file.Text = p is null
-            ? "No project is open. Use File > Open to open a project file (.osp), or open MynaCAD's project, to read a take-off."
+            ? "No project is open. Use File > Open to open a project file (.acly), or open MynaCAD's project, to read a take-off."
             : File.Exists(p) ? SyncNote() + "Reading the take-off from " + p + ". A take-off MynaCAD records appears here at once. Use Reload list after MynaCAD records again." : p + " does not exist yet: record the take-off in MynaCAD, then Reload list.";
         UpdateButtons();
     }
@@ -255,7 +255,7 @@ public sealed class TakeoffPage : Page
     async Task SyncTakeoffAsync()
     {
         var path = ProjectFile;
-        if (path is null || !File.Exists(path)) { _status.Text = "Open a project file (.osp) to sync take-off from MynaCAD."; return; }
+        if (path is null || !File.Exists(path)) { _status.Text = "Open a project file (.acly) to sync take-off from MynaCAD."; return; }
         await ServedProject.PollAsync(path);
         await RefreshAsync(quiet: false, force: true);
     }

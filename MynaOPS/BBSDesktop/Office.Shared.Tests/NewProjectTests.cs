@@ -28,7 +28,7 @@ public sealed class NewProjectTests : OpsFirstTestBase
     {
         var r = Request();
         var made = NewProjectBuilder.Create(r);
-        Assert.Equal(Path.Combine(Dir, "Hospet House.osp"), made.Path);
+        Assert.Equal(Path.Combine(Dir, "Hospet House.acly"), made.Path);
         Assert.True(OdpFile.LooksLikeOdp(made.Path));
         Assert.Equal(1UL, made.Written.Rev);
         Assert.Equal(1, made.Written.Revision);                           // OdpFile.Create is revision 0; the configuration is one revision
@@ -106,7 +106,7 @@ public sealed class NewProjectTests : OpsFirstTestBase
         Assert.Contains(NewProjectBuilder.Problems(r), s => s.Contains("used twice"));
         r = Request(); r.Levels = new[] { new LevelSpec("A", "", double.NaN, 3000) };
         Assert.NotEmpty(NewProjectBuilder.Problems(r));
-        Assert.Empty(Directory.GetFiles(Dir, "*.osp"));
+        Assert.Empty(Directory.GetFiles(Dir, "*.acly"));
     }
 
     [Fact]
@@ -121,10 +121,10 @@ public sealed class NewProjectTests : OpsFirstTestBase
     [Fact]
     public void The_extension_is_added_once()
     {
-        var r = Request("Plan.osp");
-        Assert.Equal(Path.Combine(Dir, "Plan.osp"), NewProjectBuilder.PathOf(r));
+        var r = Request("Plan.acly");
+        Assert.Equal(Path.Combine(Dir, "Plan.acly"), NewProjectBuilder.PathOf(r));
         r.FileName = "Plan";
-        Assert.Equal(Path.Combine(Dir, "Plan.osp"), NewProjectBuilder.PathOf(r));
+        Assert.Equal(Path.Combine(Dir, "Plan.acly"), NewProjectBuilder.PathOf(r));
     }
 
     [Fact]
@@ -146,14 +146,14 @@ public sealed class RecentProjectsTests : OpsFirstTestBase
     {
         var r = new RecentProjects(Path.Combine(Dir, "recent.json"));
         Assert.Empty(r.Read());
-        for (var i = 0; i < 12; i++) r.Add(Path.Combine(Dir, $"p{i}.osp"));
+        for (var i = 0; i < 12; i++) r.Add(Path.Combine(Dir, $"p{i}.acly"));
         r.Add(Path.Combine(Dir, "P5.OSP"));
         var list = r.Read();
         Assert.Equal(RecentProjects.Max, list.Count);
         Assert.Equal(Path.Combine(Dir, "P5.OSP"), list[0]);
-        Assert.Equal(1, list.Count(p => p.EndsWith("p5.osp", StringComparison.OrdinalIgnoreCase)));
-        r.Remove(Path.Combine(Dir, "p11.osp"));
-        Assert.DoesNotContain(r.Read(), p => p.EndsWith("p11.osp"));
+        Assert.Equal(1, list.Count(p => p.EndsWith("p5.acly", StringComparison.OrdinalIgnoreCase)));
+        r.Remove(Path.Combine(Dir, "p11.acly"));
+        Assert.DoesNotContain(r.Read(), p => p.EndsWith("p11.acly"));
     }
 
     [Fact]
@@ -162,7 +162,7 @@ public sealed class RecentProjectsTests : OpsFirstTestBase
         var f = Path.Combine(Dir, "recent.json");
         File.WriteAllText(f, "{ nope");
         Assert.Empty(new RecentProjects(f).Read());
-        File.WriteAllText(f, "{\"projects\":[1,null,\"relative.osp\"]}");
+        File.WriteAllText(f, "{\"projects\":[1,null,\"relative.acly\"]}");
         Assert.Empty(new RecentProjects(f).Read());
     }
 }

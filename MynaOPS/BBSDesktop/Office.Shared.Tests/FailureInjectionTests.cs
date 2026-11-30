@@ -33,7 +33,7 @@ public sealed class FailureInjectionTests : OpsFirstTestBase
 
     string Good()
     {
-        var path = Project("House.osp", drawing: "drawing v1");
+        var path = Project("House.acly", drawing: "drawing v1");
         using (var odp = OdpFile.Open(path)) odp.SetProjectDoc("{\"name\":\"good\"}");
         using var db = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = path, Pooling = false }.ToString());
         db.Open();
@@ -103,7 +103,7 @@ public sealed class FailureInjectionTests : OpsFirstTestBase
     {
         var path = Good();
         var before = Read(path);
-        var target = Path.Combine(Dir, "Copy.osp");
+        var target = Path.Combine(Dir, "Copy.acly");
 
         KillAt("save-as", path, target);
 

@@ -216,7 +216,7 @@ public sealed class SmartBlockTests
         }
     }
 
-    /// <summary><c>Fixtures/details.osp</c> was saved by MynaCAD's host (a beam, a column and a slab placed, the beam's bars then changed).</summary>
+    /// <summary><c>Fixtures/details.acly</c> was saved by MynaCAD's host (a beam, a column and a slab placed, the beam's bars then changed).</summary>
     [Fact]
     public void The_details_O_Draft_recorded_are_read_and_drawn()
     {
@@ -224,8 +224,8 @@ public sealed class SmartBlockTests
         Directory.CreateDirectory(dir);
         try
         {
-            var path = Path.Combine(dir, "details.osp");
-            File.Copy(Path.Combine(AppContext.BaseDirectory, "Fixtures", "details.osp"), path);
+            var path = Path.Combine(dir, "details.acly");
+            File.Copy(Path.Combine(AppContext.BaseDirectory, "Fixtures", "details.acly"), path);
             using var odp = OdpFile.Open(path);
             var all = odp.Details();
             Assert.Equal(["beams", "columns", "slabs"], all.Select(d => d.Kind).Order().ToArray());

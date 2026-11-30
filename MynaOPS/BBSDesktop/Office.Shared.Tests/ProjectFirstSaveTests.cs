@@ -15,7 +15,7 @@ public sealed class ProjectFirstSaveTests : OpsFirstTestBase
     [Fact]
     public void A_new_name_gets_a_new_project_file()
     {
-        var target = Path.Combine(Dir, "New.osp");
+        var target = Path.Combine(Dir, "New.acly");
         var r = ProjectFirstSave.Write(target, "New", "{\"name\":\"new\"}", NobodyHasIt);
         Assert.Null(r.ReplacedBackup);
         using var odp = OdpFile.Open(target);
@@ -28,7 +28,7 @@ public sealed class ProjectFirstSaveTests : OpsFirstTestBase
     [Fact]
     public void An_existing_project_is_backed_up_and_replaced_never_written_into()
     {
-        var target = Project("Other.osp", drawing: "theirs");       // someone else's project with a drawing and take-off
+        var target = Project("Other.acly", drawing: "theirs");       // someone else's project with a drawing and take-off
         string otherId;
         using (var other = OdpFile.Open(target)) { other.SetProjectDoc("{\"name\":\"theirs\"}"); otherId = other.Meta().ProjectId; }
 
@@ -52,7 +52,7 @@ public sealed class ProjectFirstSaveTests : OpsFirstTestBase
     [Fact]
     public void An_existing_file_open_elsewhere_is_refused_and_untouched()
     {
-        var target = Project("Other.osp");
+        var target = Project("Other.acly");
         var ex = Assert.Throws<ProjectSaveException>(() => ProjectFirstSave.Write(target, "Mine", "{}", _ => new OpenElsewhereResult(true, "MynaCAD")));
         Assert.Equal(SavePart.File, ex.Part);
         using var still = OdpFile.Open(target);
@@ -64,7 +64,7 @@ public sealed class ProjectFirstSaveTests : OpsFirstTestBase
     [Fact]
     public void A_document_that_is_not_json_leaves_the_existing_file()
     {
-        var target = Project("Other.osp");
+        var target = Project("Other.acly");
         var ex = Assert.Throws<ProjectSaveException>(() => ProjectFirstSave.Write(target, "Mine", "{nope", NobodyHasIt));
         Assert.Equal(SavePart.Document, ex.Part);
         using var still = OdpFile.Open(target);

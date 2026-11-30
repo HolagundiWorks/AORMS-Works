@@ -1,4 +1,4 @@
-# Launch MynaCAD WinUI with a .osp on the command line (shared project file smoke).
+# Launch MynaCAD WinUI with a .acly on the command line (shared project file smoke).
 param(
   [Parameter(Mandatory = $true)][string]$Exe,
   [Parameter(Mandatory = $true)][string]$Osp

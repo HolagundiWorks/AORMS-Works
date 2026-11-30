@@ -24,7 +24,7 @@ public partial class App : Application
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
         Services.RateBookStore.Current.EnsureLoaded();
-        // MynaOps opens the shared .osp itself; it needs no launcher, no sign-in and no MynaHub.
+        // MynaOps opens the shared .acly itself; it needs no launcher, no sign-in and no MynaHub.
         MainWindow = new MainWindow();
         MainWindow.Activate();
         // The pointer file MynaCAD used to write is gone (docs/ops-first-workflow.md 16.6); a stale one is removed.

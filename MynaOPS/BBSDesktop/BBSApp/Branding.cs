@@ -40,8 +40,8 @@ public static class Branding
     public const string PreviousAppDataFolder = "AQCCore";
     public const string LegacyAppDataFolder = "BOQCore";
 
-    public const string ProjectFileFilter = "Myna Suite project";
-    public const string ProjectExtension = ".osp";
+    public const string ProjectFileFilter = "ACLAYS project";
+    public const string ProjectExtension = Office.Shared.OdpFile.Extension;   // ".acly"
 
     public static string WindowTitle(string? projectName = null, bool dirty = false)
     {

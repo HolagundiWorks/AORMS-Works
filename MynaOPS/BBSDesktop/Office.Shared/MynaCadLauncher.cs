@@ -127,7 +127,7 @@ public sealed record CadLaunchResult(CadLaunch Outcome, string Message, int Pid 
 
 /// <summary>
 /// MynaOps starts MynaCAD with a project (docs/ops-first-workflow.md section 2.1) and brings a running one to the front. The command line is
-/// <c>ODraft.WinUi.exe --managed --project "&lt;.osp&gt;" --ops-pid &lt;pid&gt; [--import "&lt;file&gt;"] [--control &lt;port&gt;]</c>. Nothing secret is passed.
+/// <c>ODraft.WinUi.exe --managed --project "&lt;.acly&gt;" --ops-pid &lt;pid&gt; [--import "&lt;file&gt;"] [--control &lt;port&gt;]</c>. Nothing secret is passed.
 /// </summary>
 public sealed class MynaCadLauncher
 {
@@ -140,7 +140,7 @@ public sealed class MynaCadLauncher
         if (string.IsNullOrWhiteSpace(project) || !Path.IsPathRooted(project) || project.IndexOf('\0') >= 0)
             throw new ArgumentException("The project is an absolute path.", nameof(project));
         if (!project.EndsWith(OdpFile.Extension, StringComparison.OrdinalIgnoreCase))
-            throw new ArgumentException("MynaCAD opens a project file (.osp), never a drawing.", nameof(project));
+            throw new ArgumentException("MynaCAD opens a project file (.acly), never a drawing.", nameof(project));
         if (opsPid <= 0) throw new ArgumentOutOfRangeException(nameof(opsPid));
         var args = new List<string> { "--managed", "--project", Path.GetFullPath(project), "--ops-pid", opsPid.ToString(System.Globalization.CultureInfo.InvariantCulture) };
         if (import is not null)

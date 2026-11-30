@@ -117,7 +117,7 @@ Invoke-El (Find-Id $wiz "NewProject.Next") | Out-Null   # Review
 $review = Text-Of (Find-Id $wiz "NewProject.Review")
 Check "review page names the project and its levels" ($review -like "*UIA House*" -and $review -like "*Ground Floor*") $review
 Shot $wiz "04-wizard-review"
-$osp = Join-Path $projects "UIA House.osp"
+$osp = Join-Path $projects "UIA House.acly"
 Invoke-El (Find-Id $wiz "NewProject.Create") | Out-Null
 Check "project file created" (Wait-Until { Test-Path -LiteralPath $osp })
 Check "wizard window closed" (Wait-Until { $null -eq (Get-Win $app.Id "New project" 500) } 5000)
@@ -190,7 +190,7 @@ Check "Close both: MynaOps exited" (Wait-Until { $app.HasExited } 20000)
 Check "Close both: holder cleared and lease released" (@(Get-ChildItem $leases -Filter *.lock -ErrorAction SilentlyContinue).Count -eq 0 -and (Sql $osp "select count(*) from meta where key='session.holder'") -eq "0")
 
 "== 9. adopt a legacy project"
-$legacy = Join-Path $projects "Legacy.osp"
+$legacy = Join-Path $projects "Legacy.acly"
 python -I (Join-Path $PSScriptRoot "make-legacy-osp.py") $legacy
 $before = Sql $legacy "select sha256 from drawing"
 $bytesBefore = Sql $legacy "select hex(bytes) from drawing"
@@ -205,7 +205,7 @@ Invoke-El (Find-Id $ad "Adopt.Adopt") | Out-Null
 Check "config written" (Wait-Until { (Sql $legacy "select count(*) from meta where key='config.schema'") -eq "1" })
 Check "drawing row hash unchanged" ((Sql $legacy "select sha256 from drawing") -eq $before)
 Check "drawing bytes unchanged" ((Sql $legacy "select hex(bytes) from drawing") -eq $bytesBefore)
-$backups = @(Get-ChildItem (Join-Path $projects "Legacy.backups") -Filter "* manual.osp" -ErrorAction SilentlyContinue)
+$backups = @(Get-ChildItem (Join-Path $projects "Legacy.backups") -Filter "* manual.acly" -ErrorAction SilentlyContinue)
 Check "a manual backup was made first" ($backups.Count -eq 1) ($backups | ForEach-Object Name)
 Check "level ids of the drawing are kept (cid 3 is Ground)" ((Sql $legacy "select json_extract(value,'$.items[0].cid') from meta where key='config.levels'") -eq "3")
 $win2 = Get-Win $app2.Id "*Legacy*"

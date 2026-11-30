@@ -5,7 +5,7 @@ using Aqc.CadImport;
 
 namespace BBSApp.Services.Odp;
 
-/// <summary>Where the take-off is read from: a project file (<c>.osp</c>), the one MynaCAD records into.</summary>
+/// <summary>Where the take-off is read from: a project file (<c>.acly</c>), the one MynaCAD records into.</summary>
 public abstract record TakeoffSource
 {
     /// <summary>A project file, read directly. There is no server.</summary>

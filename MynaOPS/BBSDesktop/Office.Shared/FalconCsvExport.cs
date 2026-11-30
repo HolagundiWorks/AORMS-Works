@@ -20,7 +20,7 @@ public sealed class FalconCsvException : Exception
 
 /// <summary>
 /// The MynaOps CSV for MynaHub (contract v1, <c>osas-falcon-csv/1</c>): meta, estimate, measured, takeoff and total rows in one RFC 4180 file.
-/// Pure: it takes the project's estimate lines, bills and the <c>.osp</c> take-off rows and returns the bytes; the page only picks a file.
+/// Pure: it takes the project's estimate lines, bills and the <c>.acly</c> take-off rows and returns the bytes; the page only picks a file.
 /// </summary>
 public static class FalconCsvExport
 {
@@ -157,7 +157,7 @@ public static class FalconCsvExport
     public static (OdpMeta Meta, List<OdpTakeoffRow> Rows) ReadOsp(string? ospPath)
     {
         if (string.IsNullOrWhiteSpace(ospPath) || !File.Exists(ospPath))
-            throw new FalconCsvException("This project has no project file (.osp). Open or link the .osp that MynaCAD records into, then export again.");
+            throw new FalconCsvException("This project has no project file (.acly). Open or link the .acly that MynaCAD records into, then export again.");
         try
         {
             using var osp = OdpFile.Open(ospPath);

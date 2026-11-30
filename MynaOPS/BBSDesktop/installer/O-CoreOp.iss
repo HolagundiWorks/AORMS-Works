@@ -68,15 +68,16 @@ Source: "{#CadPayload}\*"; DestDir: "{localappdata}\Programs\O-Draft"; Flags: ig
 #endif
 
 [Registry]
-; The Myna Suite project file (.osp) opens in MynaOps only (docs/ops-first-workflow.md 16.2): MynaOps is the front door, MynaCAD is started from it.
-; Written without createvalueifdoesntexist so an upgrade replaces what an earlier install left (the default verb used to be "Open in MynaCAD").
-Root: HKCU; Subkey: "Software\Classes\.osp"; ValueType: string; ValueName: ""; ValueData: "OSAS.Project"
-Root: HKCU; Subkey: "Software\Classes\OSAS.Project"; ValueType: string; ValueName: ""; ValueData: "Myna Suite project"
-Root: HKCU; Subkey: "Software\Classes\OSAS.Project\shell"; ValueType: string; ValueName: ""; ValueData: "open"
-Root: HKCU; Subkey: "Software\Classes\OSAS.Project\shell\open"; ValueType: string; ValueName: ""; ValueData: "Open"; Flags: uninsdeletekey
-Root: HKCU; Subkey: "Software\Classes\OSAS.Project\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""
-; The verb of earlier installs ("Open in MynaOps") is now the default verb above; remove the duplicate.
-Root: HKCU; Subkey: "Software\Classes\OSAS.Project\shell\ocoreop"; Flags: deletekey dontcreatekey
+; The ACLAYS project file (.acly) opens in ACLAYS (MynaOps' shell is the front door; ACLAYS docs/ACLY-PROJECT-FILE.md). Written without
+; createvalueifdoesntexist so an upgrade replaces what an earlier install left.
+Root: HKCU; Subkey: "Software\Classes\.acly"; ValueType: string; ValueName: ""; ValueData: "ACLAYS.Project"; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Classes\ACLAYS.Project"; ValueType: string; ValueName: ""; ValueData: "ACLAYS project"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\ACLAYS.Project\shell"; ValueType: string; ValueName: ""; ValueData: "open"
+Root: HKCU; Subkey: "Software\Classes\ACLAYS.Project\shell\open"; ValueType: string; ValueName: ""; ValueData: "Open"
+Root: HKCU; Subkey: "Software\Classes\ACLAYS.Project\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""
+; .osp is no longer a project file (it is imported from File > Open): remove the association earlier installs made. Only this installer wrote these keys.
+Root: HKCU; Subkey: "Software\Classes\.acly"; Flags: deletekey dontcreatekey
+Root: HKCU; Subkey: "Software\Classes\OSAS.Project"; Flags: deletekey dontcreatekey
 
 [Icons]
 Name: "{group}\{#MyBundleName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"

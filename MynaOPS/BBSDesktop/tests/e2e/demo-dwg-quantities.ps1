@@ -1,7 +1,7 @@
-﻿# DEMO.dwg → MynaCAD take-off → shared .osp → CoreOp import plan (headless).
+﻿# DEMO.dwg → MynaCAD take-off → shared .acly → CoreOp import plan (headless).
 param(
   [string]$Dwg = "$env:USERPROFILE\OneDrive\Documents\OSAS TEST\DEMO.dwg",
-  [string]$Osp = "$env:TEMP\demo-dwg.osp",
+  [string]$Osp = "$env:TEMP\demo-dwg.acly",
   [string]$ODraftRoot = "D:\Work Development\Repos\MynaCAD",
   [switch]$LaunchApps
 )

@@ -66,7 +66,7 @@ public sealed class SampleMembersTests : IDisposable
     [Fact]
     public void A_mynacad_file_without_a_mynaops_record_opens_without_samples()
     {
-        var path = Path.Combine(_dir, "FromCad.osp");
+        var path = Path.Combine(_dir, "FromCad.acly");
         using (var odp = OdpFile.Create(path, "FromCad")) odp.SetDrawing("a.dxf", "dxf", System.Text.Encoding.UTF8.GetBytes("0\nEOF\n"));
         _store.Reset();                                    // the start state, with samples
         Assert.True(ProjectFiles.OpenInto(_store, path, out var error), error);

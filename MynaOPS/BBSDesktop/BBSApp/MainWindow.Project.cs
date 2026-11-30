@@ -138,7 +138,8 @@ public sealed partial class MainWindow
     internal async Task OpenProjectDialogAsync()
     {
         var picker = new Windows.Storage.Pickers.FileOpenPicker { ViewMode = Windows.Storage.Pickers.PickerViewMode.List, SuggestedStartLocation = Windows.Storage.Pickers.PickerLocationId.DocumentsLibrary };
-        picker.FileTypeFilter.Add(".osp");
+        picker.FileTypeFilter.Add(OdpFile.Extension);
+        picker.FileTypeFilter.Add(OdpFile.LegacyExtension);      // a project from before ACLAYS: imported as a .acly copy
         WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(this));
         var file = await picker.PickSingleFileAsync();
         if (file is not null) await OpenProjectFileAsync(file.Path);
@@ -236,14 +237,60 @@ public sealed partial class MainWindow
     }
 
     /// <summary>
-    /// Make a project file the open project. A <c>.osp</c> is taken under MynaOps' lease first; one without a configuration goes through the Adopt
+    /// Make a project file the open project. A <c>.acly</c> is taken under MynaOps' lease first; one without a configuration goes through the Adopt
     /// page; a file that cannot be held or read leaves the project that was open as it was.
     /// </summary>
     internal void OpenProjectFile(string path, string? launcherDisplayName = null) => _ = OpenProjectFileAsync(path, launcherDisplayName);
 
+    /// <summary>
+    /// Import an <c>.osp</c> (ACLAYS docs/ACLY-PROJECT-FILE.md, "Import of an .osp") after asking: a checked <c>.acly</c> copy beside it, the <c>.osp</c>
+    /// left as it is. Returns the <c>.acly</c> to open, or null (cancelled or failed; the reason is shown). An <c>.acly</c> already there is offered instead.
+    /// </summary>
+    async Task<string?> ImportLegacyProjectAsync(string osp)
+    {
+        var target = LegacyProjectImport.TargetFor(osp);
+        var exists = File.Exists(target);
+        var dlg = new ContentDialog
+        {
+            Title = exists ? $"{Path.GetFileName(target)} is already there" : $"Import {Path.GetFileName(osp)}",
+            Content = new TextBlock
+            {
+                Text = exists
+                    ? $"{Path.GetFileName(osp)} is a project file from before ACLAYS. {Path.GetFileName(target)} beside it was imported from it earlier (or is another project of that name). Open {Path.GetFileName(target)}? Nothing is written."
+                    : $"{Path.GetFileName(osp)} is a project file from before ACLAYS. ACLAYS projects are .acly files: a copy, {Path.GetFileName(target)}, is written beside it and opened. The .osp is left as it is; its backups and annotated drawings stay in their folders beside it.",
+                TextWrapping = TextWrapping.Wrap, MaxWidth = 460,
+            },
+            PrimaryButtonText = exists ? "Open " + Path.GetFileName(target) : "Import and open",
+            CloseButtonText = "Cancel",
+            DefaultButton = ContentDialogButton.Primary,
+            XamlRoot = Content.XamlRoot,
+        };
+        ContentDialogResult r;
+        try { r = await dlg.ShowAsync(); } catch (Exception ex) when (ex is InvalidOperationException or COMException) { return null; }
+        if (r != ContentDialogResult.Primary) return null;
+        if (exists) return target;
+        try
+        {
+            var written = await Task.Run(() => LegacyProjectImport.Import(osp));
+            AppNotify.Success("Imported", $"{Path.GetFileName(osp)} → {Path.GetFileName(written)}");
+            return written;
+        }
+        catch (LegacyImportException ex)
+        {
+            AppNotify.Error("Import failed", ex.Message);
+            return null;
+        }
+    }
+
     internal async Task OpenProjectFileAsync(string path, string? launcherDisplayName = null)
     {
         path = Path.GetFullPath(path);
+        // A project file from before ACLAYS (.osp) is never opened as a project: it is imported as a .acly copy, which then opens.
+        if (OdpFile.LooksLikeLegacyPath(path))
+        {
+            if (await ImportLegacyProjectAsync(path) is { } acly) await OpenProjectFileAsync(acly, launcherDisplayName);
+            return;
+        }
         if (!ProjectFiles.IsOdp(path))
         {
             // a project file from before (.bbsproj, .json): no lease, no MynaCAD

@@ -8,7 +8,7 @@ using Xunit;
 namespace Office.Shared.Tests;
 
 /// <summary>
-/// <c>Fixtures/small.osp</c> was written by the Rust crate (<c>aad-odp</c>, example <c>pack</c>) from a 22 KB DXF and embedded take-off/project data,
+/// <c>Fixtures/small.acly</c> was written by the Rust crate (<c>aad-odp</c>, example <c>pack</c>) from a 22 KB DXF and embedded take-off/project data,
 /// so these tests also prove that the two sides read the same file.
 /// </summary>
 public class OdpFileTests : IDisposable
@@ -25,8 +25,8 @@ public class OdpFileTests : IDisposable
 
     string Copy()
     {
-        var path = Path.Combine(_dir, "small.osp");
-        File.Copy(Path.Combine(AppContext.BaseDirectory, "Fixtures", "small.osp"), path);
+        var path = Path.Combine(_dir, "small.acly");
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "Fixtures", "small.acly"), path);
         return path;
     }
 
@@ -80,7 +80,7 @@ public class OdpFileTests : IDisposable
     [Fact]
     public void A_new_file_is_created_with_the_same_tables_and_a_drawing_round_trips()
     {
-        var path = Path.Combine(_dir, "new.osp");
+        var path = Path.Combine(_dir, "new.acly");
         var bytes = Enumerable.Range(0, 100_000).Select(i => (byte)(i % 251)).ToArray();
         using (var odp = OdpFile.Create(path, "New"))
         {
@@ -98,11 +98,11 @@ public class OdpFileTests : IDisposable
     [Fact]
     public void Files_that_are_not_projects_are_refused()
     {
-        var text = Path.Combine(_dir, "t.osp");
+        var text = Path.Combine(_dir, "t.acly");
         File.WriteAllText(text, "this is not sqlite");
         Assert.False(OdpFile.LooksLikeOdp(text));
         Assert.Throws<InvalidDataException>(() => OdpFile.Open(text));
-        Assert.Throws<FileNotFoundException>(() => OdpFile.Open(Path.Combine(_dir, "missing.osp")));
+        Assert.Throws<FileNotFoundException>(() => OdpFile.Open(Path.Combine(_dir, "missing.acly")));
 
         var other = Path.Combine(_dir, "o.db");
         using (var c = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={other};Pooling=False"))
@@ -138,7 +138,7 @@ public class OdpFileTests : IDisposable
     [Fact]
     public void Four_handles_writing_at_once_lose_nothing_and_make_one_revision_per_commit()
     {
-        var path = Path.Combine(_dir, "busy.osp");
+        var path = Path.Combine(_dir, "busy.acly");
         OdpFile.Create(path, "Busy").Dispose();
         const int Writers = 4, Each = 40;
         var tasks = Enumerable.Range(0, Writers).Select(w => Task.Run(() =>

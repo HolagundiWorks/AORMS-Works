@@ -40,7 +40,7 @@ public sealed record LevelStatusInfo(string Mode, string? RecordedAt, IReadOnlyL
 public sealed record AnnotatedPdfInfo(string Sha256, long Bytes, int Chunks, int Pages, string? Generated);
 
 /// <summary>
-/// Take-off rows MynaCAD records in a project file (`.osp` take-off tables), version 1. Each measured item is one record whose payload is the same JSON object
+/// Take-off rows MynaCAD records in a project file (`.acly` take-off tables), version 1. Each measured item is one record whose payload is the same JSON object
 /// the hcw-aqc-bridge v1 file uses for that row, so the import rules, idempotence (source = hcwcad:&lt;drawing_id&gt;, source_ref = ref) and preview match the file importer.
 /// </summary>
 public static class OspTakeoff

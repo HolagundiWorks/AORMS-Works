@@ -65,7 +65,7 @@ public sealed class ProjectSaveAsTests : OpsFirstTestBase
         var src = Source();
         OdpMeta before;
         using (var odp = OdpFile.Open(src)) before = odp.Meta();
-        var target = Path.Combine(Dir, "Moved", "House 2.osp");
+        var target = Path.Combine(Dir, "Moved", "House 2.acly");
         Directory.CreateDirectory(Path.GetDirectoryName(target)!);
 
         var r = ProjectSaveAs.Run(src, target, "{\"name\":\"after\"}", Details("Renamed"), Levels(src), NobodyHasIt);
@@ -98,7 +98,7 @@ public sealed class ProjectSaveAsTests : OpsFirstTestBase
     public void A_copy_that_does_not_check_out_replaces_nothing_and_is_removed()
     {
         var src = Source();
-        var target = Path.Combine(Dir, "Copy.osp");
+        var target = Path.Combine(Dir, "Copy.acly");
 
         var ex = Assert.Throws<ProjectSaveException>(() => ProjectSaveAs.Run(src, target, "{\"name\":\"after\"}", Details(), Levels(src), NobodyHasIt,
             afterWrite: tmp =>
@@ -123,7 +123,7 @@ public sealed class ProjectSaveAsTests : OpsFirstTestBase
     public void An_existing_target_is_backed_up_then_replaced()
     {
         var src = Source();
-        var target = Path.Combine(Dir, "Other.osp");
+        var target = Path.Combine(Dir, "Other.acly");
         using (var other = OdpFile.Create(target, "Other")) other.SetProjectDoc("{\"name\":\"other\"}");
 
         var r = ProjectSaveAs.Run(src, target, "{\"name\":\"after\"}", Details(), Levels(src), NobodyHasIt);
@@ -139,7 +139,7 @@ public sealed class ProjectSaveAsTests : OpsFirstTestBase
     public void An_existing_target_open_elsewhere_is_refused_and_untouched()
     {
         var src = Source();
-        var target = Path.Combine(Dir, "Other.osp");
+        var target = Path.Combine(Dir, "Other.acly");
         using (var other = OdpFile.Create(target, "Other")) other.SetProjectDoc("{\"name\":\"other\"}");
 
         var ex = Assert.Throws<ProjectSaveException>(() => ProjectSaveAs.Run(src, target, "{}", Details(), Levels(src), _ => new OpenElsewhereResult(true, "MynaCAD")));
@@ -156,7 +156,7 @@ public sealed class ProjectSaveAsTests : OpsFirstTestBase
     {
         var src = Source();
         using var cad = FakeCad(src);                     // a MynaCAD in another process
-        var target = Path.Combine(Dir, "Copy.osp");
+        var target = Path.Combine(Dir, "Copy.acly");
 
         var ex = Assert.Throws<ProjectSaveException>(() => ProjectSaveAs.Run(src, target, "{}", Details(), Levels(src), NobodyHasIt));
 
@@ -170,7 +170,7 @@ public sealed class ProjectSaveAsTests : OpsFirstTestBase
         var src = Source();
         using var mine = ProjectLease.TryAcquire(src, ProjectLease.AppCad);   // the shell's own drafting view (ACLAYS docs/DRAFTING-WORKSPACE.md)
         Assert.NotNull(mine);
-        var target = Path.Combine(Dir, "Copy.osp");
+        var target = Path.Combine(Dir, "Copy.acly");
         ProjectSaveAs.Run(src, target, "{}", Details(), Levels(src), NobodyHasIt);
         Assert.True(File.Exists(target));
     }
@@ -187,7 +187,7 @@ public sealed class ProjectSaveAsTests : OpsFirstTestBase
     public void An_invalid_configuration_fails_before_anything_takes_the_name()
     {
         var src = Source();
-        var target = Path.Combine(Dir, "Copy.osp");
+        var target = Path.Combine(Dir, "Copy.acly");
         var twins = new[] { new StoreLevel("Ground Floor", 3000, 150, 450), new StoreLevel("ground floor", 3000, 150, 450) };
 
         var ex = Assert.Throws<ProjectSaveException>(() => ProjectSaveAs.Run(src, target, "{}", Details(), twins, NobodyHasIt));
@@ -200,7 +200,7 @@ public sealed class ProjectSaveAsTests : OpsFirstTestBase
     [Fact]
     public void A_file_mynacad_wrote_saves_as_with_every_table_intact()
     {
-        foreach (var fixture in new[] { "small.osp", "details.osp" })
+        foreach (var fixture in new[] { "small.acly", "details.acly" })
         {
             var src = Path.Combine(Dir, fixture);
             File.Copy(Path.Combine(AppContext.BaseDirectory, "Fixtures", fixture), src);

@@ -15,7 +15,7 @@ using WinRT.Interop;
 namespace BBSApp.Views;
 
 /// <summary>
-/// Project &gt; Project database (also File &gt; Project database): the shared project file (<c>.osp</c>) as a database. It shows the format,
+/// Project &gt; Project database (also File &gt; Project database): the shared project file (<c>.acly</c>) as a database. It shows the format,
 /// version, revision, size, the rows in each table and the folder; checks integrity; compacts; makes a backup now; lists the backups and restores
 /// one; and shows whether MynaCAD (or another program) has the file open, in which case compacting and restoring are refused. The work is done by
 /// <see cref="ProjectDatabase"/>, off the UI thread. MynaCAD reads and writes the file through its own engine and never needs MynaOps for it.

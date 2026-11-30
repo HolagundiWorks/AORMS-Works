@@ -24,16 +24,16 @@ public sealed class MynaCadLauncherTests : OpsFirstTestBase
     [Fact]
     public void Arguments_follow_the_launch_contract()
     {
-        var args = MynaCadLauncher.BuildArguments(@"C:\Work\My House\House.osp", 4321);
-        Assert.Equal(new[] { "--managed", "--project", @"C:\Work\My House\House.osp", "--ops-pid", "4321" }, args);
+        var args = MynaCadLauncher.BuildArguments(@"C:\Work\My House\House.acly", 4321);
+        Assert.Equal(new[] { "--managed", "--project", @"C:\Work\My House\House.acly", "--ops-pid", "4321" }, args);
 
-        var full = MynaCadLauncher.BuildArguments(@"C:\Work\House.osp", 7, import: @"C:\In\plan.dwg", controlPort: 5050);
-        Assert.Equal(new[] { "--managed", "--project", @"C:\Work\House.osp", "--ops-pid", "7", "--import", @"C:\In\plan.dwg", "--control", "5050" }, full);
+        var full = MynaCadLauncher.BuildArguments(@"C:\Work\House.acly", 7, import: @"C:\In\plan.dwg", controlPort: 5050);
+        Assert.Equal(new[] { "--managed", "--project", @"C:\Work\House.acly", "--ops-pid", "7", "--import", @"C:\In\plan.dwg", "--control", "5050" }, full);
         Assert.Equal("--managed", args[0]);       // the contract's order: --managed, --project, --ops-pid, then the optional ones
     }
 
     [Theory]
-    [InlineData(@"House.osp")]                // not absolute
+    [InlineData(@"House.acly")]                // not absolute
     [InlineData(@"C:\Work\plan.dwg")]         // a drawing is never a project
     [InlineData(@"C:\Work\plan.dxf")]
     [InlineData("")]
@@ -43,17 +43,17 @@ public sealed class MynaCadLauncherTests : OpsFirstTestBase
     [Fact]
     public void Arguments_refuse_a_bad_pid_import_or_port()
     {
-        Assert.Throws<ArgumentOutOfRangeException>(() => MynaCadLauncher.BuildArguments(@"C:\a.osp", 0));
-        Assert.Throws<ArgumentException>(() => MynaCadLauncher.BuildArguments(@"C:\a.osp", 1, import: @"C:\a.txt"));
-        Assert.Throws<ArgumentException>(() => MynaCadLauncher.BuildArguments(@"C:\a.osp", 1, import: "plan.dwg"));
-        Assert.Throws<ArgumentOutOfRangeException>(() => MynaCadLauncher.BuildArguments(@"C:\a.osp", 1, controlPort: 0));
-        Assert.Throws<ArgumentOutOfRangeException>(() => MynaCadLauncher.BuildArguments(@"C:\a.osp", 1, controlPort: 70000));
+        Assert.Throws<ArgumentOutOfRangeException>(() => MynaCadLauncher.BuildArguments(@"C:\a.acly", 0));
+        Assert.Throws<ArgumentException>(() => MynaCadLauncher.BuildArguments(@"C:\a.acly", 1, import: @"C:\a.txt"));
+        Assert.Throws<ArgumentException>(() => MynaCadLauncher.BuildArguments(@"C:\a.acly", 1, import: "plan.dwg"));
+        Assert.Throws<ArgumentOutOfRangeException>(() => MynaCadLauncher.BuildArguments(@"C:\a.acly", 1, controlPort: 0));
+        Assert.Throws<ArgumentOutOfRangeException>(() => MynaCadLauncher.BuildArguments(@"C:\a.acly", 1, controlPort: 70000));
     }
 
     [Fact]
     public void No_secret_goes_on_the_command_line()
     {
-        var all = string.Join(" ", MynaCadLauncher.BuildArguments(@"C:\a.osp", 1, @"C:\b.dwg", 5000));
+        var all = string.Join(" ", MynaCadLauncher.BuildArguments(@"C:\a.acly", 1, @"C:\b.dwg", 5000));
         foreach (var bad in new[] { "token", "password", "key", "ticket" }) Assert.DoesNotContain(bad, all, StringComparison.OrdinalIgnoreCase);
     }
 
@@ -138,7 +138,7 @@ public sealed class MynaCadLauncherTests : OpsFirstTestBase
     public async Task Start_runs_the_program_with_the_contract_arguments()
     {
         // A batch file stands in for MynaCAD and records what it was started with.
-        var p = Project("My House.osp");
+        var p = Project("My House.acly");
         var log = Path.Combine(Dir, "args.txt");
         var stub = Path.Combine(Dir, "stub.cmd");
         File.WriteAllText(stub, $"@echo off\r\necho %*> \"{log}\"\r\n");
@@ -156,17 +156,17 @@ public sealed class MynaCadLauncherTests : OpsFirstTestBase
     public async Task Close_request_goes_over_the_pipe()
     {
         var pipe = new FakePipe();
-        var ok = await new MynaCadLauncher(pipe, () => null).RequestCloseAsync(@"C:\a.osp", "ask");
+        var ok = await new MynaCadLauncher(pipe, () => null).RequestCloseAsync(@"C:\a.acly", "ask");
         Assert.True(ok);
         Assert.Equal("close", (string?)JsonNode.Parse(pipe.Sent[0].Line)!["cmd"]);
         pipe.Reply = null;
-        Assert.False(await new MynaCadLauncher(pipe, () => null).RequestCloseAsync(@"C:\a.osp"));
+        Assert.False(await new MynaCadLauncher(pipe, () => null).RequestCloseAsync(@"C:\a.acly"));
     }
 
     [Fact]
     public void The_pipe_name_uses_the_lease_hash()
     {
-        var p = @"C:\Work\House.osp";
+        var p = @"C:\Work\House.acly";
         Assert.Equal("MynaCAD." + ProjectLease.PathHash(p), NamedCadPipe.PipeName(p));
     }
 

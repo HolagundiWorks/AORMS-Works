@@ -43,12 +43,12 @@ public sealed record OpenElsewhereResult(bool IsOpen, string? Who)
 }
 
 /// <summary>
-/// Looks after a project file (<c>.osp</c>) as a database: what is in it, an integrity check, compacting, and backups. MynaOps shows it as the
+/// Looks after a project file (<c>.acly</c>) as a database: what is in it, an integrity check, compacting, and backups. MynaOps shows it as the
 /// Project database page. MynaCAD reads and writes the same file through its own engine and never needs this.
 ///
 /// Rules: nothing here changes the format (no table or column is altered or added; <c>meta.revision</c> does not move). Backups use the folder and
 /// name MynaCAD's engine uses (<c>crates/engine/src/backup.rs</c>, <c>docs/AUTOSAVE-BACKUP.md</c> in MynaCAD): <c>&lt;name&gt;.backups\&lt;name&gt;
-/// &lt;UTC yyyyMMddTHHmmssZ&gt; &lt;reason&gt;.osp</c>, each a whole project file made with <c>VACUUM INTO</c> under a temporary name and renamed.
+/// &lt;UTC yyyyMMddTHHmmssZ&gt; &lt;reason&gt;.acly</c> (older <c>.acly</c> backups are still listed), each a whole project file made with <c>VACUUM INTO</c> under a temporary name and renamed.
 /// A backup made here has the reason <c>manual</c>; MynaCAD counts it with its own when it prunes. Compacting and restoring replace or rewrite the
 /// file, so they are refused while another program has it open.
 /// </summary>
@@ -265,8 +265,11 @@ public static class ProjectDatabase
     /// <summary>The stamp and reason in a backup's file name, or null when the name is not a backup of a file with this stem (as MynaCAD parses it).</summary>
     public static (string Stamp, string Reason)? ParseBackupName(string stem, string name)
     {
-        if (!name.StartsWith(stem + " ", StringComparison.Ordinal) || !name.EndsWith(".osp", StringComparison.Ordinal)) return null;
-        var rest = name[(stem.Length + 1)..^4];
+        // Backups are .acly; those made before ACLAYS are .osp and are still listed, so they can be restored (their contents are copied in).
+        var ext = name.EndsWith(OdpFile.Extension, StringComparison.Ordinal) ? OdpFile.Extension
+            : name.EndsWith(OdpFile.LegacyExtension, StringComparison.Ordinal) ? OdpFile.LegacyExtension : null;
+        if (ext is null || !name.StartsWith(stem + " ", StringComparison.Ordinal)) return null;
+        var rest = name[(stem.Length + 1)..^ext.Length];
         var space = rest.IndexOf(' ');
         var stamp = space < 0 ? rest : rest[..space];
         var reason = space < 0 ? "" : rest[(space + 1)..];
@@ -281,7 +284,7 @@ public static class ProjectDatabase
         if (!Directory.Exists(folder)) return Array.Empty<ProjectBackup>();
         var stem = Stem(path);
         var list = new List<(ProjectBackup Backup, DateTime Written)>();
-        foreach (var file in Directory.EnumerateFiles(folder, "*.osp"))
+        foreach (var file in Directory.EnumerateFiles(folder, "*" + OdpFile.Extension).Concat(Directory.EnumerateFiles(folder, "*" + OdpFile.LegacyExtension)))
         {
             var name = System.IO.Path.GetFileName(file);
             if (ParseBackupName(stem, name) is not { } parsed) continue;
@@ -308,9 +311,9 @@ public static class ProjectDatabase
         reason = new string(reason.Where(c => char.IsAsciiLetterOrDigit(c) || c == '-').Take(32).ToArray());
         var stem = Stem(path);
         var stamp = Stamp(nowUtc ?? DateTime.UtcNow);
-        var target = System.IO.Path.Combine(folder, $"{stem} {stamp} {reason}.osp");
+        var target = System.IO.Path.Combine(folder, $"{stem} {stamp} {reason}{OdpFile.Extension}");
         for (int n = 2; File.Exists(target) && n < 100; n++)
-            target = System.IO.Path.Combine(folder, $"{stem} {stamp} {reason}-{n}.osp");
+            target = System.IO.Path.Combine(folder, $"{stem} {stamp} {reason}-{n}{OdpFile.Extension}");
         var tmp = System.IO.Path.Combine(folder, $".{stem}.{Environment.ProcessId}.backup-tmp");
         TryDelete(tmp);
         try

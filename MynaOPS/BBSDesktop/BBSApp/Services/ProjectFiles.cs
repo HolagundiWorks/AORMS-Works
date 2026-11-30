@@ -8,14 +8,14 @@ using Office.Shared;
 namespace BBSApp.Services;
 
 /// <summary>
-/// Opening and saving a project. A project is a project file (<c>.osp</c>): one SQLite file that holds the drawing, the take-off MynaCAD recorded
+/// Opening and saving a project. A project is a project file (<c>.acly</c>): one SQLite file that holds the drawing, the take-off MynaCAD recorded
 /// and the project itself (estimate, running bills, tasks, quantities, purchase orders, the rest). A project file from before (<c>.bbsproj</c>,
 /// <c>.json</c>) still opens, and Save as puts it in a project file.
 /// </summary>
 public static class ProjectFiles
 {
     /// <summary>The project file: one SQLite file with the drawing, the take-off and the project (<see cref="OdpFile"/>).</summary>
-    public const string Extension = ".osp";
+    public const string Extension = OdpFile.Extension;   // ".acly"; an ".osp" is imported, not opened (ACLAYS docs/ACLY-PROJECT-FILE.md)
     public static bool IsOdp(string? path) =>
         !string.IsNullOrEmpty(path) && path.EndsWith(Extension, StringComparison.OrdinalIgnoreCase);
 

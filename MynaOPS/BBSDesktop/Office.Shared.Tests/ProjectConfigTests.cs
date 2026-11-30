@@ -10,8 +10,8 @@ namespace Office.Shared.Tests;
 
 /// <summary>
 /// The project configuration contract (<see cref="ProjectConfig"/>). <c>Fixtures/config</c> is committed identically in MynaCAD
-/// (<c>crates/odp/tests/fixtures/config</c>) and read there by <c>aad_odp::config</c>; <c>config-rust.osp</c> was written by the Rust writer and
-/// <c>config-csharp.osp</c> by <see cref="ProjectConfig.Write"/>, and each side reads the other's file.
+/// (<c>crates/odp/tests/fixtures/config</c>) and read there by <c>aad_odp::config</c>; <c>config-rust.acly</c> was written by the Rust writer and
+/// <c>config-csharp.acly</c> by <see cref="ProjectConfig.Write"/>, and each side reads the other's file.
 /// </summary>
 public class ProjectConfigTests : IDisposable
 {
@@ -107,7 +107,7 @@ public class ProjectConfigTests : IDisposable
     [Fact]
     public void One_write_is_one_revision_with_sync_last_and_an_identical_second_write_is_none()
     {
-        var path = Path.Combine(_dir, "p.osp");
+        var path = Path.Combine(_dir, "p.acly");
         using var odp = OdpFile.Create(path, "House");
         Assert.False(ProjectConfig.Read(odp).Configured);
         var c = Full() with { RevPart = null };
@@ -142,7 +142,7 @@ public class ProjectConfigTests : IDisposable
     [Fact]
     public void A_write_never_touches_the_keys_of_the_file_itself_or_the_other_tables()
     {
-        var path = Path.Combine(_dir, "p.osp");
+        var path = Path.Combine(_dir, "p.acly");
         using var odp = OdpFile.Create(path, "House");
         odp.SetProjectDoc("{\"project\":{\"name\":\"x\"}}");
         var before = odp.ProjectDoc();
@@ -156,7 +156,7 @@ public class ProjectConfigTests : IDisposable
     [Fact]
     public void A_too_new_schema_or_an_oversize_value_in_a_file_is_an_error_not_a_crash()
     {
-        var path = Path.Combine(_dir, "p.osp");
+        var path = Path.Combine(_dir, "p.acly");
         using (var odp = OdpFile.Create(path, "House"))
             odp.WriteMeta(new[] { ("config.schema", "{\"v\":1,\"min_reader\":7}") }, "mynaops");
         Assert.Throws<ConfigTooNewException>(() => ProjectConfig.Probe(path));
@@ -168,8 +168,8 @@ public class ProjectConfigTests : IDisposable
             Assert.Throws<ConfigTooLargeException>(() => ProjectConfig.Read(odp));
         }
         Assert.Throws<ConfigTooLargeException>(() => ProjectConfig.Probe(path));
-        Assert.Throws<ConfigException>(() => ProjectConfig.Probe(Path.Combine(_dir, "missing.osp")));
-        var junk = Path.Combine(_dir, "junk.osp");
+        Assert.Throws<ConfigException>(() => ProjectConfig.Probe(Path.Combine(_dir, "missing.acly")));
+        var junk = Path.Combine(_dir, "junk.acly");
         File.WriteAllText(junk, "this is not sqlite");
         Assert.Throws<ConfigException>(() => ProjectConfig.Probe(junk));
     }
@@ -178,7 +178,7 @@ public class ProjectConfigTests : IDisposable
     public void The_files_written_by_either_language_read_the_same()
     {
         var expect = Full().ToTexts();
-        foreach (var name in new[] { "config-rust.osp", "config-csharp.osp" })
+        foreach (var name in new[] { "config-rust.acly", "config-csharp.acly" })
         {
             var l = ProjectConfig.Probe(Copy(name));
             Assert.True(l.Configured, name);
@@ -187,7 +187,7 @@ public class ProjectConfigTests : IDisposable
             var got = l.Read.Config.ToTexts();
             foreach (var part in ProjectConfig.Parts.Where(p => p != "rev"))
                 Assert.True(expect[part] == got[part], $"{name}: {part}");
-            if (name == "config-rust.osp")
+            if (name == "config-rust.acly")
             {
                 var a = l.Applied!;
                 Assert.Equal((1UL, "partial", true), (a.Rev, a.Result, a.HasContent));
@@ -200,7 +200,7 @@ public class ProjectConfigTests : IDisposable
     public void Rewriting_the_same_configuration_over_a_file_the_other_language_wrote_changes_nothing()
     {
         var c = Full() with { RevPart = null };
-        foreach (var name in new[] { "config-rust.osp", "config-csharp.osp" })
+        foreach (var name in new[] { "config-rust.acly", "config-csharp.acly" })
         {
             using var odp = OdpFile.Open(Copy(name));
             var w = ProjectConfig.Write(odp, c);
@@ -219,7 +219,7 @@ public class ProjectConfigTests : IDisposable
         var p = ProjectConfig.ParseProposal("{\"v\":1,\"has_content\":true,\"drawing_unit\":\"mm\",\"levels\":[{\"cid\":3,\"name\":\"Ground\",\"elevation_mm\":0,\"height_mm\":3000}],\"layer_sets\":[\"standard\"]}")!;
         Assert.Equal(3u, p.Levels.Single().Cid);
 
-        var path = Path.Combine(_dir, "p.osp");
+        var path = Path.Combine(_dir, "p.acly");
         using var odp = OdpFile.Create(path, "House");
         odp.WriteMeta(new[] { ("config.applied.cad", "{not json"), ("config.proposal", "{\"v\":3}") }, "mynaops");
         var l = ProjectConfig.Read(odp);
@@ -287,7 +287,7 @@ public class ProjectConfigTests : IDisposable
     [Fact]
     public void Hostile_values_in_a_file_never_throw_anything_but_a_config_exception()
     {
-        var path = Path.Combine(_dir, "p.osp");
+        var path = Path.Combine(_dir, "p.acly");
         using var odp = OdpFile.Create(path, "House");
         foreach (var (k, v) in new[] { ("config.schema", "{\"v\":1}"), ("config.levels", "\u0001\u0002"), ("config.tabs", "{\"v\":1,\"items\":[null]}"), ("config.rev", "[]") })
         {
@@ -297,13 +297,13 @@ public class ProjectConfigTests : IDisposable
         }
     }
 
-    /// <summary>Regenerates <c>config-csharp.osp</c> when <c>CONFIG_FIXTURE_OUT</c> names the folder to write it to (the source Fixtures/config folder).</summary>
+    /// <summary>Regenerates <c>config-csharp.acly</c> when <c>CONFIG_FIXTURE_OUT</c> names the folder to write it to (the source Fixtures/config folder).</summary>
     [Fact]
     public void Regenerate_the_csharp_fixture_when_asked()
     {
         var outDir = Environment.GetEnvironmentVariable("CONFIG_FIXTURE_OUT");
         if (string.IsNullOrEmpty(outDir)) return;
-        var path = Path.Combine(outDir, "config-csharp.osp");
+        var path = Path.Combine(outDir, "config-csharp.acly");
         if (File.Exists(path)) File.Delete(path);
         using (var odp = OdpFile.Create(path, "Config fixture"))
         {

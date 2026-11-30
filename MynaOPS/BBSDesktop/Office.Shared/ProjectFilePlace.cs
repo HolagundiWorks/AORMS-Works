@@ -95,6 +95,26 @@ static class ProjectFilePlace
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
     }
 
+    /// <summary>Rows per table of an open project file, leaving out the tables in <paramref name="except"/>.</summary>
+    public static Dictionary<string, long> Counts(SqliteConnection db, params string[] except)
+    {
+        var tables = new List<string>();
+        using (var cmd = db.CreateCommand())
+        {
+            cmd.CommandText = "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name";
+            using var r = cmd.ExecuteReader();
+            while (r.Read()) tables.Add(r.GetString(0));
+        }
+        var counts = new Dictionary<string, long>(StringComparer.Ordinal);
+        foreach (var t in tables.Where(t => Array.IndexOf(except, t) < 0))
+        {
+            using var cmd = db.CreateCommand();
+            cmd.CommandText = "SELECT count(*) FROM \"" + t.Replace("\"", "\"\"") + "\"";
+            counts[t] = Convert.ToInt64(cmd.ExecuteScalar(), System.Globalization.CultureInfo.InvariantCulture);
+        }
+        return counts;
+    }
+
     /// <summary>Temporary files a killed MynaOps left for this target: removed when the process that made them is gone.</summary>
     static void RemoveStale(string folder, string stem, string kind)
     {

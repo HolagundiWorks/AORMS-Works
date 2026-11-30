@@ -9,7 +9,7 @@ using WinRT.Interop;
 namespace BBSApp;
 
 /// <summary>
-/// MynaOps and MynaCAD share one project file (<c>.osp</c>) on this PC; it is their database. MynaOps needs no sign-in and no MynaHub: it opens that file
+/// MynaOps and MynaCAD share one project file (<c>.acly</c>) on this PC; it is their database. MynaOps needs no sign-in and no MynaHub: it opens that file
 /// itself, and what MynaHub needs (estimates, running bills) leaves MynaOps as an exported CSV.
 /// </summary>
 public sealed partial class MainWindow
@@ -59,11 +59,11 @@ public sealed partial class MainWindow
 
     async void OpenProject_Click(object sender, RoutedEventArgs e) => await OpenProjectDialogAsync();
 
-    /// <summary>Choose where a project that has no file yet is saved: a new project file (.osp) that MynaCAD can open too.</summary>
+    /// <summary>Choose where a project that has no file yet is saved: a new project file (.acly) that MynaCAD can open too.</summary>
     async Task<string?> ChooseNewProjectFileAsync()
     {
         var picker = new FileSavePicker { SuggestedStartLocation = PickerLocationId.DocumentsLibrary, SuggestedFileName = string.IsNullOrWhiteSpace(Services.ProjectStore.Current.Name) ? "Project" : Services.ProjectStore.Current.Name };
-        picker.FileTypeChoices.Add("Project file", new List<string> { ".osp" });
+        picker.FileTypeChoices.Add("ACLAYS project", new List<string> { Office.Shared.OdpFile.Extension });
         InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(this));
         var file = await picker.PickSaveFileAsync();
         return file?.Path;

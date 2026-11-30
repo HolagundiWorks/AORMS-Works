@@ -1,7 +1,7 @@
-# Build a new .osp with take-off rows (same scene as engine takeoff_record tests / scripts/e2e-house-takeoff.scr).
+# Build a new .acly with take-off rows (same scene as engine takeoff_record tests / scripts/e2e-house-takeoff.scr).
 # Uses MynaCAD aad-cli (same takeoff.record command as WinUI Architecture > Take-off > Record).
 param(
-  [string]$OutOsp = (Join-Path $env:TEMP "e2e-fresh-house.osp"),
+  [string]$OutOsp = (Join-Path $env:TEMP "e2e-fresh-house.acly"),
   [string]$ODraftRoot
 )
 $ErrorActionPreference = "Stop"

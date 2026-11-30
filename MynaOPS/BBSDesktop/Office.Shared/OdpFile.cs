@@ -20,7 +20,7 @@ public sealed record OdpTakeoffRow(uint Slot, int Kind, uint N, string Json);
 public sealed record OdpDetail(string Id, string Drawing, string Handle, string Kind, string Block, string ParamsJson, string Layer, string Label);
 
 /// <summary>
-/// A project file, <c>.osp</c> (format <c>osp</c>, version 1): one SQLite file with the drawing, the take-off MynaCAD recorded, the MynaOps project,
+/// A project file, <c>.acly</c> (format <c>osp</c>, version 1): one SQLite file with the drawing, the take-off MynaCAD recorded, the MynaOps project,
 /// attachments and markups. This is the .NET side of <c>aad-odp</c> (MynaCAD's Rust crate); both read and write the same file. Every committed change raises
 /// <c>meta.revision</c> by one and leaves <c>change</c> rows (what sync sends). The file is in WAL mode: another program may have it open, one writes while
 /// the other reads, and a second writer waits up to five seconds.
@@ -30,7 +30,10 @@ public sealed partial class OdpFile : IDisposable
 {
     public const string Format = SuiteWire.ProjectFileFormat;
     public const int Version = 1;
-    public const string Extension = ".osp";
+    /// <summary>The project file's extension (ACLAYS docs/ACLY-PROJECT-FILE.md). Only the extension changed from <see cref="LegacyExtension"/>: the contents, <see cref="Format"/> included, are the same.</summary>
+    public const string Extension = ".acly";
+    /// <summary>The extension project files had before ACLAYS. Such a file is not opened as a project; it is imported (<see cref="LegacyProjectImport"/>).</summary>
+    public const string LegacyExtension = ".osp";
 
     // The same tables as aad-odp's SCHEMA; a test opens a file the Rust side wrote and checks they match.
     const string Schema = @"
@@ -66,8 +69,11 @@ CREATE INDEX IF NOT EXISTS change_revision ON change (revision);";
     static string ConnectionString(string path, SqliteOpenMode mode) =>
         new SqliteConnectionStringBuilder { DataSource = path, Mode = mode, Pooling = false, DefaultTimeout = 5 }.ToString();
 
-    /// <summary>True when the name ends in <c>.osp</c> (no file is touched).</summary>
+    /// <summary>True when the name ends in <c>.acly</c> (no file is touched).</summary>
     public static bool LooksLikeOdpPath(string? path) => !string.IsNullOrEmpty(path) && path.EndsWith(Extension, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>True when the name ends in <c>.osp</c>, a project file from before ACLAYS that is imported, not opened (no file is touched).</summary>
+    public static bool LooksLikeLegacyPath(string? path) => !string.IsNullOrEmpty(path) && path.EndsWith(LegacyExtension, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>True when the file starts like SQLite (cheap check before <see cref="Open"/>).</summary>
     public static bool LooksLikeOdp(string path)
