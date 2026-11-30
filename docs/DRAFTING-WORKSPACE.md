@@ -12,7 +12,7 @@ project without a project file, or no project, keeps the scratch drawing of mile
 ## Why
 
 The plan's first user milestone draws and measures a wall in the same window that prices it. A second MynaCAD process on the same file is the
-two-window arrangement MynaWorks replaces.
+two-window arrangement ACLAYS replaces.
 
 ## Lifecycle
 
@@ -50,7 +50,7 @@ it (`ProjectLease.IsHeldByOther`). Before the drafting view existed no shell pro
 
 1. Open a project, show Drafting: the project's drawing opens; draw a wall; switch to Estimate and back: the wall, zoom and selection are there.
 2. Ctrl+S from Drafting and from Estimate: the drawing and the record are saved; reopening shows both.
-3. Start MynaCAD on the same project from Explorer while Drafting holds it: MynaCAD does not open it. Close MynaWorks, then MynaCAD opens it.
+3. Start MynaCAD on the same project from Explorer while Drafting holds it: MynaCAD does not open it. Close ACLAYS, then MynaCAD opens it.
 4. With MynaCAD already open on the project, show Drafting: the message and Retry; close MynaCAD, Retry opens the drawing.
 5. Close the window with an unsaved drawing: asked; Cancel keeps both.
 

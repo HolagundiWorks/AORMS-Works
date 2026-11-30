@@ -1,11 +1,11 @@
-# MynaWorks repository CI (docs/IMPLEMENTATION.md, "Where work can be verified"; docs/WINDOWS-CHECKLIST.md, sections 1 and 2).
+# ACLAYS repository CI (docs/IMPLEMENTATION.md, "Where work can be verified"; docs/WINDOWS-CHECKLIST.md, sections 1 and 2).
 # The component workflows under MynaCAD/.github and MynaOPS/.github are archived and do not run at the repository root; this one does.
 #   layout:  the source layout keeps the licences apart (docs/LICENSING-REVIEW.md, question 5).
 #   linux:   the native engine's tests and the .NET tests that run on Linux (the reference estimate included).
 #   windows: the CAD host, the native engine, the three .NET test projects (including the Windows-only tests that fail on Linux), and the MynaOps shell built with
 #            the host beside it (the WinUI XAML compiler runs only on Windows).
 # Manual checks in the running shell (WINDOWS-CHECKLIST.md, section 3) are not automated here.
-name: MynaWorks CI
+name: ACLAYS CI
 
 on:
   push:
@@ -17,7 +17,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: mynaworks-ci-${{ github.ref }}
+  group: aclays-ci-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -103,7 +103,7 @@ jobs:
         run: |
           $dll = Join-Path $env:GITHUB_WORKSPACE 'MynaCAD/target/release/aad_host.dll'
           if (-not (Test-Path $dll)) { throw "aad_host.dll was not built" }
-          dotnet build BBSApp/BBSApp.csproj -c Release -p:Platform=x64 -p:WindowsPackageType=None "-p:MynaWorksCadHost=$dll"
+          dotnet build BBSApp/BBSApp.csproj -c Release -p:Platform=x64 -p:WindowsPackageType=None "-p:AclaysCadHost=$dll"
 
       - name: Keep the test results
         if: always()

@@ -11,7 +11,7 @@ namespace BBSApp.Services;
 internal sealed class DraftingException(string message) : Exception(message);
 
 /// <summary>
-/// The one CAD host of the window (MynaWorks docs/DRAFTING-WORKSPACE.md): created by the Drafting view, kept while the window lives so navigation
+/// The one CAD host of the window (ACLAYS docs/DRAFTING-WORKSPACE.md): created by the Drafting view, kept while the window lives so navigation
 /// keeps the drawing, and bound either to the open project file (managed mode, the CAD lease held by this process) or to a scratch drawing when
 /// there is no project file. The view embeds and renders it; the shell asks it whether the drawing is unsaved and has it saved as part of Save.
 /// Everything here runs on the UI thread.

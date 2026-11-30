@@ -1,7 +1,7 @@
 # Workspace inventory
 
-Status: **Phase 3 task 3.1, inventory only.** Read from source at MynaWorks 71a663f on 2026-11-29. No code was changed for this page. It lists what
-the single MynaWorks window must carry, so that no workspace is marked complete while a page, command, shortcut or integration is missing. Owner
+Status: **Phase 3 task 3.1, inventory only.** Read from source at ACLAYS 71a663f on 2026-11-29. No code was changed for this page. It lists what
+the single ACLAYS window must carry, so that no workspace is marked complete while a page, command, shortcut or integration is missing. Owner
 decisions are marked **Decision**. Every shortcut below was read from its registration (`.key(...)` in the engine, the key handlers in
 `apps/aad-winui/MainWindow.xaml.cs` and `MynaOPS/BBSDesktop/BBSApp/MainWindow.xaml.cs`).
 
@@ -30,12 +30,12 @@ The navigation switch takes 57 tags, four of them aliases (`schedule`, `contract
 **Pages that exist but cannot be reached.** `AccountsPage` (running bills, cash, ledger), `CorrespondencePage` and `OrgPage` are in `Views/`, but
 nothing in the shell creates them. This is deliberate: MynaOps' CHANGELOG records that the Office, Accounts and HR & resources tabs were removed
 because MynaHub handles them, and MynaHub imports MynaOps' CSV export for running bills and approvals (MynaOPS `docs/SUITE.md`). The plan's
-third-phase "running bills and back office" item is therefore MynaHub's, not a MynaWorks workspace (IMPLEMENTATION.md, R1).
+third-phase "running bills and back office" item is therefore MynaHub's, not a ACLAYS workspace (IMPLEMENTATION.md, R1).
 
 **Windows of their own.** `NewProjectWindow` (the create-project wizard) and `AdoptWindow` open as separate modal windows. In one main window they
 can stay modal windows owned by it; they do not hold project state while closed.
 
-**File menu.** New project, Open project, Save, Save as, Open MynaCAD, Take-off (MynaCAD), Exit. In MynaWorks "Open MynaCAD" becomes "show the
+**File menu.** New project, Open project, Save, Save as, Open MynaCAD, Take-off (MynaCAD), Exit. In ACLAYS "Open MynaCAD" becomes "show the
 Drafting workspace", and the separate MynaCAD launch is only for the standalone product.
 
 ## MynaCAD commands
@@ -63,11 +63,11 @@ Largest command families by id prefix: `takeoff.*` 25, `level.*` 16, `plumbing.*
 `floor.*` 9, `sheetset.*` 8, `room.*` 8, `revision.*` 7, `layer.*` 7, `electrical.*`/`elec.*` 13, `hvac.*` 6, `rcc.*` 6.
 
 **File commands overlap the shell.** MynaCAD's File menu (35 commands: new drawing, open, save, save as, plot, sheet sets, import, export, recovery,
-backups) is drawing-level; in MynaWorks the project-level New, Open, Save, Save as and Close are the shell's (plan, "Shell and module
+backups) is drawing-level; in ACLAYS the project-level New, Open, Save, Save as and Close are the shell's (plan, "Shell and module
 responsibilities"). Each of the 35 has an outcome below (R2). A command
 that writes the `.osp` must go through the session's save path ([WRITE-OWNERSHIP.md](WRITE-OWNERSHIP.md)).
 
-**The 35 File commands in MynaWorks (R2).** Shell: the shell's command replaces it while MynaWorks has a project open. Drafting: stays a drawing
+**The 35 File commands in ACLAYS (R2).** Shell: the shell's command replaces it while ACLAYS has a project open. Drafting: stays a drawing
 command in the Drafting workspace (its menu or command line).
 
 | Outcome | Commands (id) |
@@ -88,7 +88,7 @@ workspace ("canvas, command line, layer list, properties, blocks, take-off tools
 **Separate windows the CAD shell opens** (28): About, Calc, DimStyle, Drafting settings, Hatch, History, IndexColor, Launch, LayerManager, LayerMap
 and its wizard, Linetype, MLeaderStyle, Notes, OsnapSettings, Parameters, PlotStyle, PointStyle, Pomodoro, ProjectWizard, QuickSelect, Quick,
 Revisions, RoomSettings, SmartBlock, StorySettings, TextStyle, Tools, Units. Style and settings dialogs can stay owned modal windows. `LaunchWindow`
-and `ProjectWizardWindow` duplicate the shell's front door (open and new project) and are standalone-only in MynaWorks. **Decision:** whether
+and `ProjectWizardWindow` duplicate the shell's front door (open and new project) and are standalone-only in ACLAYS. **Decision:** whether
 `Tools`, `Notes`, `Calc` and `Pomodoro` stay floating windows or become panels of the workspace.
 
 ## Keyboard
@@ -96,7 +96,7 @@ and `ProjectWizardWindow` duplicate the shell's front door (open and new project
 The plan: keys go to the focused control; Escape in the canvas cancels the CAD command; Delete in an estimate cell follows the grid; Ctrl+S saves
 the project from either workspace.
 
-| Key | MynaCAD today | MynaOps today | In MynaWorks |
+| Key | MynaCAD today | MynaOps today | In ACLAYS |
 |---|---|---|---|
 | Ctrl+S | Save the drawing (`.key("Cmd+S")`) | None at 71a663f; **added after this inventory**: the window key handler saves the project (Ctrl+Shift+S: Save as) | Shell save of the project from every workspace; the CAD binding must not run while the shell owns saving |
 | Ctrl+Shift+S | Save drawing as | Added with Ctrl+S | Shell Save as |
@@ -114,7 +114,7 @@ the project from either workspace.
 The native canvas is a Win32 child window of the main window that **never takes keyboard focus**: its window procedure answers
 `WM_MOUSEACTIVATE` with `MA_NOACTIVATE` and never calls `SetFocus` (`MynaCAD/crates/aad-host/src/window.rs`). A click on the drawing leaves the
 keyboard focus on the WinUI element that had it, so every key reaches WinUI's handlers, and the CAD shell passes drawing keys to the host itself
-(its command box, `aad_host_key_nudge`, `aad_host_cancel`). In the MynaWorks shell the window key handler therefore sees Ctrl+S, Ctrl+Shift+S
+(its command box, `aad_host_key_nudge`, `aad_host_cancel`). In the ACLAYS shell the window key handler therefore sees Ctrl+S, Ctrl+Shift+S
 and Ctrl+0 to Ctrl+7 whatever was clicked, and handles Escape on the Drafting page by cancelling the CAD command (task 3.3). Read from the code;
 confirm on Windows. Typing into the drawing goes through the Drafting page's command box (added with task 3.3): its line is sent with `aad_host_cmdline`
 on Enter, and the host's prompt and last history lines (chrome text `prompt`, `history`) show above it. The CAD shell's Dynamic Input and its
@@ -122,13 +122,13 @@ function-key toggles are not ported; their commands (`osnap`, `ortho`, `polar`, 
 
 ## Integrations to keep
 
-| Surface | Where | In MynaWorks |
+| Surface | Where | In ACLAYS |
 |---|---|---|
-| MCP server for CAD (`aad-cli mcp`, 14 documented tools: command line, script, execute, list commands, inspect, query, render, files, audit) | `MynaCAD/docs/mcp.md`, [EXTERNAL-AGENTS.md](EXTERNAL-AGENTS.md) | Unchanged for headless use. The embedded viewport has no control listener today (EXTERNAL-AGENTS.md), so an agent cannot reach the drawing open in the MynaWorks window |
+| MCP server for CAD (`aad-cli mcp`, 14 documented tools: command line, script, execute, list commands, inspect, query, render, files, audit) | `MynaCAD/docs/mcp.md`, [EXTERNAL-AGENTS.md](EXTERNAL-AGENTS.md) | Unchanged for headless use. The embedded viewport has no control listener today (EXTERNAL-AGENTS.md), so an agent cannot reach the drawing open in the ACLAYS window |
 | Control channel (`--control PORT`, JSON lines on 127.0.0.1) | `MynaCAD/docs/control-protocol.md` | Standalone MynaCAD only today; **Decision:** whether the Drafting workspace offers it (`aad_host_listen` exists in the host ABI) |
-| MynaOps → MynaCAD launch (`--project`, `--managed`, `--ops-pid`, `--import`, `--control`) and the activation pipe `MynaCAD.<path hash>` | `Office.Shared/MynaCadLauncher.cs`, `apps/aad-winui/LaunchArgs.cs` | Replaced inside MynaWorks by the Drafting workspace on the session's project ([DRAFTING-WORKSPACE.md](DRAFTING-WORKSPACE.md)); Open MynaCAD shows the Drafting tab when the drawing is open there; kept for the standalone products |
+| MynaOps → MynaCAD launch (`--project`, `--managed`, `--ops-pid`, `--import`, `--control`) and the activation pipe `MynaCAD.<path hash>` | `Office.Shared/MynaCadLauncher.cs`, `apps/aad-winui/LaunchArgs.cs` | Replaced inside ACLAYS by the Drafting workspace on the session's project ([DRAFTING-WORKSPACE.md](DRAFTING-WORKSPACE.md)); Open MynaCAD shows the Drafting tab when the drawing is open there; kept for the standalone products |
 | Leases `.ops.lock`, `.cad.lock` | `Office.Shared/ProjectLease.cs` | The Drafting view holds `.cad.lock` in the shell's process, so a standalone MynaCAD sees the project as held; the shell's own checks ask about other processes (`IsHeldByOther`) |
-| File associations | `MynaOPS/BBSDesktop/installer/O-CoreOp.iss` (`.osp` opens MynaOps, per user), `MynaCAD/packaging/windows/aad.wxs` (MynaCAD offered under Open with for `.dxf` and `.dwg`, machine-wide) | The MynaWorks installer takes `.osp`; a `.dxf` or `.dwg` opened with MynaWorks imports into a project, never edits in place (MynaCAD rule) |
+| File associations | `MynaOPS/BBSDesktop/installer/O-CoreOp.iss` (`.osp` opens MynaOps, per user), `MynaCAD/packaging/windows/aad.wxs` (MynaCAD offered under Open with for `.dxf` and `.dwg`, machine-wide) | The ACLAYS installer takes `.osp`; a `.dxf` or `.dwg` opened with ACLAYS imports into a project, never edits in place (MynaCAD rule) |
 
 ## Decisions
 

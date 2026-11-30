@@ -1,6 +1,6 @@
 # Myna suite: names, roles, files, links and how it works live
 
-**MynaWorks integration update.** References below to the bundled assistant and MynaOps AI host describe the earlier suite. For current agent access use the [external MCP integration guide](../../docs/EXTERNAL-AGENTS.md).
+**ACLAYS integration update.** References below to the bundled assistant and MynaOps AI host describe the earlier suite. For current agent access use the [external MCP integration guide](../../docs/EXTERNAL-AGENTS.md).
 
 **Canonical copy:** the MynaHub repository, `docs/SUITE.md`. MynaOps (`MynaOps`) and MynaCAD (`MynaCAD`) carry an identical copy at `docs/SUITE.md` so a developer in any one repo knows what the others are, what they are called and how they connect. If you change one, change all three (links are written as repo and path, not as relative links, so the copies can stay identical). Updated 2026-11-15 (section 0: the Ops-first workflow decision). The checkout folders were renamed on 2026-11-11: `O-DRAFT-main` to `MynaCAD`, `O-COREOP` to `MynaOps`, `O-STUDIO` to `MynaHub`, `o-ui` to `MynaUI` (the GitHub repositories were renamed to match: `HolagundiWorks/MynaCAD`, `MynaOPS`, `MynaHub`, `MynaUI`; `o-form` for Myna3D is not renamed yet; the sibling folders `MynaHub`, `MynaOps`, `MynaCAD`, `MynaUI` must stay beside each other).
 

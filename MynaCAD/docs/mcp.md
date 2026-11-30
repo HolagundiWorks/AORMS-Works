@@ -20,7 +20,7 @@ never edits a separate drawing by mistake. If the app can't be reached, startup 
 The app's control port is loopback-only and unauthenticated; bridging MCP to it trusts every local
 process that can open that port. Prefer stdio MCP when possible. See [threat-model.md](threat-model.md).
 
-The external client manages the provider API and model credentials. See the [MynaWorks agent setup](../../docs/EXTERNAL-AGENTS.md).
+The external client manages the provider API and model credentials. See the [ACLAYS agent setup](../../docs/EXTERNAL-AGENTS.md).
 
 Example client configuration (Claude Code / Claude Desktop):
 

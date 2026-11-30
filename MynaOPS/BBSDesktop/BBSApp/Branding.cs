@@ -10,15 +10,15 @@ namespace BBSApp;
 public static class Branding
 {
     /// <summary>Window · tile · about. Identifiers and the app-data folder stay MynaOps.</summary>
-    public const string AppName = "MynaOps";
+    public const string AppName = "ACLAYS";      // the combined application this repository builds (ACLAYS docs/ACLY-PROJECT-FILE.md)
 
     /// <summary>Legacy hyphenated name (files · older docs).</summary>
     public const string LegacyAppName = "AQC-Core";
 
     /// <summary>Short mark for dense chrome.</summary>
-    public const string ShortName = "MynaOps";
+    public const string ShortName = "ACLAYS";
 
-    public const string FullName = "Quantities, estimates and billing";
+    public const string FullName = "Architecture & Construction Lifecycle Automation Systems";
     public const string SuiteLine = "Myna · Human Centric Works";
     public const string Tagline =
         "Estimation · BBS · BOQ — local quantities, estimates and billing";

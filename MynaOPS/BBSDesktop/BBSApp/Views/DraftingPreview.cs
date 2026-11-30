@@ -9,7 +9,7 @@ using Native = BBSApp.Services.ProjectDrafting.Native;
 namespace BBSApp.Views;
 
 /// <summary>
-/// The Drafting workspace (MynaWorks docs/DRAFTING-WORKSPACE.md): the CAD host embedded in the main window, on the open project's drawing when the
+/// The Drafting workspace (ACLAYS docs/DRAFTING-WORKSPACE.md): the CAD host embedded in the main window, on the open project's drawing when the
 /// session holds a project file, otherwise on a scratch drawing. The host itself is <see cref="ProjectDrafting.Current"/>, so it outlives this page
 /// between visits. When the host cannot be created, opened, placed or rendered, the page shows why and offers Retry; the rest of the program and the
 /// open project stay usable (task 1.5).

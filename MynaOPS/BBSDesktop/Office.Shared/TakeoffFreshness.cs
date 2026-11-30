@@ -4,7 +4,7 @@
 namespace Office.Shared;
 
 /// <summary>
-/// Whether a drawing's take-off was recorded after the drawing's last save (MynaWorks docs/IMPLEMENTATION.md, task 4.4): <see cref="Recorded"/> is the
+/// Whether a drawing's take-off was recorded after the drawing's last save (ACLAYS docs/IMPLEMENTATION.md, task 4.4): <see cref="Recorded"/> is the
 /// revision of the last write of the drawing slot's take-off header, <see cref="DrawingSaved"/> the revision of the last write of the drawing. Both
 /// apps log every committed change with its revision, so these are facts of the file. <see cref="Stale"/> when the drawing was saved later; unknown
 /// (not stale) when the file has no log for the take-off.

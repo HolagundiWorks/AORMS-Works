@@ -168,7 +168,7 @@ public sealed class ProjectSaveAsTests : OpsFirstTestBase
     public void The_drafting_view_in_this_process_holding_the_cad_lease_is_not_a_running_mynacad()
     {
         var src = Source();
-        using var mine = ProjectLease.TryAcquire(src, ProjectLease.AppCad);   // the shell's own drafting view (MynaWorks docs/DRAFTING-WORKSPACE.md)
+        using var mine = ProjectLease.TryAcquire(src, ProjectLease.AppCad);   // the shell's own drafting view (ACLAYS docs/DRAFTING-WORKSPACE.md)
         Assert.NotNull(mine);
         var target = Path.Combine(Dir, "Copy.osp");
         ProjectSaveAs.Run(src, target, "{}", Details(), Levels(src), NobodyHasIt);

@@ -4,14 +4,14 @@ Everything implemented on Linux (2026-11-29) that still needs a Windows x64 mach
 [IMPLEMENTATION.md](IMPLEMENTATION.md) and the expected result. Record results in that page's task rows.
 
 Sections 1 and 2 (without MynaCAD's own `cargo xtask ci`) also run in the repository's CI on a Windows runner,
-`.github/workflows/mynaworks-ci.yml`; its results stand in for them when it passes. Section 3 is manual.
+`.github/workflows/aclays-ci.yml`; its results stand in for them when it passes. Section 3 is manual.
 
 ## 1. Build
 
 1. MynaCAD host: from `MynaCAD`, `cargo build --release -p aad-host` (gives `target/release/aad_host.dll`).
 1. Native engine, as the installer builds it: from `MynaOPS/BBSDesktop` in a Developer PowerShell, `cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release`, `cmake --build build`, then `build\bbs_tests.exe` (expected: 0 failures, as on Linux). `BBSApp` and `BBSApp.Logic.Tests` pick up `build\bbs_engine.dll`.
 2. MynaOps shell with the host beside it: from `MynaOPS/BBSDesktop`,
-   `dotnet build BBSApp/BBSApp.csproj -c Release -p:Platform=x64 -p:WindowsPackageType=None -p:MynaWorksCadHost=<absolute path to aad_host.dll>`.
+   `dotnet build BBSApp/BBSApp.csproj -c Release -p:Platform=x64 -p:WindowsPackageType=None -p:AclaysCadHost=<absolute path to aad_host.dll>`.
    Expected: builds. The C# was only type-checked on Linux without XAML; the XAML-generated names (`UndoImportItem` and the pages') are compiled
    here for the first time.
 3. MynaCAD's WinUI shell and MynaHub, per `MynaUI/CLAUDE.md`, if `O.Ui` is to be checked as well (no `O.Ui` file changed in this work).

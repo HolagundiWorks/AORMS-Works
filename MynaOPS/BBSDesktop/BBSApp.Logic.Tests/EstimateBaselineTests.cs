@@ -12,10 +12,10 @@ using Xunit;
 namespace BBSApp.Logic.Tests;
 
 /// <summary>
-/// The comparison set (MynaWorks docs/IMPLEMENTATION.md, task 1.7): the small-house take-off imported into an empty project and estimated; every
+/// The comparison set (ACLAYS docs/IMPLEMENTATION.md, task 1.7): the small-house take-off imported into an empty project and estimated; every
 /// civil, material and steel line (code, element, description, unit, quantity, level, mark) must equal <c>Baselines/small-house-estimate.json</c>.
 /// A change in the import, the quantity rules or the engine shows up here as a diff. To accept a deliberate change, run with
-/// <c>MYNAWORKS_UPDATE_BASELINE=1</c>, which rewrites the file in the source tree, and review the diff before committing it.
+/// <c>ACLAYS_UPDATE_BASELINE=1</c>, which rewrites the file in the source tree, and review the diff before committing it.
 /// </summary>
 [Collection("project store")]
 public sealed class EstimateBaselineTests : IDisposable
@@ -54,12 +54,12 @@ public sealed class EstimateBaselineTests : IDisposable
         };
         var text = actual.ToJsonString(new JsonSerializerOptions { WriteIndented = true }) + "\n";
         var reference = Path.Combine(SourceDir(), "Baselines", "small-house-estimate.json");
-        if (Environment.GetEnvironmentVariable("MYNAWORKS_UPDATE_BASELINE") == "1")
+        if (Environment.GetEnvironmentVariable("ACLAYS_UPDATE_BASELINE") == "1")
         {
             File.WriteAllText(reference, text);
             return;
         }
-        Assert.True(File.Exists(reference), "No reference yet: run once with MYNAWORKS_UPDATE_BASELINE=1 and review the file.");
+        Assert.True(File.Exists(reference), "No reference yet: run once with ACLAYS_UPDATE_BASELINE=1 and review the file.");
         Assert.Equal(File.ReadAllText(reference).ReplaceLineEndings("\n"), text);
     }
 }

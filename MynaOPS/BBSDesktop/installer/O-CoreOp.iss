@@ -1,4 +1,4 @@
-; MynaOps — Inno Setup script (per-user, no admin)
+; ACLAYS — Inno Setup script (per-user, no admin). AppId and the install folder are the ones MynaOps used, so an installed MynaOps upgrades.
 ; Build via: powershell -File build-installer.ps1
 ; Build the combined Setup with build-installer.ps1 -CadStage <extracted Windows x64 MynaCAD portable folder>.
 
@@ -6,7 +6,7 @@
   #define AppVersion "1.0.0"
 #endif
 
-#define MyAppName "MynaOps"
+#define MyAppName "ACLAYS"
 #ifdef WithCad
   #ifndef CadPayload
     #ifndef CadStage
@@ -14,11 +14,11 @@
     #endif
     #define CadPayload CadStage + "\app"
   #endif
-  #define MyBundleName "MynaOps and MynaCAD"
-  #define MyOutName "MynaOpsCAD-Setup-" + AppVersion
+  #define MyBundleName "ACLAYS"
+  #define MyOutName "ACLAYS-Setup-" + AppVersion
 #else
-  #define MyBundleName "MynaOps"
-  #define MyOutName "O-CoreOp-Setup-" + AppVersion
+  #define MyBundleName "ACLAYS (operations only)"
+  #define MyOutName "ACLAYS-Operations-Setup-" + AppVersion
 #endif
 #define MyAppPublisher "Human Centric Works"
 #define MyAppPublisherUrl "https://humancentic.works"

@@ -1,4 +1,4 @@
-# MynaWorks implementation work breakdown
+# ACLAYS implementation work breakdown
 
 This page breaks the [roadmap](../ROADMAP.md) and the implementation plan (`docs/MynaWorks Implementation Plan.docx`) into tasks that each end in
 a check someone can run. It records where each task can be built and tested. It does not change the order, owners or exit evidence in the
@@ -16,7 +16,7 @@ roadmap.
 | `bbs_engine` (C++ engine for bar bending and steel) | Builds with CMake and g++ (`cmake -S BBSDesktop -B BBSDesktop/build && cmake --build BBSDesktop/build`); its test program `bbs_tests` reports 0 failures (2026-11-29). .NET loads the Linux build when it is named `bbs_engine.dll` | Yes (MSVC) |
 | `BBSApp` WinUI shell, `O.Ui`, `bbs_engine.dll` | Not buildable (the XAML compiler is a Windows program). A partial C# check is possible: compile `BBSApp/**/*.cs` and `O.Ui/**/*.cs` against the Windows App SDK reference assemblies with `EnableWindowsTargeting` and no XAML; only the XAML-generated names fail (2026-11-29: 1005 such errors, none in the files changed for 2.2 to 2.7; a planted error in `MainWindow.Project.cs` was reported) | Yes |
 
-The repository's CI (`.github/workflows/mynaworks-ci.yml`) runs the Windows part on a hosted Windows x64 runner: the CAD host build, the three
+The repository's CI (`.github/workflows/aclays-ci.yml`) runs the Windows part on a hosted Windows x64 runner: the CAD host build, the three
 .NET test projects and the MynaOps shell build with the host beside it, plus the source-layout check (`tools/check-layout.sh`) on Linux.
 First run (2026-11-29, run 46324292606): **neither job started.** Both, the Linux one included, completed in two seconds with no runner and no log,
 which points at the account's Actions billing or spending limit, or Actions being restricted for the repository, not at the workflow. Until that
@@ -39,7 +39,7 @@ revised, and the page or code that carries it is named.
 | R4 | A key for the Drafting tab; F1 outside Drafting | **Ctrl+0** for Drafting (Ctrl+1 to Ctrl+7 keep their tabs; nothing happens when the Drafting tab is absent); F1 does nothing outside Drafting, as today | Keeps existing habits | `MainWindow.xaml.cs` `Window_KeyDown` |
 | R5 | Control channel for the drawing in the window | Not offered yet; agents keep `aad-cli mcp` headless | The plan asks for a consent flow and schema first | none |
 | R6 | Sample members in new projects | A project the wizard creates, or a MynaCAD file opened without a MynaOps record, starts with **no sample members**; the samples stay only in the start state before any project is open | An estimate should hold only what was measured (the plan's "expect one priced line") | `ProjectStore.Reset(withSamples)`, `OpsProject.SeedStoreFromConfig`, `ProjectFiles.OpenInto` |
-| O1 | Licence of MynaWorks | **Owner's answer (2026-11-30): keep the same open source licences.** The combined application is AGPL-3.0-or-later as MynaOps is, with MynaOps' commercial option; MynaCAD MIT OR Apache-2.0; MynaUI MIT | Owner decision, not a recommendation | `LICENSING.md`, `docs/LICENSING-REVIEW.md` |
+| O1 | Licence of ACLAYS | **Owner's answer (2026-11-30): keep the same open source licences.** The combined application is AGPL-3.0-or-later as MynaOps is, with MynaOps' commercial option; MynaCAD MIT OR Apache-2.0; MynaUI MIT | Owner decision, not a recommendation | `LICENSING.md`, `docs/LICENSING-REVIEW.md` |
 
 ## Phase 1: drafting host (in progress)
 
@@ -51,7 +51,7 @@ revised, and the page or code that carries it is named.
 | 1.4 | Choose one Windows App SDK version (CAD 1.6.250205002, Ops 1.6.250108002) | Pending, after 1.3 | Both shells build and run on the chosen version |
 | 1.5 | Graphics-failure path: keep the project usable, show the error in Drafting with the engine's reason (`aad_host_last_error`), and offer **Retry**, which destroys the failed host and starts a new one. Leaving Drafting and closing the window behave as before | Code done, not run (`BBSApp/Views/DraftingPreview.cs`) | Force an `aad_host_embed` failure (for example a missing or wrong-architecture `aad_host.dll`); Drafting shows the reason and Retry; navigate to other pages and save meanwhile; add the DLL and Retry succeeds |
 | 1.6 | Handle and memory counts across 50 show/hide and 20 create/destroy cycles | Not started | No sustained growth in GDI/USER handles or private bytes |
-| 1.7 | **Done on Linux.** The comparison set (plan, Phase 1: "capture reference drawings, quantities and reports"): the small-house take-off fixture imported and estimated, every civil, material and steel line kept as a reference file, compared on every test run | `BBSApp.Logic.Tests/Baselines`, the native engine from `BBSDesktop/build` (CMake, as the installer builds it) | `EstimateBaselineTests` passes against `Baselines/small-house-estimate.json` (22 import changes; 12 civil lines, 3 material lines, no steel) and fails when one quantity in the reference is changed. What the reference shows is what the Estimate page computes right after an import: no plaster or painting until they are finalized on their pages, and no steel because imported columns and slabs carry no reinforcement yet (the engine runs and reports no bars). Regenerate only on purpose (`MYNAWORKS_UPDATE_BASELINE=1`) and review the diff |
+| 1.7 | **Done on Linux.** The comparison set (plan, Phase 1: "capture reference drawings, quantities and reports"): the small-house take-off fixture imported and estimated, every civil, material and steel line kept as a reference file, compared on every test run | `BBSApp.Logic.Tests/Baselines`, the native engine from `BBSDesktop/build` (CMake, as the installer builds it) | `EstimateBaselineTests` passes against `Baselines/small-house-estimate.json` (22 import changes; 12 civil lines, 3 material lines, no steel) and fails when one quantity in the reference is changed. What the reference shows is what the Estimate page computes right after an import: no plaster or painting until they are finalized on their pages, and no steel because imported columns and slabs carry no reinforcement yet (the engine runs and reports no bars). Regenerate only on purpose (`ACLAYS_UPDATE_BASELINE=1`) and review the diff |
 
 `DraftingPreview` used to dispose itself on any error, with no way back; task 1.5 keeps it alive in a failed state with a Retry button. The preview uses its own scratch drawing; binding it to the open project belongs to Phase 3 after the session work in Phase 2.
 

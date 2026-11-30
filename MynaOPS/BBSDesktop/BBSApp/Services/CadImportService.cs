@@ -16,7 +16,7 @@ public static class CadImportService
 
     /// <summary>
     /// What the undo step undoes, for the menu: "Undo import of &lt;drawing&gt; (estimate rows: 1 added, 2 updated)"; null when there is nothing to undo.
-    /// It names the estimate rows because an import never changes the drawing (MynaWorks docs/IMPLEMENTATION.md, task 3.4).
+    /// It names the estimate rows because an import never changes the drawing (ACLAYS docs/IMPLEMENTATION.md, task 3.4).
     /// </summary>
     public static string? UndoLabel { get; private set; }
 

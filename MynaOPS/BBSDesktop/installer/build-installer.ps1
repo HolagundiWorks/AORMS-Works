@@ -155,7 +155,7 @@ if ($CadPayload) { $isccArgs += @("/DWithCad", "/DCadPayload=$CadPayload") }
 & $iscc @isccArgs $IssPath
 if ($LASTEXITCODE -ne 0) { throw "ISCC failed ($LASTEXITCODE)" }
 
-$setupName = if ($CadStage) { "MynaOpsCAD-Setup-$AppVersion.exe" } else { "O-CoreOp-Setup-$AppVersion.exe" }
+$setupName = if ($CadStage) { "ACLAYS-Setup-$AppVersion.exe" } else { "ACLAYS-Operations-Setup-$AppVersion.exe" }
 $setup = Join-Path $InstallerOutDir $setupName
 if (-not (Test-Path -LiteralPath $setup)) {
     throw "Expected installer not found: $setup"

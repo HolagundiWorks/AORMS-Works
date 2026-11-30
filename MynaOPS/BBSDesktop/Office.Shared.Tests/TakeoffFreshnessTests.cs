@@ -7,7 +7,7 @@ using Xunit;
 
 namespace Office.Shared.Tests;
 
-/// <summary>A take-off recorded before the drawing's last save is stale (MynaWorks docs/IMPLEMENTATION.md, task 4.4).</summary>
+/// <summary>A take-off recorded before the drawing's last save is stale (ACLAYS docs/IMPLEMENTATION.md, task 4.4).</summary>
 [Collection("ops-first")]
 public sealed class TakeoffFreshnessTests : OpsFirstTestBase
 {

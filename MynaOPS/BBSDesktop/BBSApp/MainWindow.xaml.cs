@@ -163,7 +163,7 @@ public sealed partial class MainWindow : Window, IAppCommandBus
         var ctrl = Microsoft.UI.Input.InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Control)
             .HasFlag(Windows.UI.Core.CoreVirtualKeyStates.Down);
         if (!ctrl) return;
-        // Ctrl+S saves the project and Ctrl+Shift+S is Save as, from every page (MynaWorks docs/WORKSPACE-INVENTORY.md, Keyboard).
+        // Ctrl+S saves the project and Ctrl+Shift+S is Save as, from every page (ACLAYS docs/WORKSPACE-INVENTORY.md, Keyboard).
         if (e.Key == VirtualKey.S)
         {
             var shift = Microsoft.UI.Input.InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Shift)
@@ -1048,7 +1048,7 @@ public sealed partial class MainWindow : Window, IAppCommandBus
         AppNotify.Success("Import from CAD", (label is null ? "Last CAD import" : label["Undo ".Length..]) + " undone. The drawing is unchanged.");
     }
 
-    /// <summary>Undo the last drawing edit in the Drafting tab (estimate rows are not touched; MynaWorks docs/IMPLEMENTATION.md, task 3.4).</summary>
+    /// <summary>Undo the last drawing edit in the Drafting tab (estimate rows are not touched; ACLAYS docs/IMPLEMENTATION.md, task 3.4).</summary>
     private void UndoDrawing_Click(object sender, RoutedEventArgs e)
     {
         if (ProjectDrafting.Current.Undo() is { } why) AppNotify.Warning("Undo in drawing", why);

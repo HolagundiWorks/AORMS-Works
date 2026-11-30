@@ -667,7 +667,7 @@ public sealed class ProjectStore
     /// <summary>
     /// The defaults a new project starts from: levels, link rules, contract, stores and organisation seeds, and, when <paramref name="withSamples"/>,
     /// one sample row in each member sheet (a masonry wall MW1, a column, a beam, ...). A project created from a project file starts without the
-    /// samples (MynaWorks docs/IMPLEMENTATION.md, R6), so its estimate holds only what was measured or entered.
+    /// samples (ACLAYS docs/IMPLEMENTATION.md, R6), so its estimate holds only what was measured or entered.
     /// </summary>
     public void SeedDefaults(bool withSamples = true)
     {

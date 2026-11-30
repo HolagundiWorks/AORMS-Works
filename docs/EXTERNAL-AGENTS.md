@@ -1,6 +1,6 @@
 # External agents and MCP
 
-MynaWorks uses the external agent client as the provider boundary. The client owns the model selection, API connection, credentials and approval policy. It can start the existing CAD MCP server and call its tools. A client that only exposes a model API needs an adapter that can discover MCP tools, translate the model's tool calls and return their results.
+ACLAYS uses the external agent client as the provider boundary. The client owns the model selection, API connection, credentials and approval policy. It can start the existing CAD MCP server and call its tools. A client that only exposes a model API needs an adapter that can discover MCP tools, translate the model's tool calls and return their results.
 
 ## Connect a client
 
@@ -19,4 +19,4 @@ Build the CLI from MynaCAD with `cargo build --release -p aad-cli`. Configure a 
 
 Set the path to the actual binary if the checkout or Cargo target directory differs. Configure provider credentials in the external client. Start the connection, list the tools, then call `inspect_drawing` to inspect the headless session. For an existing CAD control session, append `--connect` and its loopback host:port. The embedded viewport preview currently has no control listener.
 
-The existing MCP surface covers CAD. A provider-neutral call *from MynaWorks to a remote agent* would require an outbound MCP client and a server exposing that agent as a tool. This is a future integration. Operations estimates and billing also need explicit MCP tools before an external agent can use those workflows. See [the CAD tool catalog](../MynaCAD/docs/mcp.md).
+The existing MCP surface covers CAD. A provider-neutral call *from ACLAYS to a remote agent* would require an outbound MCP client and a server exposing that agent as a tool. This is a future integration. Operations estimates and billing also need explicit MCP tools before an external agent can use those workflows. See [the CAD tool catalog](../MynaCAD/docs/mcp.md).

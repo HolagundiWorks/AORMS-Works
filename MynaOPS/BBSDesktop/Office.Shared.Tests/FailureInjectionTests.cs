@@ -9,7 +9,7 @@ using Xunit;
 namespace Office.Shared.Tests;
 
 /// <summary>
-/// MynaWorks docs/IMPLEMENTATION.md, task 2.6: a save that is killed, or meets a full disk, leaves the last good project. A real process
+/// ACLAYS docs/IMPLEMENTATION.md, task 2.6: a save that is killed, or meets a full disk, leaves the last good project. A real process
 /// (<c>Office.Shared.CrashChild</c>) is killed at each point; the file is then reopened and compared.
 /// </summary>
 [Collection("ops-first")]

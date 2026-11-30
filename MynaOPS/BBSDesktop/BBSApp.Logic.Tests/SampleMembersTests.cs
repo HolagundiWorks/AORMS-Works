@@ -9,7 +9,7 @@ using Xunit;
 
 namespace BBSApp.Logic.Tests;
 
-/// <summary>A project made from a project file starts without sample member rows; the start state keeps them (MynaWorks docs/IMPLEMENTATION.md, R6).</summary>
+/// <summary>A project made from a project file starts without sample member rows; the start state keeps them (ACLAYS docs/IMPLEMENTATION.md, R6).</summary>
 [Collection("project store")]
 public sealed class SampleMembersTests : IDisposable
 {

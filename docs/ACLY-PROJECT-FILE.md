@@ -1,0 +1,45 @@
+# The project file: `.acly`
+
+Status: **decided by the owner on 2026-11-30, being implemented** (the stages and what was run are at the end).
+
+ACLAYS (Architecture & Construction Lifecycle Automation Systems) is the name of the combined application this repository builds. Its project
+file is the SQLite project file that MynaCAD and MynaOps already share, under a new extension: **`.acly`**. The owner chose:
+
+- **`.acly` is the only extension of a project file**, for ACLAYS and for the standalone MynaCAD and MynaOps alike. New projects, Save as,
+  working copies of imported drawings and backups are `.acly`.
+- **An `.osp` is not opened as a project.** It is brought in by an explicit import that writes a `.acly` copy beside it and then opens the copy.
+  The `.osp` is never written.
+- **Only the extension changes.** The contents are unchanged: the tables, the `meta.format` value (`osp`, the format id both programs check),
+  `meta.version`, the revision log and `sync.last`. A `.acly` is byte for byte what an `.osp` of the same project was, so the import is a copy.
+
+## Rules
+
+| Situation | What happens |
+|---|---|
+| New project (MynaOps wizard, MynaCAD project setup) | `<name>.acly` |
+| A project path ends in anything but `.acly` | It is not a project file for opening, saving, leases, sessions or MynaCAD's managed mode |
+| File > Open of an `.osp` (MynaOps, MynaCAD) | The import below; the user is told the `.acly` that was written |
+| A DWG or DXF opened in MynaCAD | Its native working copy is `<name>.acly` (beside the drawing or in the cache folder, as before for `.osp`) |
+| Backups | `<name>.backups/<name> <UTC stamp> <reason>.acly`. Old `.osp` backups in the folder are still listed and can be restored into the `.acly` (a restore copies their contents; they are never opened as the project) |
+| A drawing's history sidecar | `<drawing>.history.acly` |
+| File associations | `.acly` opens MynaOps (per user, as `.osp` did); `.osp` is no longer associated |
+
+## Import of an `.osp`
+
+1. The source must open as a project file (its `meta.format` is the project format and its version is one this program reads).
+2. The target is `<same folder>/<same name>.acly`. If it exists, nothing is written and the user is told to open that file instead (it is the
+   result of an earlier import, or another project with the same name).
+3. The copy is made with SQLite's `VACUUM INTO` to a temporary name beside the target, checked (it opens; same project ID; same row counts as
+   the source), and renamed to the target, so the target is either absent or complete.
+4. The copy keeps `meta.project_id`, the revision and every table. Then it is opened as usual.
+
+Not imported: the `.osp`'s backups folder and annotated-PDF folder (`<name>.backups`, `<name>.assets`); the import says where they are.
+
+## Stages
+
+| Stage | Scope | State |
+|---|---|---|
+| 1 | The ACLAYS name in this repository's documents, the CI workflow (`aclays-ci.yml`), the probe (`Aclays.ViewportProbe`), the build property `AclaysCadHost`, the shell's window title, product and MSIX display names and the installer (`ACLAYS-Setup-<v>.exe`; `ACLAYS-Operations-Setup-<v>.exe` without MynaCAD). Kept: the repository and folder names, assembly and executable names (`O-CoreOp.exe`), the app-data folder, the installer AppId and install folder and the MSIX package identity, so installed MynaOps upgrade | Done |
+| 2 | `.acly` in MynaOps (`Office.Shared`, `BBSApp`, installer) with the import | |
+| 3 | `.acly` in MynaCAD (engine, host, CLI, WinUI shell, packaging) with the import | |
+| 4 | The canonical documents of both components | |

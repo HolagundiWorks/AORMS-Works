@@ -30,7 +30,7 @@ public sealed partial class MainWindow
                 _ = AskCloseAsync(s.Path);
                 return;
             }
-            // Unsaved project record or drawing: ask before the window goes (MynaWorks docs/DRAFTING-WORKSPACE.md, acceptance 5).
+            // Unsaved project record or drawing: ask before the window goes (ACLAYS docs/DRAFTING-WORKSPACE.md, acceptance 5).
             if (HasUnsavedWork())
             {
                 e.Cancel = true;
@@ -486,7 +486,7 @@ public sealed partial class MainWindow
             }
             return SaveOutcome.Ok();
         }
-        // The drawing open in the Drafting view is saved first, by the engine's own save (MynaWorks docs/DRAFTING-WORKSPACE.md, "Saving"). If it
+        // The drawing open in the Drafting view is saved first, by the engine's own save (ACLAYS docs/DRAFTING-WORKSPACE.md, "Saving"). If it
         // fails, the record is not saved either.
         if (ProjectDrafting.Current.BoundTo(path) && await ProjectDrafting.Current.SaveAsync() is { } drawingProblem)
             return SaveOutcome.Failed(SavePart.File, "Nothing was saved: " + drawingProblem);
