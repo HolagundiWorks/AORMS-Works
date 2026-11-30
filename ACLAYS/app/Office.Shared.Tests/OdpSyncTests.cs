@@ -156,9 +156,9 @@ public class OdpSyncTests : IDisposable
     {
         var zone = TimeZoneInfo.CreateCustomTimeZone("t", TimeSpan.FromHours(5.5), "t", "t");
         var p = ((SyncProbe)Peek(6).Probe!);
-        Assert.Equal("Updated by MynaCAD at 15:00", OdpSync.Describe(SyncState.Updated, p, zone));
+        Assert.Equal("Updated by the drawing at 15:00", OdpSync.Describe(SyncState.Updated, p, zone));
         Assert.Equal("Updated elsewhere", OdpSync.Describe(SyncState.Updated, p with { LastApp = "x" }, zone));
-        Assert.Equal("Updated by MynaOps", OdpSync.Describe(SyncState.Updated, p with { LastApp = "mynaops", LastTime = "garbage" }, zone));
+        Assert.Equal("Updated by the estimate", OdpSync.Describe(SyncState.Updated, p with { LastApp = "mynaops", LastTime = "garbage" }, zone));
         Assert.Equal("Synced", OdpSync.Describe(SyncState.Synced, null));
         Assert.Equal("Locked", OdpSync.Describe(SyncState.Locked, null));
     }

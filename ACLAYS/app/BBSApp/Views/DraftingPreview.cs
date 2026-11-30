@@ -169,11 +169,11 @@ internal sealed class DraftingPreview : UserControl, IDisposable
         }
         catch (DllNotFoundException)
         {
-            Fail("The CAD engine (aad_host.dll) is not installed beside MynaOps.");
+            Fail("The CAD engine (aad_host.dll) is not installed beside ACLAYS.");
         }
         catch (Exception ex) when (ex is EntryPointNotFoundException or BadImageFormatException)
         {
-            Fail("The CAD engine beside MynaOps does not match this version (" + ex.Message + ").");
+            Fail("The CAD engine beside ACLAYS does not match this version (" + ex.Message + ").");
         }
         catch (DraftingException ex)
         {
@@ -205,10 +205,10 @@ internal sealed class DraftingPreview : UserControl, IDisposable
             status.Text = Path.GetFileName(project);
         }
         catch (DraftingException ex) { Fail(ex.Message); }
-        catch (DllNotFoundException) { Fail("The CAD engine (aad_host.dll) is not installed beside MynaOps."); }
+        catch (DllNotFoundException) { Fail("The CAD engine (aad_host.dll) is not installed beside ACLAYS."); }
         catch (Exception ex) when (ex is EntryPointNotFoundException or BadImageFormatException)
         {
-            Fail("The CAD engine beside MynaOps does not match this version (" + ex.Message + ").");
+            Fail("The CAD engine beside ACLAYS does not match this version (" + ex.Message + ").");
         }
     }
 
@@ -216,6 +216,7 @@ internal sealed class DraftingPreview : UserControl, IDisposable
     private void Fail(string message)
     {
         failed = true;
+        drafting.Failure = message;
         timer.Stop();
         // A drawing with unsaved edits is never thrown away here: it stays (hidden) until the shell saves or the user discards it.
         if (!drafting.IsDirty) drafting.Close();
@@ -232,6 +233,7 @@ internal sealed class DraftingPreview : UserControl, IDisposable
     {
         if (disposed) return;
         failed = false;
+        drafting.Failure = null;
         retry.Visibility = Visibility.Collapsed;
         status.Text = "";
         bounds = null;

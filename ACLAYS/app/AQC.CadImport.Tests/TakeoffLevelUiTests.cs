@@ -110,7 +110,7 @@ public class TakeoffLevelUiTests
         var lines = TakeoffLevels.Lines(file, status, aqc);
         Assert.Equal(new[] { "Ground", "First" }, lines.Select(l => l.Level));
         Assert.Equal(new[] { "Lvl1", "Lvl2 (new)" }, lines.Select(l => l.Aqc));
-        Assert.Equal(new[] { "recorded", "changed in MynaCAD since recorded" }, lines.Select(l => l.Status));
+        Assert.Equal(new[] { "recorded", "changed in the drawing since recorded" }, lines.Select(l => l.Status));
         var first = lines[1];
         Assert.Equal(("3.15 m", "1", "4", "11.4", "1", "12.5"), (first.Elevation, first.Walls, first.WallLength, first.WallArea, first.Rooms, first.RoomArea));
         // without a status or a mapping the columns are empty, not wrong

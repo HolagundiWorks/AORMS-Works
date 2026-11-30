@@ -16,7 +16,7 @@ public sealed record LeaseInfo(string App, int Pid, DateTime StartedUtc, string 
 /// The same-PC lease of one project file (docs/ops-first-workflow.md section 2.3). Each app, when it opens the project, creates
 /// <c>%LOCALAPPDATA%\O-Studio\leases\&lt;path hash&gt;.ops.lock</c> (MynaOps) or <c>.cad.lock</c> (MynaCAD) and keeps it open until it closes the project or ends.
 /// The lock is the open handle itself: it goes with the process, so a crash never leaves a stale lease. The path hash is the first 16 hex digits of
-/// SHA-256 of the lower-case full path (the same hash names MynaCAD's mutex and activation pipe, <see cref="MynaCadLauncher"/>).
+/// SHA-256 of the lower-case full path (the same hash names MynaCAD's mutex and activation pipe).
 /// <para>
 /// How the handle is held: opened for read and write, shared for reading only, delete on close. A second holder (it asks for write) and a probe
 /// (<see cref="IsHeld"/>, which asks for write too) fail with a sharing violation, whichever sharing mode the holder used; a reader of the body

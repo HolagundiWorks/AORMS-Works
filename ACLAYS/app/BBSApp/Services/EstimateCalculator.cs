@@ -276,7 +276,7 @@ public static class EstimateCalculator
 
     static string PhaseKey(string mark, string level) => mark.Trim().ToUpperInvariant() + "|" + level.Trim();
 
-    /// <summary>The phases the member sheets hold (set in MynaCAD), by mark and storey.</summary>
+    /// <summary>The phases the member sheets hold (set while measuring), by mark and storey.</summary>
     static Dictionary<string, (string Phase, string BillPhase)> PhaseIndex(ProjectStore store)
     {
         var index = new Dictionary<string, (string, string)>();

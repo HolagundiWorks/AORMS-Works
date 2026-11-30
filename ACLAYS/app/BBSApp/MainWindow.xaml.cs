@@ -74,7 +74,8 @@ public sealed partial class MainWindow : Window, IAppCommandBus
             AppNotify.Raised -= OnAppNotify;
             ProjectStore.Current.Changed -= OnStoreChanged;
         };
-        ServedProject.Changed += () => DispatcherQueue.TryEnqueue(() => AppNotify.Info("Take-off", "MynaCAD updated the take-off. Open Take-off to review and import it."));
+        DraftingLauncher.ShowDrafting = ShowDrafting;
+        ServedProject.Changed += () => DispatcherQueue.TryEnqueue(() => AppNotify.Info("Take-off", "A take-off was recorded in the drawing. Open Take-off to review and import it."));
         StartActiveProjectWatch();
         if (Content is FrameworkElement root)
             root.KeyDown += Window_KeyDown;
@@ -174,7 +175,7 @@ public sealed partial class MainWindow : Window, IAppCommandBus
         }
         string? tab = e.Key switch
         {
-            VirtualKey.Number0 or VirtualKey.NumberPad0 => "drafting",   // R4; no tab without aad_host.dll, then nothing happens
+            VirtualKey.Number0 or VirtualKey.NumberPad0 => "drafting",   // R4
             VirtualKey.Number1 or VirtualKey.NumberPad1 => "project",
             VirtualKey.Number2 or VirtualKey.NumberPad2 => "rcc",
             VirtualKey.Number3 or VirtualKey.NumberPad3 => "civil",
@@ -197,11 +198,11 @@ public sealed partial class MainWindow : Window, IAppCommandBus
             Cmd("home", "Home", Glyph("\uE80F")),
             Cmd("dashboard", "Dashboard", Glyph("\uE80F")),
             Cmd("levels", "Levels", Glyph("\uF158")),
-            Cmd("takeoff", "Take-off (MynaCAD)", Glyph("\uE8A5")),
+            Cmd("takeoff", "Take-off", Glyph("\uE8A5")),
             Cmd("projectdb", "Project database", Glyph("\uE1D3")),
         }));
-        if (System.IO.File.Exists(System.IO.Path.Combine(AppContext.BaseDirectory, "aad_host.dll")))
-            _tabs.Add(new RibbonTab("drafting", "Drafting", new[] { Cmd("draft_preview", "Drafting preview", Glyph("\uE8A7")) }));
+        // Always present: without aad_host.dll the page says so and offers Retry (task 1.5).
+        _tabs.Add(new RibbonTab("drafting", "Drafting", new[] { Cmd("draft_preview", "Drafting preview", Glyph("\uE8A7")) }));
         _tabs.Add(new RibbonTab("rcc", "RCC steel", new[]
         {
             Cmd("columns", "Columns", NavIcon("columns")),
@@ -472,6 +473,9 @@ public sealed partial class MainWindow : Window, IAppCommandBus
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetItemStatus(button, open ? "open" : "");
         return button;
     }
+
+    /// <summary>Show the Drafting page (the project's drawing opens there when it is shown).</summary>
+    internal void ShowDrafting() => SelectTab("drafting");
 
     private void SelectTab(string id)
     {
@@ -804,7 +808,7 @@ public sealed partial class MainWindow : Window, IAppCommandBus
     private void SetWindowTitle(string text)
     {
         Title = text;
-        // Caption = document name only (avoid repeating "O-CoreOp").
+        // Caption = document name only (avoid repeating "ACLAYS").
         if (TitleBarText != null)
         {
             var name = ProjectStore.Current.Name;
@@ -1024,7 +1028,7 @@ public sealed partial class MainWindow : Window, IAppCommandBus
         var picker = new FileSavePicker();
         InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(this));
         picker.SuggestedFileName = ProjectStore.Current.Name.Replace(' ', '_') + ".aqcbridge";
-        picker.FileTypeChoices.Add("MynaOps bridge file", new List<string> { ".json" });
+        picker.FileTypeChoices.Add("ACLAYS bridge file", new List<string> { ".json" });
         var file = await picker.PickSaveFileAsync();
         if (file is null) return;
         try
@@ -1078,9 +1082,9 @@ public sealed partial class MainWindow : Window, IAppCommandBus
             sync.Visibility = s.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
             ToolTipService.SetToolTip(sync, s.State switch
             {
-                SyncState.Paused => "Realtime sync is off. Changes made in MynaCAD wait until you press Sync now or switch sync on. Saving is not paused.",
+                SyncState.Paused => "Realtime sync is off. Changes recorded by another program wait until you press Sync now or switch sync on. Saving is not paused.",
                 SyncState.Updated => "The project file was changed by another program. Open the Take-off page to read it.",
-                SyncState.OutOfDate => "The drawing was saved after this take-off was recorded. Record it again in MynaCAD.",
+                SyncState.OutOfDate => "The drawing was saved after this take-off was recorded. Record it again on the Drafting page.",
                 SyncState.Locked => "Another program holds the project file right now. It is checked again every two seconds.",
                 SyncState.Replaced => "The project file was replaced by another copy. Reopen the project.",
                 SyncState.Unreadable => "The project file cannot be read: " + s.Reason,

@@ -191,7 +191,7 @@ public sealed class ProjectSessionTests : OpsFirstTestBase
         using var thief = new FileStream(ProjectLease.LockPath(p, ProjectLease.AppOps), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None, 4096, FileOptions.DeleteOnClose);
         Assert.False(s.GoOnline(out var msg));
         Assert.False(s.Online);
-        Assert.Contains("Another MynaOps", msg);
+        Assert.Contains("Another ACLAYS or MynaOps window", msg);
     }
 }
 
@@ -233,7 +233,7 @@ public sealed class MaintenanceGateTests : OpsFirstTestBase
         var p = Project();
         Directory.CreateDirectory(ProjectLease.Directory);
         using var other = new FileStream(ProjectLease.LockPath(Path.GetFullPath(p), ProjectLease.AppOps), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None, 4096, FileOptions.DeleteOnClose);
-        Assert.Equal("another MynaOps", ProjectDatabase.OpenElsewhere(p).Who);
+        Assert.Equal("another ACLAYS or MynaOps window", ProjectDatabase.OpenElsewhere(p).Who);
     }
 
     [Fact]

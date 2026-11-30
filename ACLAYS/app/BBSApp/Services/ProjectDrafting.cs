@@ -146,6 +146,20 @@ internal sealed class ProjectDrafting
         return state == 2 ? null : "the drawing could not be saved" + Reason();
     }
 
+    /// <summary>Why the Drafting page could not show the drawing (it shows Retry); null while it can. Set by the page, cleared by Retry.</summary>
+    public string? Failure { get; set; }
+
+    /// <summary>
+    /// Import a DWG/DXF into the open drawing (the engine's <c>import</c>; the result is part of the project file once saved). Returns null when
+    /// imported, otherwise why not.
+    /// </summary>
+    public string? Import(string path)
+    {
+        if (_host == 0 || !Ready || Project is null) return "No project drawing is open on the Drafting page.";
+        var args = new System.Text.Json.Nodes.JsonObject { ["path"] = path }.ToJsonString();
+        return Native.aad_host_execute(_host, "import", args) == 0 ? null : $"{Path.GetFileName(path)} could not be imported" + Reason();
+    }
+
     /// <summary>Undo the last drawing edit (the engine's <c>undo</c>). Returns null when done, otherwise why not. Estimate rows are not touched.</summary>
     public string? Undo()
     {

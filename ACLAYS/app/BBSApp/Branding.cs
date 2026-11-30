@@ -35,9 +35,12 @@ public static class Branding
     public const string LicenseUrl = "https://www.gnu.org/licenses/agpl-3.0.html";
     public const string SuiteUrl = "https://github.com/HolagundiWorks/MynaHub";
 
-    /// <summary>%LocalAppData% folder. Earlier versions used AQCCore; the first run copies that folder here and leaves it in place.</summary>
-    public const string AppDataFolder = "O-CoreOp";
-    public const string PreviousAppDataFolder = "AQCCore";
+    /// <summary>
+    /// %LocalAppData% folder. ACLAYS keeps its own; the first run copies MynaOps' settings (O-CoreOp: rate books, link rules, recent projects) into it
+    /// and leaves MynaOps' folder as it is.
+    /// </summary>
+    public const string AppDataFolder = "ACLAYS";
+    public const string PreviousAppDataFolder = "O-CoreOp";
     public const string LegacyAppDataFolder = "BOQCore";
 
     public const string ProjectFileFilter = "ACLAYS project";
@@ -64,7 +67,7 @@ public static class Branding
     }
 
     /// <summary>
-    /// Copies the settings folder of earlier versions (AQCCore) to the current one the first time, without overwriting anything.
+    /// Copies MynaOps' settings folder (O-CoreOp) to the current one the first time, without overwriting anything.
     /// The old folder stays, so going back to an earlier version still finds its data.
     /// </summary>
     public static void MigrateAppData(string localAppData)

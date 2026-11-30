@@ -87,7 +87,7 @@ public static class StoredAnnotatedPdf
                         c.Spacing(4);
                         c.Item().Text($"Annotated drawing: {entry.Drawing}").SemiBold().FontSize(11);
                         var bits = new List<string> { $"page {i + 1} of {d.TotalPages}" };
-                        if (!string.IsNullOrWhiteSpace(entry.Generated)) bits.Add($"recorded by MynaCAD {entry.Generated}");
+                        if (!string.IsNullOrWhiteSpace(entry.Generated)) bits.Add($"recorded {entry.Generated}");
                         if (!string.IsNullOrWhiteSpace(entry.Revision)) bits.Add($"drawing revision {entry.Revision[..Math.Min(8, entry.Revision.Length)]}");
                         c.Item().Text(string.Join(" · ", bits)).FontSize(7).FontColor(Colors.Grey.Darken1);
                         if (d.TotalPages > d.Pages.Count && i == d.Pages.Count - 1)

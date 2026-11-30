@@ -14,7 +14,7 @@ namespace BBSApp.Views;
 
 /// <summary>
 /// Project &gt; Home (docs/ops-first-workflow.md 1.1, step 4): the front door. With no project open it offers Open project, New project and the recent
-/// list. With one open it shows the project and its configuration, <b>MynaCAD</b> (state and <b>Open MynaCAD</b>), <b>Database</b> (online or offline),
+/// list. With one open it shows the project and its configuration, <b>Drawing</b> (state and <b>Show drawing</b>), <b>Database</b> (online or offline),
 /// and the sync status. It reads the file's configuration with a read-only probe every two seconds
 /// while the database is online, and writes nothing.
 /// </summary>
@@ -26,10 +26,7 @@ public sealed class ProjectHomePage : Page
         _syncState = OpsUi.Text(""), _busy = OpsUi.Text("", "CaptionSecondaryStyle");
     readonly StackPanel _facts = new();
     readonly StackPanel _config = new();
-    Button? _openCad, _dbToggle, _cancelWait, _syncToggle, _syncNow, _cadSyncToggle, _cadSyncNow;
-    TextBlock _cadSyncState = OpsUi.Text("", "CaptionSecondaryStyle");
-    StackPanel _cadSyncRow = new() { Orientation = Orientation.Horizontal, Spacing = 8, Visibility = Visibility.Collapsed };
-    bool _cadSyncOn = true;
+    Button? _openCad, _dbToggle, _cancelWait, _syncToggle, _syncNow;
     CancellationTokenSource? _wait;
     bool _building, _refreshing;
     string? _shownPath;
@@ -71,11 +68,6 @@ public sealed class ProjectHomePage : Page
             _syncToggle.Content = SyncStatusService.RealtimeOn ? "Realtime sync: on" : "Realtime sync: off";
             AutomationProperties.SetName(_syncToggle, (string)_syncToggle.Content);
         }
-        if (_cadSyncToggle is not null)
-        {
-            _cadSyncToggle.Content = _cadSyncOn ? "MynaCAD sync: on" : "MynaCAD sync: off";
-            AutomationProperties.SetName(_cadSyncToggle, (string)_cadSyncToggle.Content);
-        }
     }
 
     async Task ToggleSyncAsync()
@@ -86,36 +78,6 @@ public sealed class ProjectHomePage : Page
     async Task SyncNowAsync()
     {
         if (App.MainWindow is { } w) await w.SyncNowAsync();
-    }
-
-    /// <summary>MynaCAD's own sync state over the pipe (shown only while MynaCAD holds the project): one round trip, no file read.</summary>
-    async Task RefreshCadSyncAsync(string path, bool cadHeld)
-    {
-        _cadSyncRow.Visibility = cadHeld ? Visibility.Visible : Visibility.Collapsed;
-        if (!cadHeld) { _cadSyncState.Text = ""; return; }
-        var st = await OpsProject.Launcher.SyncStatusAsync(path);
-        ApplyCadSync(st);
-    }
-
-    void ApplyCadSync(CadSyncState? st)
-    {
-        if (st is null) { _cadSyncState.Text = "MynaCAD did not answer."; return; }
-        _cadSyncOn = st.On;
-        _cadSyncState.Text = st.On ? "MynaCAD: realtime sync on" : "MynaCAD: " + (st.Text.Length > 0 ? st.Text : "Sync off");
-        ShowSyncControls();
-    }
-
-    async Task ToggleCadSyncAsync()
-    {
-        if (OpsProject.Session is not { } s) return;
-        ApplyCadSync(await OpsProject.Launcher.SetSyncAsync(s.Path, !_cadSyncOn));
-    }
-
-    async Task CadSyncNowAsync()
-    {
-        if (OpsProject.Session is not { } s) return;
-        _cadSyncState.Text = "MynaCAD: syncing...";
-        ApplyCadSync(await OpsProject.Launcher.SyncNowAsync(s.Path));
     }
 
     // ---- layout
@@ -130,7 +92,7 @@ public sealed class ProjectHomePage : Page
             _page.Children.Clear();
             if (OpsProject.Session is null) { BuildStart(); return; }
 
-            var intro = OpsUi.Text("This project is open here. MynaCAD is started from this page; the project's details, levels and layer sets are changed here and MynaCAD follows them.", "CaptionSecondaryStyle");
+            var intro = OpsUi.Text("This project is open here. Its drawing is on the Drafting page; the project's details, levels and layer sets are changed here and the drawing follows them.", "CaptionSecondaryStyle");
             _page.Children.Add(intro);
 
             AutomationProperties.SetAutomationId(_facts, "Home.Project");
@@ -138,14 +100,14 @@ public sealed class ProjectHomePage : Page
             AutomationProperties.SetAutomationId(_config, "Home.Config");
             _page.Children.Add(OpsUi.Card("Configuration", _config, "Home.ConfigCard"));
 
-            // MynaCAD
+            // Drawing
             var cad = new StackPanel { Spacing = 8 };
             AutomationProperties.SetAutomationId(_cadState, "Home.CadState");
             cad.Children.Add(_cadState);
             cad.Children.Add(_cadApplied);
-            _openCad = OpsUi.Button("Open MynaCAD", true, "Home.OpenCad", () => _ = OpenCadAsync());
+            _openCad = OpsUi.Button("Show drawing", true, "Home.OpenCad", () => _ = OpenCadAsync());
             cad.Children.Add(_openCad);
-            _page.Children.Add(OpsUi.Card("MynaCAD", cad, "Home.CadCard"));
+            _page.Children.Add(OpsUi.Card("Drawing", cad, "Home.CadCard"));
 
             // Database
             var db = new StackPanel { Spacing = 8 };
@@ -175,25 +137,15 @@ public sealed class ProjectHomePage : Page
             syncRow.Children.Add(_syncToggle);
             syncRow.Children.Add(_syncNow);
             sync.Children.Add(syncRow);
-            // MynaCAD's own switch (independent of this one), shown while MynaCAD holds the project.
-            _cadSyncState = OpsUi.Text("", "CaptionSecondaryStyle");
-            _cadSyncRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Visibility = Visibility.Collapsed };
-            AutomationProperties.SetAutomationId(_cadSyncState, "Home.CadSyncState");
-            _cadSyncToggle = OpsUi.Button("MynaCAD sync: on", false, "Home.CadSyncToggle", () => _ = ToggleCadSyncAsync());
-            _cadSyncNow = OpsUi.Button("Sync MynaCAD now", false, "Home.CadSyncNow", () => _ = CadSyncNowAsync());
-            _cadSyncRow.Children.Add(_cadSyncToggle);
-            _cadSyncRow.Children.Add(_cadSyncNow);
-            sync.Children.Add(_cadSyncState);
-            sync.Children.Add(_cadSyncRow);
             ShowSyncControls();
-            _page.Children.Add(OpsUi.Card("Sync with MynaCAD", sync, "Home.SyncCard"));
+            _page.Children.Add(OpsUi.Card("Sync", sync, "Home.SyncCard"));
         }
         finally { _building = false; }
     }
 
     void BuildStart()
     {
-        _page.Children.Add(OpsUi.Text("No project is open. Open a project file, or create a new project: MynaOps holds the project, and MynaCAD is opened from it.", "CaptionSecondaryStyle"));
+        _page.Children.Add(OpsUi.Text("No project is open. Open a project file, or create a new project: its drawing, take-off and estimate are kept in one file.", "CaptionSecondaryStyle"));
         var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
         actions.Children.Add(OpsUi.Button("Open project…", true, "Home.Open", () => _ = App.MainWindow?.OpenProjectDialogAsync()));
         actions.Children.Add(OpsUi.Button("New project…", false, "Home.New", () => _ = App.MainWindow?.NewProjectAsync()));
@@ -266,22 +218,22 @@ public sealed class ProjectHomePage : Page
                     }));
                 }
                 var applied = loaded?.Applied;
-                _cadApplied.Text = applied is null ? "MynaCAD has not applied a configuration yet."
-                    : $"MynaCAD has applied configuration revision {applied.Rev} ({applied.Result}).";
+                _cadApplied.Text = applied is null ? "The drawing has not applied a configuration yet."
+                    : $"The drawing has applied configuration revision {applied.Rev} ({applied.Result}).";
             }
 
-            _cadState.Text = cadHeld ? "MynaCAD is open for this project." : "MynaCAD is not running.";
+            _cadState.Text = cadHeld ? "Another program (MynaCAD) has this project's drawing open. Close it there to draft here."
+                : ProjectDrafting.Current.BoundTo(path) ? "The drawing is open on the Drafting page." : "The drawing opens when the Drafting page is shown.";
             _openCad.IsEnabled = online;
-            _dbState.Text = online ? "Database: online. MynaOps holds the project." : "Database: offline. MynaCAD is closed and the project is released.";
+            _dbState.Text = online ? "Database: online. This window holds the project." : "Database: offline. The project is released.";
             _dbNote.Text = online
-                ? "Taking it offline asks MynaCAD to close, folds the write-ahead log into the file and lets go of the project, so Compact, Restore and copying the file are safe."
+                ? "Taking it offline closes the drawing (it must be saved), folds the write-ahead log into the file and lets go of the project, so Compact, Restore and copying the file are safe."
                 : "Compact, Restore and copying the project file are possible now. Take it online to work again.";
             if (_dbToggle is not null && _wait is null)
             {
                 _dbToggle.Content = online ? "Take database offline" : "Take database online";
                 AutomationProperties.SetName(_dbToggle, (string)_dbToggle.Content);
             }
-            await RefreshCadSyncAsync(path, cadHeld);
             if (_syncState.Text.Length == 0) _syncState.Text = SyncStatusService.Current.Text.Length > 0 ? SyncStatusService.Current.Text : "Synced";
         }
         catch (Exception ex)
@@ -298,15 +250,9 @@ public sealed class ProjectHomePage : Page
 
     async Task OpenCadAsync()
     {
-        if (App.MainWindow is not { } w || OpsProject.Session is not { } s) return;
-        if (!await w.SaveProjectAsync(quiet: true)) return;       // MynaCAD should see what has been edited here
+        if (OpsProject.Session is not { } s) return;
         var r = await OpsProject.Launcher.OpenAsync(s.Path);
-        switch (r.Outcome)
-        {
-            case CadLaunch.Started: AppNotify.Success("MynaCAD", r.Message); break;
-            case CadLaunch.Activated: AppNotify.Info("MynaCAD", r.Message); break;
-            default: AppNotify.Error("MynaCAD", r.Message); break;
-        }
+        if (r.Outcome is not CadLaunch.Started) AppNotify.Error("Drawing", r.Message);
         await RefreshAsync();
     }
 
@@ -324,7 +270,7 @@ public sealed class ProjectHomePage : Page
         _wait = new CancellationTokenSource();
         _dbToggle.IsEnabled = false;
         _cancelWait!.Visibility = ProjectLease.IsHeldByOther(s.Path, ProjectLease.AppCad) ? Visibility.Visible : Visibility.Collapsed;
-        _busy.Text = ProjectLease.IsHeldByOther(s.Path, ProjectLease.AppCad) ? "Waiting for MynaCAD to close (it may ask about unsaved work)…" : "Folding the log into the file…";
+        _busy.Text = ProjectLease.IsHeldByOther(s.Path, ProjectLease.AppCad) ? "Waiting for the other program (MynaCAD) to close the project…" : "Folding the log into the file…";
         try
         {
             var r = await OpsProject.GoOfflineAsync(_wait.Token);

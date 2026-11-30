@@ -6,17 +6,17 @@ using Office.Shared;
 namespace BBSApp.Services;
 
 /// <summary>
-/// The Ops-first state of the open project (docs/ops-first-workflow.md): MynaOps' lease and session (<see cref="ProjectSession"/>), MynaCAD's
-/// launcher, the recent list, and the glue between the Settings and Levels pages and <c>config.*</c>. One project is open at a time (Q6: a second
+/// The state of the open project: this window's lease and session (<see cref="ProjectSession"/>), the Drafting page's opener
+/// (<see cref="DraftingLauncher"/>), the recent list, and the glue between the Settings and Levels pages and <c>config.*</c>. One project is open at a time (Q6: a second
 /// MynaOps window opens a second project).
 /// </summary>
 public static class OpsProject
 {
     public static ProjectSession? Session { get; private set; }
-    public static MynaCadLauncher Launcher { get; set; } = new();
+    public static DraftingLauncher Launcher { get; set; } = new();
     public static RecentProjects Recent { get; } = new();
 
-    /// <summary>Raised (on any thread) when the session, its online state or MynaCAD's state may have changed.</summary>
+    /// <summary>Raised (on any thread) when the session, its online state or the drawing's state may have changed.</summary>
     public static event Action? Changed;
 
     public static string? Path => Session?.Path;
@@ -50,7 +50,7 @@ public static class OpsProject
         Changed?.Invoke();
     }
 
-    /// <summary>Let go of the project (the lease, the holder record). MynaCAD is not touched.</summary>
+    /// <summary>Let go of the project (the lease, the holder record) and the Drafting page's drawing.</summary>
     public static void Detach()
     {
         ProjectDrafting.Current.Close();
@@ -59,11 +59,13 @@ public static class OpsProject
         Changed?.Invoke();
     }
 
-    /// <summary>Ask a running MynaCAD to close and wait until its lease is gone (the user may be asked about unsaved work). True when it is gone.</summary>
+    /// <summary>
+    /// Wait until no other program holds the project's CAD lease (a standalone MynaCAD opened on the same file; ACLAYS does not start or control
+    /// it, so the user closes it there). True when none holds it.
+    /// </summary>
     public static async Task<bool> CloseCadAsync(string path, TimeSpan timeout, CancellationToken ct = default)
     {
         if (!ProjectLease.IsHeldByOther(path, ProjectLease.AppCad)) return true;
-        await Launcher.RequestCloseAsync(path, "ask", ct).ConfigureAwait(false);
         var until = DateTime.UtcNow + timeout;
         while (ProjectLease.IsHeldByOther(path, ProjectLease.AppCad))
         {
@@ -82,7 +84,7 @@ public static class OpsProject
             if (ProjectDrafting.Current.IsDirty) return new OfflineResult(false, "The drawing has unsaved changes. Save the project first; the database stays online.");
             ProjectDrafting.Current.Close();
         }
-        var r = await s.GoOfflineAsync(c => Launcher.RequestCloseAsync(s.Path, "ask", c), TimeSpan.FromSeconds(120), ct).ConfigureAwait(false);
+        var r = await s.GoOfflineAsync(null, TimeSpan.FromSeconds(120), ct).ConfigureAwait(false);   // another program holding the file is waited for, not asked
         Changed?.Invoke();
         return r;
     }

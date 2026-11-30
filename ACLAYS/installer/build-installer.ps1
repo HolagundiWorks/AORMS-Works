@@ -1,33 +1,36 @@
 ﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
-  Publish AQC-Core (self-contained win-x64, unpackaged) and build Setup.exe with Inno Setup 6.
+  Publish ACLAYS (self-contained win-x64, unpackaged) with both engines and build ACLAYS-Setup-<version>.exe with Inno Setup 6.
+  Everything comes from the ACLAYS folder: app\ (the .NET app and the native operations engine) and engine\ (the drawing engine, aad_host.dll).
 
 .EXAMPLE
-  powershell -ExecutionPolicy Bypass -File BBSDesktop\installer\build-installer.ps1
+  powershell -ExecutionPolicy Bypass -File ACLAYS\installer\build-installer.ps1
 
 .EXAMPLE
-  powershell -File build-installer.ps1 -AppVersion 1.0.1 -SkipEngineBuild
+  powershell -File build-installer.ps1 -AppVersion 1.0.1 -SkipEngineBuild -SkipHostBuild
 #>
 [CmdletBinding()]
 param(
     [string] $AppVersion = "",
     [switch] $SkipEngineBuild,
-    [switch] $SkipPublish,
-    # Extracted Windows x64 MynaCAD portable folder, or a suite stage with the payload under app\.
-    [string] $CadStage = ""
+    [switch] $SkipHostBuild,
+    [switch] $SkipPublish
 )
 
 $ErrorActionPreference = "Stop"
 
 $InstallerDir = $PSScriptRoot
-$DesktopDir = Split-Path $InstallerDir -Parent
+$Root = Split-Path $InstallerDir -Parent
+$DesktopDir = Join-Path $Root "app"
+$EngineRoot = Join-Path $Root "engine"
 $AppProj = Join-Path $DesktopDir "BBSApp\BBSApp.csproj"
 $EngineDll = Join-Path $DesktopDir "build\bbs_engine.dll"
-$PublishDir = Join-Path $DesktopDir "artifacts\publish"
-$InstallerOutDir = Join-Path $DesktopDir "artifacts\installer"
-$IssPath = Join-Path $InstallerDir "O-CoreOp.iss"
-$LicensePath = Join-Path (Split-Path $DesktopDir -Parent) "LICENSE"
+$HostDll = Join-Path $EngineRoot "target\release\aad_host.dll"
+$PublishDir = Join-Path $Root "artifacts\publish"
+$InstallerOutDir = Join-Path $Root "artifacts\installer"
+$IssPath = Join-Path $InstallerDir "ACLAYS.iss"
+$LicensePath = Join-Path $Root "LICENSE"
 
 function Get-AppVersionFromCsproj {
     param([string] $Csproj)
@@ -56,19 +59,7 @@ if (-not $AppVersion) {
     $AppVersion = Get-AppVersionFromCsproj -Csproj $AppProj
 }
 
-$CadPayload = ""
-if ($CadStage) {
-    $stage = (Resolve-Path -LiteralPath $CadStage).ProviderPath
-    $CadPayload = @($stage, (Join-Path $stage "app")) | Where-Object {
-        (Test-Path -LiteralPath (Join-Path $_ "ODraft.WinUi.exe") -PathType Leaf) -and
-        (Test-Path -LiteralPath (Join-Path $_ "aad_host.dll") -PathType Leaf)
-    } | Select-Object -First 1
-    if (-not $CadPayload) {
-        throw "MynaCAD payload missing in '$stage'. Pass the extracted Windows x64 portable folder containing ODraft.WinUi.exe and aad_host.dll."
-    }
-}
-
-Write-Host "=== AQC-Core Setup.exe installer ===" -ForegroundColor Cyan
+Write-Host "=== ACLAYS Setup.exe installer ===" -ForegroundColor Cyan
 Write-Host "Version : $AppVersion"
 Write-Host "Publish : $PublishDir"
 Write-Host ""
@@ -112,6 +103,20 @@ if (-not (Test-Path -LiteralPath $EngineDll)) {
     Write-Host "Engine  : $EngineDll (ok)"
 }
 
+# --- Drawing engine (aad_host.dll) from ACLAYS\engine ---
+if (-not $SkipHostBuild) {
+    $cargo = Get-Command cargo -ErrorAction SilentlyContinue
+    if (-not $cargo) { throw "cargo not found: install Rust (rustup) or pass -SkipHostBuild with $HostDll already built." }
+    Write-Host "Building aad_host.dll..." -ForegroundColor Yellow
+    Push-Location $EngineRoot
+    try {
+        & cargo build --release -p aad-host
+        if ($LASTEXITCODE -ne 0) { throw "cargo build -p aad-host failed ($LASTEXITCODE)" }
+    } finally { Pop-Location }
+}
+if (-not (Test-Path -LiteralPath $HostDll)) { throw "aad_host.dll not found at '$HostDll'." }
+Write-Host "Host    : $HostDll (ok)"
+
 # --- Publish unpackaged (override MSIX for classic installer payload) ---
 if (-not $SkipPublish) {
     Write-Host "Publishing self-contained win-x64 (unpackaged)..." -ForegroundColor Yellow
@@ -129,14 +134,18 @@ if (-not $SkipPublish) {
         -p:PublishSingleFile=false `
         -p:GenerateAppxPackageOnBuild=false `
         -p:AppxPackageSigningEnabled=false `
+        "-p:AclaysCadHost=$HostDll" `
         -o $PublishDir
 
     if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed ($LASTEXITCODE)" }
 }
 
-$exe = Join-Path $PublishDir "O-CoreOp.exe"
+$exe = Join-Path $PublishDir "ACLAYS.exe"
 if (-not (Test-Path -LiteralPath $exe)) {
-    throw "Publish output missing O-CoreOp.exe at $PublishDir"
+    throw "Publish output missing ACLAYS.exe at $PublishDir"
+}
+if (-not (Test-Path -LiteralPath (Join-Path $PublishDir "aad_host.dll"))) {
+    throw "Publish output missing aad_host.dll at $PublishDir"
 }
 
 $pubEngine = Join-Path $PublishDir "bbs_engine.dll"
@@ -145,17 +154,16 @@ if (-not (Test-Path -LiteralPath $pubEngine)) {
     Copy-Item -LiteralPath $EngineDll -Destination $pubEngine -Force
 }
 
-Write-Host "Publish : O-CoreOp.exe + bbs_engine.dll ready"
+Write-Host "Publish : ACLAYS.exe + bbs_engine.dll + aad_host.dll ready"
 
 Write-Host "Compiling installer with $iscc ..." -ForegroundColor Yellow
 New-Item -ItemType Directory -Path $InstallerOutDir -Force | Out-Null
 
 $isccArgs = @("/DAppVersion=$AppVersion")
-if ($CadPayload) { $isccArgs += @("/DWithCad", "/DCadPayload=$CadPayload") }
 & $iscc @isccArgs $IssPath
 if ($LASTEXITCODE -ne 0) { throw "ISCC failed ($LASTEXITCODE)" }
 
-$setupName = if ($CadStage) { "ACLAYS-Setup-$AppVersion.exe" } else { "ACLAYS-Operations-Setup-$AppVersion.exe" }
+$setupName = "ACLAYS-Setup-$AppVersion.exe"
 $setup = Join-Path $InstallerOutDir $setupName
 if (-not (Test-Path -LiteralPath $setup)) {
     throw "Expected installer not found: $setup"
@@ -172,6 +180,6 @@ if (Test-Path -LiteralPath $signScript) {
 Write-Host ""
 Write-Host "Installer ready:" -ForegroundColor Green
 Write-Host "  $setup"
-Write-Host "  Installs to %LocalAppData%\Programs\O-CoreOp\"
+Write-Host "  Installs to %LocalAppData%\Programs\ACLAYS\"
 Write-Host ""
 Get-Item $setup | Format-List FullName, Length, LastWriteTime

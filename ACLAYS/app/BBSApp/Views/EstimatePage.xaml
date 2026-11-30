@@ -67,7 +67,7 @@
                               AutomationProperties.Name="Rate book version for estimate"/>
                     <ComboBox x:Name="PhaseCombo" Header="Estimation phase" MinWidth="180"
                               AutomationProperties.Name="Estimation phase to estimate"
-                              ToolTipService.ToolTip="Estimate only the items given this phase in MynaCAD. All phases estimates everything; items without a phase are left out of a single phase."/>
+                              ToolTipService.ToolTip="Estimate only the items given this phase while measuring. All phases estimates everything; items without a phase are left out of a single phase."/>
                 </StackPanel>
                 <TextBlock x:Name="TotalText" Grid.Column="1" VerticalAlignment="Bottom" Margin="0,0,0,8"
                            Style="{StaticResource PageTitleStyle}" FontSize="20"/>

@@ -1,21 +1,19 @@
 # Manual UI checks (desktop session, built app)
 
-These are **not** run in CI. They exercise File menu flows after a local build.
+These are **not** run in CI. They drive the built ACLAYS window with UI Automation after a local build on Windows.
 
 ```powershell
-powershell -File BBSDesktop\tests\e2e\run-e2e.ps1
-# Fixture .acly (take-off already in file):
-powershell -File BBSDesktop\tests\e2e\uia-osp-takeoff.ps1 -Exe $exe -Osp (Resolve-Path BBSDesktop\Office.Shared.Tests\Fixtures\small.acly)
-
-# Fresh .acly: MynaCAD engine takeoff.record → MynaOps import (needs MynaCAD beside repo):
-powershell -File BBSDesktop\tests\e2e\e2e-draft-coreop-takeoff.ps1
-# Engine only (skip MynaCAD WinUI launch): -SkipDraftWinUi
+powershell -File ACLAYS\app\tests\e2e\run-e2e.ps1
+# A project file with a take-off already in it:
+powershell -File ACLAYS\app\tests\e2e\uia-osp-takeoff.ps1 -Exe $exe -Osp (Resolve-Path ACLAYS\app\Office.Shared.Tests\Fixtures\small.acly)
 ```
 
-**Take-off:** pass the `.acly` on the command line (as the script does) or **File › Open project…**, then **File › Take-off (MynaCAD)…**.
+**Take-off:** pass the `.acly` on the command line (as the script does) or use **File › Open project…**, then **File › Take-off…**. A take-off
+is measured and recorded on the Drafting page (Ctrl+0), which writes it into the same project file.
 
-**Draft → CoreOp:** `seed-fresh-osp.ps1` runs `scripts/e2e-house-takeoff.scr` plus `takeoff.record` via `aad-cli` (same command as WinUI **Architecture › Take-off › Record**). `e2e-draft-coreop-takeoff.ps1` builds `aad_host.dll` if needed, opens the same `.acly` in **MynaCAD WinUI**, then runs the CoreOp UIA script with `-MinToAdd 1`.
+**`bbs_engine.dll`:** Visual Studio 2022 Build Tools with the C++ workload; from `ACLAYS\app`: `vcvars64.bat`, then `cmake -B build -G Ninja` and
+`cmake --build build`. `run-e2e.ps1` copies `build\bbs_engine.dll` next to `ACLAYS.exe` when it exists.
 
-**`bbs_engine.dll`:** Visual Studio 2022 Build Tools with C++ workload; from `BBSDesktop`: `vcvars64.bat` then `cmake -B build -G Ninja` and `cmake --build build`. Copy `build\bbs_engine.dll` next to `O-CoreOp.exe` ( `run-e2e.ps1` does this when the DLL exists).
+**`aad_host.dll`:** from `ACLAYS\engine`, `cargo build --release -p aad-host`; the app build copies it beside `ACLAYS.exe` (see `BBSApp.csproj`).
 
-**CAD:** **Import from CAD** / **Export for CAD** with a real `hcw-aqc-bridge` export (see `docs/bridge/`).
+**CAD bridge:** **Import from CAD** / **Export for CAD** with a real `hcw-aqc-bridge` export (see `docs/bridge/`).

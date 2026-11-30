@@ -4,7 +4,7 @@
     <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
     <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
     <RootNamespace>BBSApp</RootNamespace>
-    <AssemblyName>O-CoreOp</AssemblyName>
+    <AssemblyName>ACLAYS</AssemblyName>
     <ApplicationTitle>ACLAYS</ApplicationTitle>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
@@ -24,7 +24,7 @@
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
     <AppxPackageSigningEnabled>false</AppxPackageSigningEnabled>
     <AppxPackageSigningTimestampDigestAlgorithm>SHA256</AppxPackageSigningTimestampDigestAlgorithm>
-    <PackageCertificateKeyFile Condition="Exists('$(MSBuildThisFileDirectory)AQCCore_TemporaryKey.pfx')">AQCCore_TemporaryKey.pfx</PackageCertificateKeyFile>
+    <PackageCertificateKeyFile Condition="Exists('$(MSBuildThisFileDirectory)ACLAYS_TemporaryKey.pfx')">ACLAYS_TemporaryKey.pfx</PackageCertificateKeyFile>
     <AppxBundle>Never</AppxBundle>
     <AppxPackageDir>$(MSBuildThisFileDirectory)..\artifacts\msix\</AppxPackageDir>
     <GenerateAppInstallerFile>false</GenerateAppInstallerFile>
@@ -47,7 +47,11 @@
     <Manifest Include="$(ApplicationManifest)" />
   </ItemGroup>
 
-  <!-- Opt into the ACLAYS viewport spike with -p:AclaysCadHost=<absolute path>. -->
+  <!-- The drawing engine (aad_host.dll) is built from ACLAYS/engine (cargo build, release profile, package aad-host) and copied beside ACLAYS.exe. Another build can
+       be given with -p:AclaysCadHost=<absolute path>. Without one the Drafting page says the engine is missing and offers Retry. -->
+  <PropertyGroup Condition="'$(AclaysCadHost)' == ''">
+    <AclaysCadHost Condition="Exists('$(MSBuildThisFileDirectory)..\..\engine\target\release\aad_host.dll')">$(MSBuildThisFileDirectory)..\..\engine\target\release\aad_host.dll</AclaysCadHost>
+  </PropertyGroup>
   <ItemGroup Condition="'$(AclaysCadHost)' != ''">
     <Content Include="$(AclaysCadHost)" Link="aad_host.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>

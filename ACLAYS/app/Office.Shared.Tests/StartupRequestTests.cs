@@ -108,7 +108,7 @@ public sealed class StartupRequestTests : IDisposable
     {
         Assert.Equal(OpsInstance.PipeName("A\\ana"), OpsInstance.PipeName("a\\ANA"));
         Assert.NotEqual(OpsInstance.PipeName("A\\ana"), OpsInstance.PipeName("A\\bob"));
-        Assert.Matches("^MynaOps\\.[0-9a-f]{16}$", OpsInstance.PipeName("A\\ana"));
+        Assert.Matches("^ACLAYS\\.[0-9a-f]{16}$", OpsInstance.PipeName("A\\ana"));
     }
 
     [Fact]

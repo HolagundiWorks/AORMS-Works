@@ -26,7 +26,7 @@ public sealed class OpsInstance : IDisposable
     {
         var who = (user ?? Environment.UserDomainName + "\\" + Environment.UserName).ToLowerInvariant();
         var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(who)))[..16].ToLowerInvariant();
-        return "MynaOps." + hash;
+        return "ACLAYS." + hash;
     }
 
     /// <param name="handler">Called for each valid request (any thread); true when it took the request.</param>
@@ -92,7 +92,7 @@ public sealed class OpsInstance : IDisposable
                 _ => null,
             };
             if (request is null) return Fail("unknown request, or the file is not an existing project or drawing");
-            return _handler(request) ? "{\"ok\":true}" : Fail("MynaOps could not take the request now");
+            return _handler(request) ? "{\"ok\":true}" : Fail("ACLAYS could not take the request now");
         }
         catch (JsonException) { return Fail("not json"); }
     }

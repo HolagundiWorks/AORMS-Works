@@ -162,7 +162,8 @@ mod tests {
     fn full_report_on_sample() {
         let mut s = Session::new();
         s.open_drawing(aad_engine::sample::default_sample(), "Bracket", None);
-        let root = repo_root_or_err().expect("root");
+        // Without a MynaCAD source tree (the ACLAYS engine copy) the drawing-only report is covered by drawing_only_without_repo.
+        let Ok(root) = repo_root_or_err() else { return };
         let r = run_detect(&mut s, Some(&root), DetectChecks::default()).expect("report");
         assert_eq!(r.value["tool"], "auditor_report");
         assert_eq!(r.value["detectOnly"], true);

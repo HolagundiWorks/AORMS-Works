@@ -182,7 +182,7 @@ public sealed class ProjectSession : IDisposable
         {
             if (Online) { message = "The project database is already online."; return true; }
             var lease = ProjectLease.TryAcquire(Path, ProjectLease.AppOps);
-            if (lease is null) { message = "Another MynaOps took this project while it was offline."; return false; }
+            if (lease is null) { message = "Another ACLAYS or MynaOps window took this project while it was offline."; return false; }
             _lease = lease;
             Online = true;
             _started = _now();

@@ -82,14 +82,14 @@ public static class SuiteAiCoordinator
     public static async Task<(LocalLlm? local, RemoteLlm? remote, string? problem)> ResolveLlmAsync(CancellationToken ct = default)
     {
         if (_stoppedByUser)
-            return (null, null, "The AI agent is stopped. Start it in MynaOps (Project home > AI).");
+            return (null, null, "The AI agent is stopped. Start it in ACLAYS (Project home > AI).");
         if (PreferClient || (!PreferHost && await RemoteLlm.IsAvailableAsync(ct).ConfigureAwait(false)))
         {
             var remote = await RemoteLlm.ConnectAsync(ct).ConfigureAwait(false);
             if (remote is not null)
                 return (null, remote, null);
             if (PreferClient)
-                return (null, null, "The AI agent is not running. Close and reopen MynaOps: it hosts the assistant model (Olmo 3 7B).");
+                return (null, null, "The AI agent is not running. Close and reopen ACLAYS: it hosts the assistant model (Olmo 3 7B).");
         }
 
         if (!LocalLlmHost.Installed)

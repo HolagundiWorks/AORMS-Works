@@ -267,7 +267,7 @@ public sealed partial class AccountsPage : Page
         var dlg = new ContentDialog
         {
             Title = "Certify RA bill locally",
-            Content = $"Assign local number {_book.PreviewBillNumber(_current, Company)} and lock this bill in MynaOps only? "
+            Content = $"Assign local number {_book.PreviewBillNumber(_current, Company)} and lock this bill here only? "
                       + $"Suite approval is in MynaHub (Practice → Approvals). Net payable ₹ {_current.Net:N2}.",
             PrimaryButtonText = "Certify locally",
             CloseButtonText = "Cancel",

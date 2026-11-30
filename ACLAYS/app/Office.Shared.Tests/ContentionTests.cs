@@ -49,7 +49,7 @@ public sealed class ContentionTests : OpsFirstTestBase
         Assert.Equal(theirs, ex.Competing!.Revision);
         Assert.Equal("mynaops", ex.Competing.App);
         Assert.NotNull(ex.Competing.Time);
-        Assert.Contains("another MynaOps", ex.Message);
+        Assert.Contains("another ACLAYS or MynaOps window", ex.Message);
         Assert.Contains($"revision {theirs}", ex.Message);
         Assert.Equal(before, odp.Revision());
         Assert.Equal("{\"name\":\"theirs\"}", odp.ProjectDoc());

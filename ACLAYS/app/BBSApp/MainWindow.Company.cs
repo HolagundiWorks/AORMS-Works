@@ -22,8 +22,8 @@ public sealed partial class MainWindow
         var lockup = Path.Combine(AppContext.BaseDirectory, "Assets", "lockup.png");
         if (_welcome is not null || !File.Exists(lockup))
             return;
-        _welcome = new O.Ui.Controls.SuiteWelcomeCard("MynaOps", lockup,
-            "MynaOps opens or creates the project and starts MynaCAD from it. Open a project file here, or create a new project.");
+        _welcome = new O.Ui.Controls.SuiteWelcomeCard("ACLAYS", lockup,
+            "ACLAYS keeps a project's drawing, take-off and estimate in one file. Open a project file here, or create a new project.");
         var open = new Button { Content = "Open project…" };
         if (Application.Current.Resources.TryGetValue("AccentButtonStyle", out var style) && style is Style accent)
             open.Style = accent;

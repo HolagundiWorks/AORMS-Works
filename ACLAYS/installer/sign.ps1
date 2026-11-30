@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
   Authenticode-sign MynaOps Setup.exe (or other payloads) when signing material exists.
@@ -7,11 +7,11 @@
   Same contract as the OSAS launcher installer\sign.ps1 — never invents a production cert.
     1. WINDOWS_CERTIFICATE (+ optional WINDOWS_CERTIFICATE_PASSWORD)
     2. Azure Trusted Signing env vars + Microsoft.Trusted.Signing.Client dlib
-    3. SIGN_SELF_SIGNED=1 → %LOCALAPPDATA%\O-CoreOp\dev-codesign\ (SmartScreen still warns)
+    3. SIGN_SELF_SIGNED=1 → %LOCALAPPDATA%\ACLAYS\dev-codesign\ (SmartScreen still warns)
   Otherwise warns and exits 0 (unsigned).
 
 .EXAMPLE
-  powershell -File BBSDesktop\installer\sign.ps1 BBSDesktop\artifacts\installer\ACLAYS-Setup-1.1.0.exe
+  powershell -File ACLAYS\installer\sign.ps1 ACLAYS\artifacts\installer\ACLAYS-Setup-1.1.0.exe
 #>
 param(
     [Parameter(Mandatory = $true, ValueFromRemainingArguments = $true)]
@@ -51,7 +51,7 @@ function Assert-HasSignature([string[]] $Paths) {
 }
 
 function Ensure-SelfSignedPfx {
-    $dir = Join-Path $env:LOCALAPPDATA "Falcon\dev-codesign"
+    $dir = Join-Path $env:LOCALAPPDATA "ACLAYS\dev-codesign"
     New-Item -ItemType Directory -Force -Path $dir | Out-Null
     $pfxPath = Join-Path $dir "o-coreop-dev.pfx"
     $pwdFile = Join-Path $dir "pfx.password"

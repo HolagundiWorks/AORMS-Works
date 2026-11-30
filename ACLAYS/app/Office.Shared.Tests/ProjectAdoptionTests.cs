@@ -113,7 +113,7 @@ public sealed class ProjectAdoptionTests : OpsFirstTestBase
         Assert.Equal(6u, second.Cid);
         Assert.Equal(7u, prop.Config.Levels.NextCid);                               // above every cid, never reused
         Assert.DoesNotContain(items, l => l.Name == "Plinth");                      // Lvl0 is AQC's own
-        Assert.Contains("MynaCAD's proposal", prop.Sources);
+        Assert.Contains("the drawing's proposal", prop.Sources);
         Assert.True(prop.FromCad);
         prop.Config.Validate();
     }

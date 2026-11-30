@@ -58,8 +58,8 @@ public sealed class TakeoffPage : Page
                     new TextBlock
                     {
                         TextWrapping = TextWrapping.Wrap,
-                        Text = "Drawings and PDFs are measured in MynaCAD with its take-off toolbars, which record the take-off in the project file. "
-                             + "That file is this project's file, so a take-off appears here as soon as MynaCAD has recorded it. Pick a drawing, read it, review what would change, "
+                        Text = "Drawings and PDFs are measured on the Drafting page with the take-off commands, which record the take-off in the project file. "
+                             + "That file is this project's file, so a take-off appears here as soon as it is recorded. Pick a drawing, read it, review what would change, "
                              + "then import; rows can be edited here by hand afterwards. "
                              + "Importing again updates the same rows and never duplicates them. Plaster, painting, skirting and shuttering are derived here, not imported.",
                     },
@@ -183,8 +183,8 @@ public sealed class TakeoffPage : Page
     {
         var p = ProjectFile;
         _file.Text = p is null
-            ? "No project is open. Use File > Open to open a project file (.acly), or open MynaCAD's project, to read a take-off."
-            : File.Exists(p) ? SyncNote() + "Reading the take-off from " + p + ". A take-off MynaCAD records appears here at once. Use Reload list after MynaCAD records again." : p + " does not exist yet: record the take-off in MynaCAD, then Reload list.";
+            ? "No project is open. Use File > Open to open a project file (.acly), or open a project, to read a take-off."
+            : File.Exists(p) ? SyncNote() + "Reading the take-off from " + p + ". A recorded take-off appears here at once. Use Reload list after recording again." : p + " does not exist yet: record the take-off on the Drafting page, then Reload list.";
         UpdateButtons();
     }
 
@@ -218,7 +218,7 @@ public sealed class TakeoffPage : Page
                 bits.Add($"{d.Rows} rows");
                 if (d.Annotated is not null) bits.Add("annotated drawing");
                 // The measurements stay listed and importable; the user is told they predate the drawing as saved now.
-                if (_stale.Contains(d.Slot)) bits.Add("measured before the drawing's last save: record the take-off again in MynaCAD");
+                if (_stale.Contains(d.Slot)) bits.Add("measured before the drawing's last save: record the take-off again on the Drafting page");
                 if (Mine(d)) bits.Add("this project");
                 else if (Other(d)) bits.Add("another project");
             }
@@ -255,7 +255,7 @@ public sealed class TakeoffPage : Page
     async Task SyncTakeoffAsync()
     {
         var path = ProjectFile;
-        if (path is null || !File.Exists(path)) { _status.Text = "Open a project file (.acly) to sync take-off from MynaCAD."; return; }
+        if (path is null || !File.Exists(path)) { _status.Text = "Open a project file (.acly) to read its take-off."; return; }
         await ServedProject.PollAsync(path);
         await RefreshAsync(quiet: false, force: true);
     }
@@ -286,7 +286,7 @@ public sealed class TakeoffPage : Page
             else if (!quiet)
             {
                 var text = _list.Count == 0
-                    ? "No take-off has been recorded yet. Record one in MynaCAD."
+                    ? "No take-off has been recorded yet. Record one on the Drafting page."
                     : force
                         ? $"Reloaded: {_list.Count} drawing(s) with a recorded take-off."
                         : $"{_list.Count} drawing(s) with a recorded take-off.";
@@ -349,9 +349,9 @@ public sealed class TakeoffPage : Page
             {
                 Opacity = 0.7, TextWrapping = TextWrapping.Wrap,
                 Text = st is null
-                    ? "This take-off does not say which levels were recorded (recorded by an older MynaCAD, or a drawing without named levels)."
-                    : $"MynaCAD recorded {(st.Mode == "all" ? "all levels" : st.Mode == "list" ? "the chosen levels" : "the active level")}"
-                      + (st.RecordedAt is null ? "." : $" at {st.RecordedAt}.") + " \"Changed\" means the level was edited in MynaCAD after that; record again there.",
+                    ? "This take-off does not say which levels were recorded (recorded by an older version, or a drawing without named levels)."
+                    : $"The drawing recorded {(st.Mode == "all" ? "all levels" : st.Mode == "list" ? "the chosen levels" : "the active level")}"
+                      + (st.RecordedAt is null ? "." : $" at {st.RecordedAt}.") + " \"Changed\" means the level was edited in the drawing after that; record again on the Drafting page.",
             });
         }
         catch (Exception ex)

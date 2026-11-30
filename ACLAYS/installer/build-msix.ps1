@@ -1,10 +1,10 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
-  Build AQC-Core as a signed MSIX package for sideload or Microsoft Store upload.
+  Build ACLAYS as a signed MSIX package for sideload or Microsoft Store upload.
 
 .EXAMPLE
-  powershell -ExecutionPolicy Bypass -File BBSDesktop\installer\build-msix.ps1
+  powershell -ExecutionPolicy Bypass -File ACLAYS\installer\build-msix.ps1
 
 .EXAMPLE
   powershell -File build-msix.ps1 -AppVersion 1.0.1 -SkipEngineBuild
@@ -19,12 +19,13 @@ param(
 $ErrorActionPreference = "Stop"
 
 $InstallerDir = $PSScriptRoot
-$DesktopDir = Split-Path $InstallerDir -Parent
+$Root = Split-Path $InstallerDir -Parent
+$DesktopDir = Join-Path $Root "app"
 $AppDir = Join-Path $DesktopDir "BBSApp"
 $AppProj = Join-Path $AppDir "BBSApp.csproj"
 $EngineDll = Join-Path $DesktopDir "build\bbs_engine.dll"
-$MsixOutDir = Join-Path $DesktopDir "artifacts\msix"
-$PfxPath = Join-Path $AppDir "AQCCore_TemporaryKey.pfx"
+$MsixOutDir = Join-Path $Root "artifacts\msix"
+$PfxPath = Join-Path $AppDir "ACLAYS_TemporaryKey.pfx"
 $PfxPassword = "aqc-core-dev"
 $Publisher = "CN=Human Centric Works"
 
@@ -38,7 +39,7 @@ function Get-AppVersionFromCsproj {
 
 function Ensure-DevCertificate {
     $existing = Get-ChildItem Cert:\CurrentUser\My |
-        Where-Object { $_.Subject -eq $Publisher -and $_.FriendlyName -eq "AQC-Core Dev (MSIX)" } |
+        Where-Object { $_.Subject -eq $Publisher -and $_.FriendlyName -eq "ACLAYS Dev (MSIX)" } |
         Select-Object -First 1
 
     if ($existing) {
@@ -51,7 +52,7 @@ function Ensure-DevCertificate {
         -Type Custom `
         -Subject $Publisher `
         -KeyUsage DigitalSignature `
-        -FriendlyName "AQC-Core Dev (MSIX)" `
+        -FriendlyName "ACLAYS Dev (MSIX)" `
         -CertStoreLocation "Cert:\CurrentUser\My" `
         -KeyExportPolicy Exportable `
         -TextExtension @(
@@ -86,7 +87,7 @@ if (-not $AppVersion) {
     $AppVersion = Get-AppVersionFromCsproj -Csproj $AppProj
 }
 
-Write-Host "=== AQC-Core MSIX ===" -ForegroundColor Cyan
+Write-Host "=== ACLAYS MSIX ===" -ForegroundColor Cyan
 Write-Host "Version : $AppVersion"
 Write-Host "Output  : $MsixOutDir"
 Write-Host ""

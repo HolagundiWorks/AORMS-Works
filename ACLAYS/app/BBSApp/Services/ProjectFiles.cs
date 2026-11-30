@@ -75,7 +75,7 @@ public static class ProjectFiles
     }
 
     /// <summary>
-    /// Make a project file the open project, as File > Open and "open MynaCAD's project" both do. Returns false and says why when the file
+    /// Make a project file the open project, as File > Open and "open a project" both do. Returns false and says why when the file
     /// cannot be read.
     /// </summary>
     public static bool OpenInto(ProjectStore store, string path, out string? error)

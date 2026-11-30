@@ -212,7 +212,8 @@ mod tests {
 
     #[test]
     fn scans_this_repo() {
-        let root = repo_root_or_err().expect("root");
+        // Only a MynaCAD source tree has the WinUI shell to scan (not the ACLAYS engine copy).
+        let Ok(root) = repo_root_or_err() else { return };
         let v = check_ui_tokens(&root).expect("ui");
         assert_eq!(v["tool"], "check_ui_tokens");
         assert_eq!(v["detectOnly"], true);

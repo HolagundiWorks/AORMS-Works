@@ -44,10 +44,16 @@ pub fn repo_root_or_err() -> Result<PathBuf, String> {
 mod tests {
     use super::*;
 
+    // The ACLAYS engine is a copy of MynaCAD's crates without MynaCAD's menu catalog and WinUI shell: there the root is not found and the
+    // error says how to point at a MynaCAD checkout (ACLAYS docs/ENGINE-COPY.md).
     #[test]
     fn finds_this_workspace() {
-        let root = repo_root_or_err().expect("repo root");
-        assert!(root.join("xtask/data/menu-catalog.txt").is_file());
-        assert!(root.join("apps/aad-winui").is_dir());
+        match repo_root_or_err() {
+            Ok(root) => {
+                assert!(root.join("xtask/data/menu-catalog.txt").is_file());
+                assert!(root.join("apps/aad-winui").is_dir());
+            }
+            Err(e) => assert!(e.contains("AAD_REPO_ROOT"), "{e}"),
+        }
     }
 }

@@ -181,18 +181,6 @@ public static class ProjectDatabase
         return true;
     }
 
-    /// <summary>True when MynaCAD's shell is running (its process is <c>ODraft.WinUi</c>).</summary>
-    public static bool MynaCadRunning()
-    {
-        try
-        {
-            var list = Process.GetProcessesByName("ODraft.WinUi");
-            foreach (var p in list) p.Dispose();
-            return list.Length > 0;
-        }
-        catch (InvalidOperationException) { return false; }
-    }
-
     /// <summary>
     /// Who else has <paramref name="path"/> open: MynaCAD (its lease), another MynaOps (its lease), or any other program (its open handle on the file,
     /// which also sees a MynaCAD of an earlier version that holds no lease). The active-project pointer is gone (docs/ops-first-workflow.md 16.6).
@@ -205,7 +193,7 @@ public static class ProjectDatabase
         if (cadLeaseHeld ?? ProjectLease.IsHeldByOther(path, ProjectLease.AppCad))
             return new OpenElsewhereResult(true, "MynaCAD");
         if (ProjectLease.IsHeldByOther(path, ProjectLease.AppOps))
-            return new OpenElsewhereResult(true, "another MynaOps");
+            return new OpenElsewhereResult(true, "another ACLAYS or MynaOps window");
         if (HeldByAnyProcess(path))
             return new OpenElsewhereResult(true, "another program");
         return OpenElsewhereResult.No;

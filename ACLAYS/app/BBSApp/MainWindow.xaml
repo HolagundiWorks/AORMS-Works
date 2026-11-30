@@ -4,7 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:oui="using:O.Ui.Controls"
     xmlns:ouiroot="using:O.Ui"
-    Title="MynaOps">
+    Title="ACLAYS">
 
     <!--
       Shell, the same structure as AOS:
@@ -27,7 +27,7 @@
                 <Border Width="18" Height="18" CornerRadius="2"
                         Background="{ThemeResource HcwSoftBrush}">
                     <Image Stretch="Uniform" Margin="1"
-                           AutomationProperties.Name="MynaOps"
+                           AutomationProperties.Name="ACLAYS"
                            AutomationProperties.AccessibilityView="Raw">
                         <Image.Source>
                             <SvgImageSource UriSource="ms-appx:///Assets/mark.svg"/>
@@ -85,12 +85,12 @@
                     </MenuFlyoutItem.Icon>
                 </MenuFlyoutItem>
                 <MenuFlyoutSeparator/>
-                <MenuFlyoutItem Text="Open MynaCAD" Click="OpenCad_Click" AccessKey="C">
+                <MenuFlyoutItem Text="Show drawing" Click="OpenCad_Click" AccessKey="C">
                     <MenuFlyoutItem.Icon>
                         <FontIcon Glyph="&#xE8A7;" FontFamily="{ThemeResource SymbolThemeFontFamily}"/>
                     </MenuFlyoutItem.Icon>
                 </MenuFlyoutItem>
-                <MenuFlyoutItem Text="Take-off (MynaCAD)…" Click="NavMenu_Click" Tag="takeoff">
+                <MenuFlyoutItem Text="Take-off…" Click="NavMenu_Click" Tag="takeoff">
                     <MenuFlyoutItem.Icon>
                         <FontIcon Glyph="&#xE9F9;" FontFamily="{ThemeResource SymbolThemeFontFamily}"/>
                     </MenuFlyoutItem.Icon>

@@ -233,8 +233,8 @@ public sealed class SectionDiagram : UserControl
             var note = new TextBlock
             {
                 Text = chosen is null
-                    ? $"No {kindName} has been detailed in MynaCAD yet."
-                    : $"The {kindName} detail from MynaCAD could not be drawn.",
+                    ? $"No {kindName} has been detailed in the drawing yet."
+                    : $"The {kindName} detail from the drawing could not be drawn.",
                 TextWrapping = TextWrapping.Wrap,
                 TextAlignment = TextAlignment.Center,
                 Width = 240,
@@ -245,7 +245,7 @@ public sealed class SectionDiagram : UserControl
             Canvas.SetTop(note, 150);
             _canvas.Children.Add(note);
             _caption.Text = $"{char.ToUpperInvariant(kindName[0])}{kindName[1..]} detail";
-            _hint.Text = $"Place an RCC {kindName} in MynaCAD and save the project; its detail appears here. Details are drawn in MynaCAD and are read only in MynaOps.";
+            _hint.Text = $"Place an RCC {kindName} on the Drafting page and save the project; its detail appears here. Details are drawn there and are read only here.";
             return;
         }
         var ink = new SmartBlockPainter.Ink(
@@ -255,7 +255,7 @@ public sealed class SectionDiagram : UserControl
             dia => new SolidColorBrush(BarColor(dia)));
         var scale = SmartBlockPainter.Paint(_canvas, geometry, ink);
         _caption.Text = chosen.Label;
-        _hint.Text = $"Drawn in MynaCAD (layer {chosen.Layer}, object {chosen.Handle}); read only. Change it in MynaCAD and save: it updates here. Scale {scale:0.00} px per mm.{(_kind == "slabs" ? " A 1.2 m strip of the span is shown." : "")}";
+        _hint.Text = $"Drawn on the Drafting page (layer {chosen.Layer}, object {chosen.Handle}); read only. Change it on the Drafting page and save: it updates here. Scale {scale:0.00} px per mm.{(_kind == "slabs" ? " A 1.2 m strip of the span is shown." : "")}";
         foreach (var d in geometry.Prims.OfType<DotPrim>().Select(d => (int)Math.Round(d.R * 2)).Distinct().OrderBy(d => d))
         {
             var chip = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3 };

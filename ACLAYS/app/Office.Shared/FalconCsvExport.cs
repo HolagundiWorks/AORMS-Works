@@ -157,7 +157,7 @@ public static class FalconCsvExport
     public static (OdpMeta Meta, List<OdpTakeoffRow> Rows) ReadOsp(string? ospPath)
     {
         if (string.IsNullOrWhiteSpace(ospPath) || !File.Exists(ospPath))
-            throw new FalconCsvException("This project has no project file (.acly). Open or link the .acly that MynaCAD records into, then export again.");
+            throw new FalconCsvException("This project has no project file (.acly). Save the project as a .acly, then export again.");
         try
         {
             using var osp = OdpFile.Open(ospPath);

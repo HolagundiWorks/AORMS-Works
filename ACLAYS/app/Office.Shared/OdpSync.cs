@@ -179,7 +179,7 @@ public static class OdpSync
 
     static string Updated(SyncProbe? p, TimeZoneInfo zone)
     {
-        var who = p?.LastApp switch { "mynacad" => "MynaCAD", "mynaops" => "MynaOps", _ => "" };
+        var who = p?.LastApp switch { "mynacad" => "the drawing", "mynaops" => "the estimate", _ => "" };
         if (who.Length == 0) return "Updated elsewhere";
         if (p?.LastTime is { } t && DateTimeOffset.TryParse(t, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var utc))
             return $"Updated by {who} at {TimeZoneInfo.ConvertTime(utc, zone).ToString("HH:mm", CultureInfo.InvariantCulture)}";

@@ -147,7 +147,7 @@ public static class OspTakeoff
     {
         var all = records.ToList();
         var drawings = ListDrawings(all);
-        if (drawings.Count == 0) throw new BridgeFormatException("This project has no take-off header record. Record the take-off in MynaCAD first.");
+        if (drawings.Count == 0) throw new BridgeFormatException("This project has no take-off header record. Record the take-off on the Drafting page first.");
         if (drawings.Count > 1) throw new BridgeFormatException($"This project holds {drawings.Count} drawings; choose one.");
         return Read(all, drawings[0].Slot);
     }
@@ -161,7 +161,7 @@ public static class OspTakeoff
         var drawing = ListDrawings(mine).First();
         if (drawing.Problem is not null) throw new BridgeFormatException(drawing.Problem);
         if (!drawing.IsComplete)
-            throw new BridgeFormatException($"The take-off for {drawing.DisplayName} is still being recorded in MynaCAD (state: {drawing.State}). Try again when it is complete.");
+            throw new BridgeFormatException($"The take-off for {drawing.DisplayName} is still being recorded (state: {drawing.State}). Try again when it is complete.");
 
         var h = ParseObject(header, "header");
         var root = new JsonObject
@@ -256,7 +256,7 @@ public static class OspTakeoff
         var info = drawing.Annotated ?? throw new BridgeFormatException($"{drawing.DisplayName}: no annotated drawing has been recorded yet.");
         var chunks = mine.Where(r => KindOf(r.Id) == KindAnnotatedChunk).OrderBy(r => NOf(r.Id)).ToList();
         if (chunks.Count != info.Chunks || chunks.Select((c, i) => NOf(c.Id) == (uint)i).Contains(false))
-            throw new BridgeFormatException($"{drawing.DisplayName}: the annotated drawing is incomplete ({chunks.Count} of {info.Chunks} parts). Try again when MynaCAD has finished.");
+            throw new BridgeFormatException($"{drawing.DisplayName}: the annotated drawing is incomplete ({chunks.Count} of {info.Chunks} parts). Try again when recording has finished.");
         using var ms = new MemoryStream();
         foreach (var c in chunks)
         {
@@ -275,7 +275,7 @@ public static class OspTakeoff
     {
         if (Str(o, "format") != HeaderFormatWire) throw new BridgeFormatException($"The header is not a {HeaderFormatWire} record.");
         if (!(o["version"] is JsonValue v && v.TryGetValue<int>(out var ver) && ver == Version))
-            throw new BridgeFormatException($"Unsupported take-off version {o["version"]} (this MynaOps reads version {Version}).");
+            throw new BridgeFormatException($"Unsupported take-off version {o["version"]} (this version of ACLAYS reads version {Version}).");
         if (!string.Equals(Str(o, "units"), "mm", StringComparison.OrdinalIgnoreCase))
             throw new BridgeFormatException($"Unsupported units '{Str(o, "units")}' (expected mm).");
         if (string.IsNullOrWhiteSpace(Str(o["source"] as JsonObject, "drawing_id")))

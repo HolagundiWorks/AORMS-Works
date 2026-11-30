@@ -162,7 +162,7 @@ public static class ProjectSave
 
     static string Describe(CompetingChange c)
     {
-        var who = c.App switch { null or "" => "another program", "mynaops" => "another MynaOps", "mynacad" => "MynaCAD", var a => a };
+        var who = c.App switch { null or "" => "another program", "mynaops" => "another ACLAYS or MynaOps window", "mynacad" => "MynaCAD", var a => a };
         var when = string.IsNullOrEmpty(c.Time) ? "" : $" at {c.Time}";
         return $"Nothing was saved: the project record in the file was changed by {who} (revision {c.Revision}{when}) after this window read it. Saving now would overwrite those changes.";
     }

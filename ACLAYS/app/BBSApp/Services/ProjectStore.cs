@@ -184,7 +184,7 @@ public sealed class ProjectStore
     public string[] LevelIds() => Levels.Select(l => l.Id).ToArray();
 
     /// <summary>
-    /// The phase names a user can pick: the defaults, then any other name found on the member sheets (set in MynaCAD).
+    /// The phase names a user can pick: the defaults, then any other name found on the member sheets (set while measuring).
     /// <paramref name="billing"/> picks running-bill phases (<c>bill_phase</c>) instead of estimation phases (<c>phase</c>).
     /// </summary>
     public List<string> PhaseNames(bool billing)

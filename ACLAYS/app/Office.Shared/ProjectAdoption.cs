@@ -10,7 +10,7 @@ namespace Office.Shared;
 public sealed record AdoptionProposal(ProjectConfig Config, IReadOnlyList<string> Sources, IReadOnlyList<string> Notes)
 {
     /// <summary>True when MynaCAD wrote a <c>config.proposal</c> (it knows the drawing; MynaOps cannot read the native model).</summary>
-    public bool FromCad => Sources.Contains("MynaCAD's proposal");
+    public bool FromCad => Sources.Contains("the drawing's proposal");
 }
 
 /// <summary>What <see cref="ProjectAdoption.Adopt"/> did.</summary>
@@ -55,7 +55,7 @@ public static class ProjectAdoption
 
         if (proposal is { Levels.Count: > 0 })
         {
-            sources.Add("MynaCAD's proposal");
+            sources.Add("the drawing's proposal");
             foreach (var l in proposal.Levels) AddLevel(l.Cid, l.Name, l.ElevationMm, l.HeightMm);
         }
         // the take-off header's levels (a recorded take-off carries id, elevation_mm, height_mm and the structural values)
@@ -94,7 +94,7 @@ public static class ProjectAdoption
                 else Merge(levels, name, Num(e, "slab_thickness_mm"), Num(e, "beam_depth_mm"));
             }
         }
-        if (docLevels > 0) sources.Add("the MynaOps project");
+        if (docLevels > 0) sources.Add("the project record");
 
         // cids: the id MynaCAD gave a level stays (0 is a real LevelId); a level without one, or whose id is already taken, gets the next free number
         var used = new HashSet<uint>();
@@ -136,13 +136,13 @@ public static class ProjectAdoption
             Pid = P(project, "pid"), SiteArea = P(project, "siteArea"), PlotUse = P(project, "plotUse"), Authority = P(project, "authority"), Date = P(project, "date"),
             Summary = P(project, "summary"), Code = P(project, "code"), Persona = persona,
         };
-        if (fromCadProject) sources.Add("MynaCAD's proposal");
-        if (fromDocProject) sources.Add("the MynaOps project");
+        if (fromCadProject) sources.Add("the drawing's proposal");
+        if (fromDocProject) sources.Add("the project record");
         var team = new ConfigTeam { Architect = P(project, "architect"), Engineer = P(project, "engineer") };
 
         // ---- units, layer sets, tabs, scheme: only MynaCAD knows them
         var unit = proposal?.DrawingUnit is { } u && ProjectConfig.UnitNames.Contains(u) ? u : "mm";
-        if (proposal?.DrawingUnit is null) notes.Add("The drawing unit is not known (MynaCAD has not written a proposal): millimetres is offered.");
+        if (proposal?.DrawingUnit is null) notes.Add("The drawing unit is not known (the drawing has not been described): millimetres is offered.");
         var sets = proposal?.LayerSets.Where(s => ProjectConfig.LayerSetNames.Contains(s)).Distinct().ToList() ?? new List<string>();
         var tabs = (proposal?.Tabs ?? Array.Empty<ConfigProposalTab>())
             .Select(t => new ConfigTabItem { Tid = t.Tid, Code = "", Name = t.Name, LayerPrefix = t.LayerPrefix, Layers = t.Layers, Blocks = t.Blocks }).ToList();

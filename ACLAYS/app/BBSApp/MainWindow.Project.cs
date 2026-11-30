@@ -11,8 +11,8 @@ using Office.Shared;
 namespace BBSApp;
 
 /// <summary>
-/// The Ops-first front door (docs/ops-first-workflow.md section 1.1): MynaOps opens or creates the project, holds it (lease and session), adopts an
-/// existing file that has no configuration, and starts MynaCAD from it. Closing MynaOps while MynaCAD has the project asks first.
+/// The project front door: the window opens or creates the project, holds it (lease and session), adopts an existing file that has no
+/// configuration, and shows its drawing on the Drafting page. Closing with unsaved work asks first.
 /// </summary>
 public sealed partial class MainWindow
 {
@@ -24,12 +24,6 @@ public sealed partial class MainWindow
         AppWindow.Closing += (sender, e) =>
         {
             if (_closeConfirmed) return;
-            if (OpsProject.Session is { } s && ProjectLease.IsHeldByOther(s.Path, ProjectLease.AppCad))
-            {
-                e.Cancel = true;
-                _ = AskCloseAsync(s.Path);
-                return;
-            }
             // Unsaved project record or drawing: ask before the window goes (ACLAYS docs/DRAFTING-WORKSPACE.md, acceptance 5).
             if (HasUnsavedWork())
             {
@@ -78,60 +72,19 @@ public sealed partial class MainWindow
         catch (Exception ex) when (ex is InvalidOperationException or COMException) { return ContentDialogResult.None; }
     }
 
-    /// <summary>MynaOps is being closed while MynaCAD has the project: Close both, or Keep MynaCAD open (it keeps working on the file).</summary>
-    async Task AskCloseAsync(string path)
-    {
-        var dlg = new ContentDialog
-        {
-            Title = "MynaCAD has this project open",
-            Content = new TextBlock
-            {
-                Text = "Close both asks MynaCAD to save and close first (it asks about unsaved work). Keep MynaCAD open leaves it running on the project without MynaOps.",
-                TextWrapping = TextWrapping.Wrap, MaxWidth = 420,
-            },
-            PrimaryButtonText = "Close both",
-            SecondaryButtonText = "Keep MynaCAD open",
-            CloseButtonText = "Cancel",
-            DefaultButton = ContentDialogButton.Primary,
-            XamlRoot = Content.XamlRoot,
-        };
-        ContentDialogResult r;
-        try { r = await dlg.ShowAsync(); }
-        catch (Exception ex) when (ex is InvalidOperationException or COMException) { return; }
-        if (r == ContentDialogResult.Primary)
-        {
-            AppNotify.Info("MynaCAD", "Asking MynaCAD to save and close…");
-            if (!await OpsProject.CloseCadAsync(path, TimeSpan.FromSeconds(120)))
-            {
-                AppNotify.Warning("MynaCAD", "MynaCAD did not close (it may be waiting for an answer). MynaOps stays open.");
-                return;
-            }
-        }
-        else if (r != ContentDialogResult.Secondary) return;
-        _closeConfirmed = true;
-        Close();
-    }
-
     // ---- open and new
 
     async void NewProject_Click(object sender, RoutedEventArgs e) => await NewProjectAsync();
 
     async void OpenCad_Click(object sender, RoutedEventArgs e) => await OpenCadFromMenuAsync();
 
+    /// <summary>File &gt; Show drawing: the project's drawing on the Drafting page.</summary>
     async Task OpenCadFromMenuAsync()
     {
-        if (OpsProject.Session is not { } s) { AppNotify.Warning("MynaCAD", "Open or create a project first: MynaCAD is opened from a project."); return; }
-        if (!s.Online) { AppNotify.Warning("MynaCAD", "The project database is offline. Take it online on the Home page first."); return; }
-        if (ProjectDrafting.Current.BoundTo(s.Path))
-        {
-            // The drawing is open here (the CAD lease is this window's): a second MynaCAD could not open it. Show it instead.
-            if (_tabs.Any(t => t.Id == "drafting")) SelectTab("drafting");
-            return;
-        }
-        if (!await SaveProjectAsync(quiet: true)) return;
+        if (OpsProject.Session is not { } s) { AppNotify.Warning("Drawing", "Open or create a project first: the drawing is part of the project file."); return; }
+        if (!s.Online) { AppNotify.Warning("Drawing", "The project database is offline. Take it online on the Home page first."); return; }
         var r = await OpsProject.Launcher.OpenAsync(s.Path);
-        if (r.Outcome is CadLaunch.Started or CadLaunch.Activated) AppNotify.Success("MynaCAD", r.Message);
-        else AppNotify.Error("MynaCAD", r.Message);
+        if (r.Outcome is not CadLaunch.Started) AppNotify.Error("Drawing", r.Message);
     }
 
     /// <summary>File &gt; Open project: pick a project file.</summary>
@@ -153,14 +106,14 @@ public sealed partial class MainWindow
         await wizard.ShowModalAsync(this);
         if (wizard.CreatedPath is not { } path) return;
         await OpenCreatedAsync(path);
-        // New project from a drawing: MynaCAD opens the new project and imports the drawing into it (never beside the source)
+        // New project from a drawing: the Drafting page opens the new project and imports the drawing into it (never beside the source)
         if (importDrawing is not null && OpsProject.Session is { } s && string.Equals(s.Path, path, StringComparison.OrdinalIgnoreCase))
             await OpenCadWithImportAsync(s, importDrawing);
     }
 
     /// <summary>
-    /// A drawing handed over by MynaCAD (<c>--import-pick</c>, docs/ops-first-workflow.md 16.5): import it into the open project, make a new project
-    /// from it, or cancel. MynaOps never reads the drawing; MynaCAD converts it inside the project file.
+    /// A drawing given on the command line (<c>--import-pick</c>): import it into the open project, make a new project from it, or cancel. The
+    /// drawing engine converts it inside the project file.
     /// </summary>
     internal async Task ImportPickAsync(string drawing)
     {
@@ -194,10 +147,10 @@ public sealed partial class MainWindow
 
     async Task OpenCadWithImportAsync(ProjectSession s, string drawing)
     {
-        if (!s.Online) { AppNotify.Warning("MynaCAD", "The project database is offline. Take it online on the Home page first."); return; }
+        if (!s.Online) { AppNotify.Warning("Drawing", "The project database is offline. Take it online on the Home page first."); return; }
         var r = await OpsProject.Launcher.OpenAsync(s.Path, drawing);
-        if (r.Outcome is CadLaunch.Started or CadLaunch.Activated) AppNotify.Success("MynaCAD", r.Message);
-        else AppNotify.Error("MynaCAD", r.Message);
+        if (r.Outcome is CadLaunch.Started) AppNotify.Success("Drawing", r.Message);
+        else AppNotify.Error("Drawing", r.Message);
     }
 
     /// <summary>A request from the command line or from a second MynaOps start (<see cref="OpsInstance"/>).</summary>
@@ -311,8 +264,8 @@ public sealed partial class MainWindow
         if (opened.Refusal == SessionRefusal.LiveElsewhere && opened.Holder is { } h)
         {
             var age = (DateTime.UtcNow - h.HeartbeatUtc).TotalSeconds;
-            var take = await OpsUi.ConfirmAsync(Content.XamlRoot, "This project looks open in MynaOps elsewhere",
-                $"MynaOps on {h.Machine} ({h.User}) used this project {age:0} seconds ago. Opening it here as well can make the two overwrite each other. Take it over only when you know the other MynaOps is closed.",
+            var take = await OpsUi.ConfirmAsync(Content.XamlRoot, "This project looks open elsewhere",
+                $"ACLAYS or MynaOps on {h.Machine} ({h.User}) used this project {age:0} seconds ago. Opening it here as well can make the two overwrite each other. Take it over only when you know the other window is closed.",
                 "Take over", "Cancel");
             if (!take) return;
             opened = OpsProject.TryOpen(path, takeOver: true);
@@ -320,7 +273,7 @@ public sealed partial class MainWindow
         if (opened.Session is null)
         {
             var who = opened.Lease is { } l ? $" (process {l.Pid})" : "";
-            AppNotify.Error("Project is open elsewhere", $"{Path.GetFileName(path)} is open in another MynaOps window{who}. Close it there first.");
+            AppNotify.Error("Project is open elsewhere", $"{Path.GetFileName(path)} is open in another ACLAYS or MynaOps window{who}. Close it there first.");
             return;
         }
         var session = opened.Session;
@@ -335,17 +288,10 @@ public sealed partial class MainWindow
             if (!loaded.Configured)
             {
                 if (ProjectLease.IsHeldByOther(path, ProjectLease.AppCad))
-                    throw new InvalidOperationException("MynaCAD has this project open. Close it in MynaCAD first; then MynaOps can adopt the project's settings.");
+                    throw new InvalidOperationException("Another program (MynaCAD) has this project open. Close it there first; then the project's settings can be adopted.");
                 var proposal = await Task.Run(() => ProjectAdoption.Propose(path));
                 var adopt = new AdoptWindow(path, proposal);
                 await adopt.ShowModalAsync(this);
-                while (adopt.ReadFromCad)
-                {
-                    // MynaCAD described the drawing (D8): show the window again with its proposal.
-                    proposal = await Task.Run(() => ProjectAdoption.Propose(path));
-                    adopt = new AdoptWindow(path, proposal);
-                    await adopt.ShowModalAsync(this);
-                }
                 if (!adopt.Adopted) { if (created) session.Dispose(); return; }
             }
 
@@ -355,7 +301,7 @@ public sealed partial class MainWindow
             if (!ProjectFiles.OpenInto(ProjectStore.Current, path, out var err)) throw new IOException(err ?? "Could not open project.");
             if (!hadDoc)
             {
-                // a project file MynaCAD made (no MynaOps project in it yet): the project starts from the configuration
+                // a project file with a drawing and no project record yet (made by the drawing engine): the project starts from the configuration
                 var cfg = ProjectConfig.Probe(path).Read.Config;
                 var read = ProjectStore.Current.DocBase;                                  // "no record" as read: seeding resets the store
                 OpsProject.SeedStoreFromConfig(ProjectStore.Current, cfg);
@@ -388,8 +334,7 @@ public sealed partial class MainWindow
     }
 
     /// <summary>
-    /// Before another project replaces the open one: unsaved changes are asked about, and a MynaCAD that has the open project is asked to close or left
-    /// open (it then works on without MynaOps). False when the user cancels.
+    /// Before another project replaces the open one: unsaved changes are asked about. False when the user cancels.
     /// </summary>
     async Task<bool> LeaveCurrentProjectAsync()
     {
@@ -402,24 +347,6 @@ public sealed partial class MainWindow
         }
         // The drawing of the project being left goes with it (saved above, or given up); the Drafting view opens the next project's.
         ProjectDrafting.Current.Close();
-        if (ProjectLease.IsHeldByOther(s.Path, ProjectLease.AppCad))
-        {
-            var dlg = new ContentDialog
-            {
-                Title = "MynaCAD has the open project",
-                Content = new TextBlock { Text = $"MynaCAD is working on {Path.GetFileName(s.Path)}. Close it first, or leave it open (it keeps working on that project without MynaOps).", TextWrapping = TextWrapping.Wrap, MaxWidth = 420 },
-                PrimaryButtonText = "Close MynaCAD", SecondaryButtonText = "Leave it open", CloseButtonText = "Cancel",
-                DefaultButton = ContentDialogButton.Primary, XamlRoot = Content.XamlRoot,
-            };
-            ContentDialogResult r;
-            try { r = await dlg.ShowAsync(); } catch (Exception ex) when (ex is InvalidOperationException or COMException) { return false; }
-            if (r == ContentDialogResult.None) return false;
-            if (r == ContentDialogResult.Primary && !await OpsProject.CloseCadAsync(s.Path, TimeSpan.FromSeconds(120)))
-            {
-                AppNotify.Warning("MynaCAD", "MynaCAD did not close (it may be waiting for an answer).");
-                return false;
-            }
-        }
         return true;
     }
 
@@ -456,7 +383,7 @@ public sealed partial class MainWindow
         }
         if (outcome.FailedPart == SavePart.Adoption && !outcome.Coalesced) AppNotify.Error("Configuration not written", outcome.Message);
         else if (outcome.Config is { Changed.Count: > 0 } w && !quiet && !outcome.Coalesced)
-            AppNotify.Info("Configuration", $"Project configuration revision {w.Rev} written; MynaCAD applies it.");
+            AppNotify.Info("Configuration", $"Project configuration revision {w.Rev} written; the drawing applies it.");
         RefreshWindowTitle();
         if (!quiet && store.FilePath is { } saved) AppNotify.Success("Saved", Path.GetFileName(saved));
         return true;

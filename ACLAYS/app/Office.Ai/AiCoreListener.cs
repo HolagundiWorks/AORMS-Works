@@ -100,7 +100,7 @@ public sealed class AiCoreListener : IDisposable
             {
                 bool ready = LocalLlmHost.Installed;
                 // host and pid are additive: older clients ignore them.
-                await Reply(ctx, 200, JsonSerializer.Serialize(new { status = ready ? "ready" : "not_installed", model_ready = ready, model = LocalModel.FileName, host = "MynaOps", pid = Environment.ProcessId }));
+                await Reply(ctx, 200, JsonSerializer.Serialize(new { status = ready ? "ready" : "not_installed", model_ready = ready, model = LocalModel.FileName, host = "ACLAYS", pid = Environment.ProcessId }));
             }
             else if (ctx.Request.HttpMethod == "POST" && path == "/v1/chat")
             {

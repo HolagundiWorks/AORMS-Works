@@ -126,7 +126,7 @@ public static class TakeoffLevels
 
     /// <summary>
     /// The per-level summary as display text: counts, wall length (m) and gross wall area (m2), room and slab area (m2), the AQC level the CAD level maps
-    /// to, and the recording status from the header's <c>level_status</c> when there is one ("recorded", "changed in MynaCAD since recorded", "not recorded").
+    /// to, and the recording status from the header's <c>level_status</c> when there is one ("recorded", "changed in the drawing since recorded", "not recorded").
     /// </summary>
     public static IReadOnlyList<SummaryLine> Lines(BridgeFile file, LevelStatusInfo? status = null, IReadOnlyDictionary<string, AqcLevel>? aqc = null)
     {
@@ -135,7 +135,7 @@ public static class TakeoffLevels
         foreach (var q in Summarise(file))
         {
             var rec = status?.For(q.Id, q.Name);
-            var st = status is null ? "" : rec is null ? "not in the recording" : !rec.Recorded ? "not recorded" : rec.Stale ? "changed in MynaCAD since recorded" : "recorded";
+            var st = status is null ? "" : rec is null ? "not in the recording" : !rec.Recorded ? "not recorded" : rec.Stale ? "changed in the drawing since recorded" : "recorded";
             var a = aqc is not null && aqc.TryGetValue(q.Name, out var m) ? m.Id + (m.IsNew ? " (new)" : "") : "";
             lines.Add(new SummaryLine(q.Name, a, q.ElevationMm is { } e ? (e / 1000).ToString("0.###", ci) + " m" : "",
                 q.Walls.ToString(ci), (q.WallLengthMm / 1000).ToString("0.##", ci), q.WallAreaM2.ToString("0.##", ci),

@@ -17,8 +17,8 @@ namespace BBSApp.Views;
 /// <summary>
 /// Project &gt; Project database (also File &gt; Project database): the shared project file (<c>.acly</c>) as a database. It shows the format,
 /// version, revision, size, the rows in each table and the folder; checks integrity; compacts; makes a backup now; lists the backups and restores
-/// one; and shows whether MynaCAD (or another program) has the file open, in which case compacting and restoring are refused. The work is done by
-/// <see cref="ProjectDatabase"/>, off the UI thread. MynaCAD reads and writes the file through its own engine and never needs MynaOps for it.
+/// one; and shows whether another program has the file open, in which case compacting and restoring are refused. The work is done by
+/// <see cref="ProjectDatabase"/>, off the UI thread. The Drafting page's drawing is closed for them and opens again when the page is shown.
 /// </summary>
 public sealed class ProjectDatabasePage : Page
 {
@@ -40,7 +40,7 @@ public sealed class ProjectDatabasePage : Page
         _path = path ?? (ProjectFiles.IsOdp(ProjectStore.Current.FilePath) ? ProjectStore.Current.FilePath : null);
 
         var page = new StackPanel { Spacing = 12, Padding = new Thickness(4, 4, 4, 24), MaxWidth = 980, HorizontalAlignment = HorizontalAlignment.Left };
-        page.Children.Add(Text("The project file is one database that MynaCAD and MynaOps share. Nothing here changes what is in it, except Restore.",
+        page.Children.Add(Text("The project file is one database holding the drawing, take-off and estimate. Nothing here changes what is in it, except Restore.",
             "CaptionSecondaryStyle"));
 
         var fileRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
@@ -67,7 +67,7 @@ public sealed class ProjectDatabasePage : Page
         page.Children.Add(_result);
 
         var backupBox = new StackPanel { Spacing = 8 };
-        backupBox.Children.Add(Text("Each backup is a whole project file in the folder <name>.backups beside it. MynaCAD makes one before every save that changes "
+        backupBox.Children.Add(Text("Each backup is a whole project file in the folder <name>.backups beside it. The drawing engine makes one before every save that changes "
             + "the drawing and keeps the newest few; the ones made here are named manual and count with them.", "CaptionSecondaryStyle"));
         AutomationProperties.SetName(_backups, "Backups, newest first");
         backupBox.Children.Add(_backups);
@@ -176,7 +176,7 @@ public sealed class ProjectDatabasePage : Page
             _cadOpen = open.IsOpen && open.Who is not null && open.Who.StartsWith("MynaCAD", StringComparison.Ordinal);
             _openElsewhere = open.IsOpen && !_cadOpen;
             _openLine.Text = _cadOpen
-                ? "MynaCAD has this project open. Compact and Restore ask it to close first (or take the database offline on the Home page); a backup can be made meanwhile."
+                ? "Another program (MynaCAD) has this project open. Compact and Restore wait until it is closed there; a backup can be made meanwhile."
                 : open.IsOpen
                     ? $"Open in {open.Who}. Compact and Restore are not available until it is closed there; a backup can still be made."
                     : "Not open in another program.";
@@ -271,18 +271,25 @@ public sealed class ProjectDatabasePage : Page
     }, refresh: false);
 
     /// <summary>
-    /// Compact and Restore need MynaCAD to have let go of the project (its lease, docs/ops-first-workflow.md 2.3): when it has it open it is asked to close
-    /// first (it asks about unsaved work), and nothing is changed when it stays open.
+    /// Compact and Restore need the file free of drawing connections: the Drafting page's drawing is closed first (refused while it has unsaved
+    /// edits; it opens again when the page is shown), and nothing is changed while another program (a standalone MynaCAD) holds the project.
+    /// ACLAYS does not ask that program to close.
     /// </summary>
     async Task<bool> CloseCadFirstAsync(string action)
     {
-        if (_path is null || !ProjectLease.IsHeldByOther(_path, ProjectLease.AppCad)) return true;
-        if (!await Confirm("MynaCAD has this project open",
-                $"{action} needs the project closed in MynaCAD. MynaCAD is asked to close (it asks about unsaved work), then this continues.", "Close MynaCAD"))
-            return false;
-        _result.Text = "Waiting for MynaCAD to close…";
-        if (await OpsProject.CloseCadAsync(_path, TimeSpan.FromSeconds(120))) return true;
-        _result.Text = $"MynaCAD is still open for this project, so nothing was changed ({action.ToLowerInvariant()} is refused while MynaCAD holds the project).";
+        if (_path is null) return true;
+        var drafting = ProjectDrafting.Current;
+        if (drafting.BoundTo(_path))
+        {
+            if (drafting.IsDirty)
+            {
+                _result.Text = $"The drawing has unsaved changes. Save the project first; nothing was changed ({action.ToLowerInvariant()} needs the drawing closed).";
+                return false;
+            }
+            drafting.Close();
+        }
+        if (!ProjectLease.IsHeldByOther(_path, ProjectLease.AppCad)) return true;
+        _result.Text = $"Another program (MynaCAD) has this project open, so nothing was changed. Close it there, then {action.ToLowerInvariant()} again.";
         return false;
     }
 
@@ -290,7 +297,7 @@ public sealed class ProjectDatabasePage : Page
     {
         if (!await CloseCadFirstAsync("Compact")) return;
         if (!await Confirm("Compact the project file?",
-                "The file is rewritten without its free space. Its contents and revision stay the same. It must not be open in MynaCAD meanwhile.",
+                "The file is rewritten without its free space. Its contents and revision stay the same. The drawing is closed for it and opens again on the Drafting page.",
                 "Compact"))
             return;
         await Run("Compacting…", path => $"Compacted: {Size(ProjectDatabase.Compact(path))} given back.");
@@ -305,10 +312,9 @@ public sealed class ProjectDatabasePage : Page
             _result.Text = "Select a backup in the list first.";
             return;
         }
-        var reopenCad = _path is not null && ProjectLease.IsHeldByOther(_path, ProjectLease.AppCad);
         if (!await CloseCadFirstAsync("Restore")) return;
         bool ours = ProjectDatabase.SamePath(ProjectStore.Current.FilePath, _path);
-        var lose = ours && ProjectStore.Current.IsDirty ? " Unsaved changes in MynaOps are discarded." : "";
+        var lose = ours && ProjectStore.Current.IsDirty ? " Unsaved changes in the estimate are discarded." : "";
         if (!await Confirm("Restore this backup?",
                 $"The project file is replaced by {Path.GetFileName(backup)}. The file as it is now is kept first as a before-restore backup.{lose}",
                 "Restore"))
@@ -321,17 +327,11 @@ public sealed class ProjectDatabasePage : Page
             restored = true;
             return kept is null ? "Restored." : $"Restored. The file as it was is kept as {Path.GetFileName(kept)}.";
         });
-        // MynaOps holds the project in memory: read it again from the restored file, so a later save does not write the old one back.
+        // This window holds the project in memory: read it again from the restored file, so a later save does not write the old one back.
         if (restored && ours && App.MainWindow is { } window)
         {
             ProjectStore.Current.IsDirty = false;
             window.OpenProjectFile(path);
-        }
-        // MynaCAD was closed for the restore: open it again on the restored project (it applies the restored configuration)
-        if (restored && reopenCad && OpsProject.Session is { Online: true })
-        {
-            var r = await OpsProject.Launcher.OpenAsync(path);
-            AppNotify.Info("MynaCAD", r.Message);
         }
     }
 

@@ -95,7 +95,7 @@ public sealed record AiHostRecord(int Port, int Pid, string Mode, string Exe, Da
 public static class AiHostIdle
 {
     /// <summary>Process names of the apps that use the host: MynaCAD's shell and MynaOps (whose window may be a client of this host).</summary>
-    public static readonly string[] ClientProcessNames = ["ODraft.WinUi", "O-CoreOp"];
+    public static readonly string[] ClientProcessNames = ["ACLAYS"];
 
     /// <summary>How long the host waits with no client and no request; <c>OSTUDIO_AI_IDLE_SECONDS</c> changes it (at least 10 s).</summary>
     public static TimeSpan Idle =>
@@ -139,8 +139,8 @@ public static class HeadlessAiHost
 {
     public const string Argument = "--ai-host";
     public const string StopArgument = "--ai-host-stop";
-    const string MutexName = "MynaOps.AiHost";
-    const string StopEventName = "MynaOps.AiHost.Stop";
+    const string MutexName = "ACLAYS.AiHost";
+    const string StopEventName = "ACLAYS.AiHost.Stop";
 
     public static bool IsHostArgument(IEnumerable<string> args) => args.Any(a => string.Equals(a, Argument, StringComparison.OrdinalIgnoreCase));
 
@@ -223,21 +223,21 @@ public static class AiStatus
     public static (string Short, string Detail) Describe(Snapshot s)
     {
         if (s.StoppedByUser && !s.HostedHere)
-            return ("AI: off", "The AI agent was stopped in MynaOps. Project home > AI > Start brings it back; MynaCAD's assistant waits for it.");
+            return ("AI: off", "The AI agent was stopped in ACLAYS. Project home > AI > Start brings it back.");
         if (s.HostedHere)
         {
             if (!s.ModelInstalled)
                 return ("AI: model not installed", $"The AI agent runs here, but the model is missing. Edit > Assistant model downloads it ({LocalModel.FileName}).");
             if (!s.RuntimeInstalled)
-                return ("AI: runtime missing", $"The AI agent runs here, but llama-server is missing. Reinstall MynaOps and MynaCAD, or unpack llama.cpp {LocalModel.RuntimeRelease} into {LocalModel.RuntimeDirectory}.");
+                return ("AI: runtime missing", $"The AI agent runs here, but llama-server is missing. Reinstall ACLAYS, or unpack llama.cpp {LocalModel.RuntimeRelease} into {LocalModel.RuntimeDirectory}.");
             return s.ModelLoaded
-                ? ("AI: ready", "The AI agent runs in this MynaOps window (Olmo 3 7B on 127.0.0.1:8742) and serves MynaCAD too.")
-                : ("AI: ready", "The AI agent runs in this MynaOps window and serves MynaCAD too. The model loads on the first question.");
+                ? ("AI: ready", "The AI agent runs in this ACLAYS window (Olmo 3 7B on 127.0.0.1:8742).")
+                : ("AI: ready", "The AI agent runs in this ACLAYS window. The model loads on the first question.");
         }
         if (s.RemoteAnswers)
             return ("AI: ready", s.RemoteMode == "headless"
-                ? "The AI agent runs in MynaOps in the background (it was started for MynaCAD) on 127.0.0.1:8742."
-                : "The AI agent is served on 127.0.0.1:8742 by another MynaOps.");
+                ? "The AI agent runs in ACLAYS in the background on 127.0.0.1:8742."
+                : "The AI agent is served on 127.0.0.1:8742 by another ACLAYS window.");
         if (!s.ModelInstalled)
             return ("AI: model not installed", $"The assistant model is not installed. Edit > Assistant model downloads it to {LocalModel.SharedDirectory}.");
         return ("AI: off", "The AI agent is not running; it starts with the first question.");

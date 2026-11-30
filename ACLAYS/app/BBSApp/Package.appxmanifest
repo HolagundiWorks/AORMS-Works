@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10" xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10" xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10" xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities" xmlns:mp="http://schemas.microsoft.com/appx/2014/phone/manifest" IgnorableNamespaces="uap uap10 rescap mp">
-  <Identity Name="HumanCentricWorks.OCoreOp" Publisher="CN=Human Centric Works" Version="1.1.0.0" />
-  <mp:PhoneIdentity PhoneProductId="a8f3c2e1-9b4d-4e6a-8c1f-2d7e5a9b0c3d" PhonePublisherId="00000000-0000-0000-0000-000000000000" />
+  <Identity Name="HumanCentricWorks.ACLAYS" Publisher="CN=Human Centric Works" Version="1.1.0.0" />
+  <mp:PhoneIdentity PhoneProductId="bb2ff64a-e3b7-469c-b78e-05758180518e" PhonePublisherId="00000000-0000-0000-0000-000000000000" />
   <Properties>
     <DisplayName>ACLAYS</DisplayName>
     <PublisherDisplayName>Human Centric Works</PublisherDisplayName>
@@ -28,7 +28,7 @@
       <Extensions>
         <uap:Extension Category="windows.fileTypeAssociation">
           <uap:FileTypeAssociation Name="aqccoreproject">
-            <uap:DisplayName>O-CoreOp Project</uap:DisplayName>
+            <uap:DisplayName>ACLAYS project</uap:DisplayName>
             <uap:SupportedFileTypes>
               <uap:FileType ContentType="application/json">.bbsproj</uap:FileType>
             </uap:SupportedFileTypes>

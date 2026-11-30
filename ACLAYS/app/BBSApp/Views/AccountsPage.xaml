@@ -77,7 +77,7 @@
                                     <TextBox x:Name="PartyBox" Header="Contractor / party"/>
                                     <ComboBox x:Name="BillPhaseBox" Header="Running bill phase" HorizontalAlignment="Stretch" IsEditable="True"
                                               AutomationProperties.Name="Running bill phase this bill covers"
-                                              ToolTipService.ToolTip="The running-bill phase this bill covers (the names come from the phases chosen in MynaCAD). Optional."/>
+                                              ToolTipService.ToolTip="The running-bill phase this bill covers (the names come from the phases chosen while measuring). Optional."/>
 
                                     <StackPanel Spacing="6">
                                         <Grid>

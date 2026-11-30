@@ -100,7 +100,7 @@ internal sealed class NewProjectWindow : OpsWindow
     UIElement PageProject()
     {
         var p = new StackPanel { Spacing = 8, Padding = new Thickness(0, 0, 0, 12) };
-        p.Children.Add(OpsUi.Text("Where the project file is made, and what it is about. MynaCAD reads these details; they are changed here, in MynaOps.", "CaptionSecondaryStyle"));
+        p.Children.Add(OpsUi.Text("Where the project file is made, and what it is about. The drawing follows these details; they are changed here.", "CaptionSecondaryStyle"));
         var folder = OpsUi.Field("Folder", _folder, "NewProject.Folder", 440);
         var browse = OpsUi.Button("Browse…", false, "NewProject.Browse", async () => await BrowseAsync());
         browse.VerticalAlignment = VerticalAlignment.Bottom;
@@ -143,7 +143,7 @@ internal sealed class NewProjectWindow : OpsWindow
     UIElement PageBuilding()
     {
         var p = new StackPanel { Spacing = 8, Padding = new Thickness(0, 0, 0, 12) };
-        p.Children.Add(OpsUi.Text("The drawing unit and the levels MynaCAD will create as level tabs. The unit is locked once MynaCAD has drawn something.", "CaptionSecondaryStyle"));
+        p.Children.Add(OpsUi.Text("The drawing unit and the levels the drawing gets as level tabs. The unit is locked once something is drawn.", "CaptionSecondaryStyle"));
         p.Children.Add(Row(OpsUi.Field("Drawing unit", _unit, "NewProject.Unit", 120), OpsUi.Field("Basements", _basements, "NewProject.Basements", 120),
             OpsUi.Field("Floors above the ground floor", _upper, "NewProject.Upper", 160)));
         p.Children.Add(Row(OpsUi.Field("Floor-to-floor height (mm)", _floorH, "NewProject.FloorHeight", 160), OpsUi.Field("Slab (mm)", _slab, "NewProject.Slab", 110),
@@ -164,7 +164,7 @@ internal sealed class NewProjectWindow : OpsWindow
     UIElement PageStandards()
     {
         var p = new StackPanel { Spacing = 8 };
-        p.Children.Add(OpsUi.Text("Layer sets, discipline tabs and the sheet numbering MynaCAD applies.", "CaptionSecondaryStyle"));
+        p.Children.Add(OpsUi.Text("Layer sets, discipline tabs and the sheet numbering the drawing applies.", "CaptionSecondaryStyle"));
         AutomationProperties.SetAutomationId(_standard, "NewProject.LayerStandard");
         AutomationProperties.SetAutomationId(_permit, "NewProject.LayerPermit");
         AutomationProperties.SetAutomationId(_presentation, "NewProject.LayerPresentation");
@@ -180,7 +180,7 @@ internal sealed class NewProjectWindow : OpsWindow
     UIElement PageReview()
     {
         var p = new StackPanel { Spacing = 8 };
-        p.Children.Add(OpsUi.Text("Check the project, then create it. The project file is made with this configuration; MynaCAD applies it when it opens the project.", "CaptionSecondaryStyle"));
+        p.Children.Add(OpsUi.Text("Check the project, then create it. The project file is made with this configuration; the drawing applies it when it opens.", "CaptionSecondaryStyle"));
         AutomationProperties.SetAutomationId(_review, "NewProject.Review");
         AutomationProperties.SetAutomationId(_problems, "NewProject.Problems");
         p.Children.Add(_review);

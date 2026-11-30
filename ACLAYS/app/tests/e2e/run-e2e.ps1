@@ -1,13 +1,13 @@
 # Build MynaOps to $OutDir (if needed) and run UIA e2e scripts.
 param(
-  [string]$OutDir = "$env:TEMP\ocoreop",
+  [string]$OutDir = "$env:TEMP\aclays",
   [string]$Osp = (Resolve-Path "$PSScriptRoot\..\..\Office.Shared.Tests\Fixtures\small.acly").Path,
   [switch]$SkipBuild
 )
 $ErrorActionPreference = "Stop"
 $root = Resolve-Path "$PSScriptRoot\..\.."
 $proj = Join-Path $root "BBSApp\BBSApp.csproj"
-$exe = Join-Path $OutDir "O-CoreOp.exe"
+$exe = Join-Path $OutDir "ACLAYS.exe"
 
 if (-not $SkipBuild) {
   Push-Location $root
