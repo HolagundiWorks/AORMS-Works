@@ -1,0 +1,20 @@
+ACLAYS (Architecture & Construction Lifecycle Automation Systems)
+Copyright 2026 Human Centric Works, Hospet
+
+ACLAYS is open source and dual-licensed:
+  - GNU Affero General Public License v3.0 or later - see LICENSE
+  - Optional commercial licence from Human Centric Works - see LICENSING.md
+Support / commercial: support@hcworks.in · https://hcworks.in
+
+Parts under their own licences
+------------------------------
+- engine/ (drafting engine): MIT OR Apache-2.0 - see engine/LICENSE-MIT, engine/LICENSE-APACHE, engine/NOTICE;
+  Rust dependencies in engine/THIRD_PARTY_LICENSES.md; assets in engine/ATTRIBUTION.md
+- app/O.Ui/ (shared WinUI controls): MIT - see app/O.Ui/LICENSE
+
+Third-party notices
+-------------------
+- QuestPDF - see the QuestPDF package licence (Community terms may apply; MynaWorks docs/LICENSING-REVIEW.md, question 2)
+- Tabler Icons - MIT; see app/BBSApp/Assets/Icons/ATTRIBUTION.md
+- Windows App SDK / WinUI, Windows Community Toolkit (CommunityToolkit.WinUI.*) - Microsoft / .NET Foundation, MIT
+- Microsoft.Data.Sqlite, SQLitePCLRaw (e_sqlite3) - MIT; SQLite itself - public domain

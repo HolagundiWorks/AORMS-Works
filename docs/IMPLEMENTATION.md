@@ -1,5 +1,10 @@
 # ACLAYS implementation work breakdown
 
+> **Since 2026-11-30 ACLAYS is its own application in [`ACLAYS/`](../ACLAYS/README.md)** (owner decision O3 below). The work recorded on this
+> page was done in `MynaOPS/BBSDesktop` and `MynaCAD` and is carried in that folder: `ACLAYS/app` holds the shell, `Office.Shared` and the
+> tests (paths below such as `BBSApp/...` and `Office.Shared/...` are under it), `ACLAYS/engine` the engine crates. MynaOps went back to being
+> MynaOps (no Drafting tab); its save and file work is kept.
+
 This page breaks the [roadmap](../ROADMAP.md) and the implementation plan (`docs/MynaWorks Implementation Plan.docx`) into tasks that each end in
 a check someone can run. It records where each task can be built and tested. It does not change the order, owners or exit evidence in the
 roadmap.
@@ -40,6 +45,7 @@ revised, and the page or code that carries it is named.
 | R5 | Control channel for the drawing in the window | Not offered yet; agents keep `aad-cli mcp` headless | The plan asks for a consent flow and schema first | none |
 | R6 | Sample members in new projects | A project the wizard creates, or a MynaCAD file opened without a MynaOps record, starts with **no sample members**; the samples stay only in the start state before any project is open | An estimate should hold only what was measured (the plan's "expect one priced line") | `ProjectStore.Reset(withSamples)`, `OpsProject.SeedStoreFromConfig`, `ProjectFiles.OpenInto` |
 | O1 | Licence of ACLAYS | **Owner's answer (2026-11-30): keep the same open source licences.** The combined application is AGPL-3.0-or-later as MynaOps is, with MynaOps' commercial option; MynaCAD MIT OR Apache-2.0; MynaUI MIT | Owner decision, not a recommendation | `LICENSING.md`, `docs/LICENSING-REVIEW.md` |
+| O3 | ACLAYS independent of MynaCAD and MynaOps | **Owner's answer (2026-11-30): its own application in its own folder.** `ACLAYS/` holds a copy of the engine crates (`engine/`, [ENGINE-COPY](../ACLAYS/docs/ENGINE-COPY.md)), the operations app, `O.Ui` and the installer, and builds from there alone. The drawing opens only on its own Drafting page; the launcher of a separate MynaCAD is removed. Own identity: `ACLAYS.exe`, AppId, install and settings folders, pipe and AI host names. MynaCAD and MynaOps stay separate products; MynaOps lost the Drafting tab. Shared on purpose: the `.acly` format and the leases | Owner decision, not a recommendation | `ACLAYS/README.md`, `tools/check-layout.sh` |
 
 ## Phase 1: drafting host (in progress)
 

@@ -1,6 +1,6 @@
 # External agents and MCP
 
-ACLAYS uses the external agent client as the provider boundary. The client owns the model selection, API connection, credentials and approval policy. It can start the existing CAD MCP server and call its tools. A client that only exposes a model API needs an adapter that can discover MCP tools, translate the model's tool calls and return their results.
+MynaCAD uses the external agent client as the provider boundary (ACLAYS does not include the MCP server; its engine copy leaves it out, ACLAYS/docs/ENGINE-COPY.md). The client owns the model selection, API connection, credentials and approval policy. It can start the existing CAD MCP server and call its tools. A client that only exposes a model API needs an adapter that can discover MCP tools, translate the model's tool calls and return their results.
 
 ## Connect a client
 

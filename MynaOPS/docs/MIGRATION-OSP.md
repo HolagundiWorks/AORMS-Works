@@ -1,6 +1,6 @@
 # Migration: ShilpiDB / `.vdb` → project file (`.osp`)
 
-> **ACLAYS (2026-11-30):** the project file is now `.acly`; this page records the migration to the file format as it was, when the extension was `.osp`. An `.osp` is imported as a `.acly` copy: [ACLY-PROJECT-FILE.md](../../docs/ACLY-PROJECT-FILE.md).
+> **ACLAYS (2026-11-30):** the project file is now `.acly`; this page records the migration to the file format as it was, when the extension was `.osp`. An `.osp` is imported as a `.acly` copy: [ACLY-PROJECT-FILE.md](../../ACLAYS/docs/ACLY-PROJECT-FILE.md).
 
 **Status date:** 2026-10-30 (updated after doc/E2E cleanup). **Canonical suite terms:** [SUITE.md](SUITE.md). **Format spec:** MynaHub `docs/ODP-PROJECT-FILE-AND-SYNC.md`. **MynaOps behaviour:** [PROJECT-FILE.md](PROJECT-FILE.md).
 

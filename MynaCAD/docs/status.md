@@ -1,6 +1,6 @@
 # Implemented and planned functionality
 
-**ACLAYS integration update.** References below to the bundled assistant and MynaOps AI host describe the earlier suite. For current agent access use the [external MCP integration guide](../../docs/EXTERNAL-AGENTS.md).
+**MynaWorks integration update.** References below to the bundled assistant and MynaOps AI host describe the earlier suite. For current agent access use the [external MCP integration guide](../../docs/EXTERNAL-AGENTS.md).
 
 This page is the capability matrix for MynaCAD. Documentation rules and status vocabulary:
 [documentation-policy.md](documentation-policy.md). This page separates what exists (and is tested)

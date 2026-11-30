@@ -4,6 +4,11 @@ Status: **inventory, roadmap item 6 ("start licensing review during milestone 1 
 the licences as the repository declares them and the questions they raise for a combined ACLAYS installer. It is not legal advice; the release
 owner resolves the questions (plan, "Release ownership").
 
+> **2026-11-30:** ACLAYS is now built from its own folder, `ACLAYS/`, with copies of the code it uses (decision O3 in IMPLEMENTATION.md). The
+> licences below did not change and are kept in the copy: the whole is AGPL-3.0-or-later or commercial, `ACLAYS/engine` MIT OR Apache-2.0,
+> `ACLAYS/app/O.Ui` MIT ([ACLAYS/LICENSING.md](../ACLAYS/LICENSING.md)). Question 5 (keeping the licences apart in the source layout) now also
+> covers the engine copy (`tools/check-layout.sh`). The ACLAYS installer no longer bundles MynaCAD's application.
+
 ## Components
 
 | Component | Licence (as declared) | Where declared |

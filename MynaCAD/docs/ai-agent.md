@@ -1,6 +1,6 @@
 # Local AI agent
 
-**ACLAYS integration update.** References below to the bundled assistant and MynaOps AI host describe the earlier suite. For current agent access use the [external MCP integration guide](../../docs/EXTERNAL-AGENTS.md).
+**MynaWorks integration update.** References below to the bundled assistant and MynaOps AI host describe the earlier suite. For current agent access use the [external MCP integration guide](../../docs/EXTERNAL-AGENTS.md).
 
 A small offline language model (Qwen3-1.7B) can interpret a request such as "audit and repair this
 drawing" and propose a call to one of a fixed set of CAD tools. The model never draws, repairs or

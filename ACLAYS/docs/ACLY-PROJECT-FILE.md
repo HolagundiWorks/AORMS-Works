@@ -1,9 +1,9 @@
 # The project file: `.acly`
 
-Status: **decided by the owner on 2026-11-30; implemented** (the stages and what was run are at the end; the Windows checks are in WINDOWS-CHECKLIST.md).
+Status: **decided by the owner on 2026-11-30; implemented** (the stages and what was run are at the end; the Windows checks are in MynaWorks `docs/WINDOWS-CHECKLIST.md`).
 
-ACLAYS (Architecture & Construction Lifecycle Automation Systems) is the name of the combined application this repository builds. Its project
-file is the SQLite project file that MynaCAD and MynaOps already share, under a new extension: **`.acly`**. The owner chose:
+ACLAYS (Architecture & Construction Lifecycle Automation Systems) is the application in this folder. Its project file is the SQLite project file
+that MynaCAD and MynaOps already share, under a new extension: **`.acly`**. The three programs keep reading and writing the same file format. The owner chose:
 
 - **`.acly` is the only extension of a project file**, for ACLAYS and for the standalone MynaCAD and MynaOps alike. New projects, Save as,
   working copies of imported drawings and backups are `.acly`.

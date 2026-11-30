@@ -1,6 +1,6 @@
 # MynaCAD
 
-ACLAYS uses external API-backed agents through MCP. See the [external agent guide](../docs/EXTERNAL-AGENTS.md).
+MynaCAD uses external API-backed agents through MCP. See the [external agent guide](../docs/EXTERNAL-AGENTS.md).
 
 MynaCAD (formerly AAD, Accelerated Architecture Drafting) is the drafting app alongside **MynaHub** (office and suite hub) and **MynaOps** (quantities, estimates and billing). It is a 2D computer-aided drafting application written in Rust, aimed at architectural and civil
 drafting. It reads and writes DXF and DWG and can be driven from scripts and agents. **Windows is

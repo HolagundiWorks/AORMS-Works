@@ -1,5 +1,8 @@
 # Workspace inventory
 
+> **2026-11-30:** this work now lives in [`ACLAYS/`](../ACLAYS/README.md): the shell code named here as MynaOps' (`BBSApp`, `Office.Shared`)
+> is in `ACLAYS/app`, the engine crates in `ACLAYS/engine`. MynaOps no longer has a Drafting tab (IMPLEMENTATION.md, decision O3).
+
 Status: **Phase 3 task 3.1, inventory only.** Read from source at ACLAYS 71a663f on 2026-11-29. No code was changed for this page. It lists what
 the single ACLAYS window must carry, so that no workspace is marked complete while a page, command, shortcut or integration is missing. Owner
 decisions are marked **Decision**. Every shortcut below was read from its registration (`.key(...)` in the engine, the key handlers in
