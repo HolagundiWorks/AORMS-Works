@@ -1,6 +1,6 @@
 # ACLAYS implementation roadmap
 
-**Target:** one Windows x64 main window and one active .osp project, from drafting to an approved estimate. The first engineering checkpoint is a retained CAD viewport. The first user milestone is a priced wall that survives closing and reopening ACLAYS.
+**Target:** one Windows x64 main window and one active .acly project, from drafting to an approved estimate. The first engineering checkpoint is a retained CAD viewport. The first user milestone is a priced wall that survives closing and reopening ACLAYS.
 
 | Order | Work and proposed owner | Working artifact | Evidence required to advance |
 |---|---|---|---|
