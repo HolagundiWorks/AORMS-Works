@@ -1,7 +1,7 @@
 //! Smoke tests for XCLIP, SELECTSIMILAR, SCRIPT/LISP, BEDIT, INSUNITS, LAYWALK.
 
-use aorms_drawing::{EntityKind, Insert};
 use aorms_cad::Session;
+use aorms_drawing::{EntityKind, Insert};
 use aorms_geometry::Vec3;
 use serde_json::json;
 

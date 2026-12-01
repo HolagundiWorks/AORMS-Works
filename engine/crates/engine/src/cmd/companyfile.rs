@@ -9,7 +9,7 @@
 //! overwrite them. Change company (and linked project) identity in Studio, then `companyfile {refresh: true}`.
 //!
 //! `companyfile` does no file input of its own. It only reads the JSON it is given, so the engine stays free of the company
-//! file's library. `company.pack.import` / `company.pack.export` read and write an `osas-company-pack` JSON file (firm fields
+//! file's library. `company.pack.import` / `company.pack.export` read and write an `aorms-company-pack` JSON file (firm fields
 //! only). That pack is how AORMS-Works drafting receives company details for title blocks. AORMS-Works drafting does not open the company file and does
 //! not call AORMS-Hub or the launcher.
 
@@ -36,7 +36,7 @@ pub fn specs() -> Vec<CommandSpec> {
             .params("{context?: a `document_context` answer, projects?: true, project_id?: n (read that project), refresh?: true (read the drawing's project again)} → {connected, linked, company, details, projects?, suite?}"),
         CommandSpec::new("company.pack.import", "Import Company Details", run_pack_import)
             .menu(&["Architecture", "Project", "Import Company Details"])
-            .params("{path: an osas-company-pack JSON exported from AORMS-Hub} → {company, details}. Fills title-block fields from the file. Does not open the company file or talk to AORMS-Hub."),
+            .params("{path: an aorms-company-pack JSON exported from AORMS-Hub} → {company, details}. Fills title-block fields from the file. Does not open the company file or talk to AORMS-Hub."),
         CommandSpec::new("company.pack.export", "Export Company Details", run_pack_export)
             .params("{path} → {path, bytes}. Writes the company details already stored in this drawing."),
     ]
@@ -107,7 +107,7 @@ fn run_companyfile(s: &mut Session, p: &Value) -> Result<Value> {
     }))
 }
 
-const PACK_FORMAT: &str = "osas-company-pack";
+const PACK_FORMAT: &str = "aorms-company-pack";
 const MAX_PACK: u64 = 1_000_000;
 
 fn run_pack_import(s: &mut Session, p: &Value) -> Result<Value> {
@@ -117,8 +117,9 @@ fn run_pack_import(s: &mut Session, p: &Value) -> Result<Value> {
         return Err(bad("company.pack.import", "the company pack is too large"));
     }
     let pack: Value = serde_json::from_slice(&bytes).map_err(|e| bad("company.pack.import", e.to_string()))?;
-    if pack.get("format").and_then(Value::as_str) != Some(PACK_FORMAT) {
-        return Err(bad("company.pack.import", "this file is not a AORMS-Hub company pack"));
+    if !matches!(pack.get("format").and_then(Value::as_str), Some(f) if f == PACK_FORMAT || f == aorms_project_file::legacy::LEGACY_COMPANY_PACK_FORMAT)
+    {
+        return Err(bad("company.pack.import", "this file is not an AORMS-Hub company pack"));
     }
     let firm = pack.get("company").filter(|c| c.is_object()).ok_or_else(|| bad("company.pack.import", "`company` is missing"))?;
     // Firm identity only: no project link, so AORMS-Works drafting does not call AORMS-Hub.
@@ -354,7 +355,7 @@ mod tests {
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("firm.json");
         let pack = json!({
-            "format": "osas-company-pack",
+            "format": "aorms-company-pack",
             "version": 1,
             "exported_utc": "2026-11-06",
             "company": { "name": "Studio One", "address": "12 MG Road", "phone": "1", "email": "a@b.in",
@@ -371,7 +372,7 @@ mod tests {
         let out = dir.join("out.json");
         s.execute("company.pack.export", &json!({ "path": out.to_string_lossy() })).unwrap();
         let written: Value = serde_json::from_slice(&std::fs::read(&out).unwrap()).unwrap();
-        assert_eq!(written["format"], "osas-company-pack");
+        assert_eq!(written["format"], "aorms-company-pack");
         assert_eq!(written["company"]["architect_name"], "Aditi Rao");
         assert!(s.execute("company.pack.import", &json!({ "path": dir.join("missing.json").to_string_lossy() })).is_err());
         std::fs::write(dir.join("bad.json"), b"{\"format\":\"other\",\"company\":{}}").unwrap();

@@ -401,7 +401,8 @@ fn run_set(s: &mut Session, p: &Value) -> Result<Value> {
 }
 
 fn run_matchprop(s: &mut Session, p: &Value) -> Result<Value> {
-    let src = p.get("source").and_then(Value::as_str).and_then(aorms_drawing::Handle::parse_hex).ok_or_else(|| bad("matchprop", "`source` is required"))?;
+    let src =
+        p.get("source").and_then(Value::as_str).and_then(aorms_drawing::Handle::parse_hex).ok_or_else(|| bad("matchprop", "`source` is required"))?;
     let tg: Vec<aorms_drawing::Handle> = p
         .get("targets")
         .and_then(Value::as_array)
@@ -752,7 +753,9 @@ fn run_style_rename(s: &mut Session, p: &Value) -> Result<Value> {
     }
     d.dim_styles.iter_mut().for_each(|x| fix(&mut x.text_style));
     d.mleader_styles.iter_mut().for_each(|x| fix(&mut x.text_style));
-    for space in std::iter::once(aorms_drawing::Space::Model).chain(d.layouts.iter().map(|l| aorms_drawing::Space::Paper(l.name.clone())).collect::<Vec<_>>()) {
+    for space in
+        std::iter::once(aorms_drawing::Space::Model).chain(d.layouts.iter().map(|l| aorms_drawing::Space::Paper(l.name.clone())).collect::<Vec<_>>())
+    {
         let hs: Vec<aorms_drawing::Handle> = d.space(&space).map(|st| st.handles()).unwrap_or_default();
         for h in hs {
             let uses = d.entity(h).is_some_and(|e| match &e.kind {

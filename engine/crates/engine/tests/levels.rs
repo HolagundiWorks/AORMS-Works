@@ -1,7 +1,7 @@
 //! Levels: named model spaces in one drawing. Phase 1 core (types, switching, commands).
 
-use aorms_drawing::EntityKind;
 use aorms_cad::Session;
+use aorms_drawing::EntityKind;
 use serde_json::{Value, json};
 
 fn line(s: &mut Session, y: f64) {

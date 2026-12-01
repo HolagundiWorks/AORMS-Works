@@ -1,7 +1,7 @@
 //! Command-line behaviour of the SPLINE, POLYGON and CIRCLE prompt machines.
 
-use aorms_drawing::EntityKind;
 use aorms_cad::Session;
+use aorms_drawing::EntityKind;
 use aorms_geometry::Vec2;
 
 fn last(s: &Session) -> EntityKind {

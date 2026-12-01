@@ -8,24 +8,24 @@ using Xunit;
 
 namespace Office.Shared.Tests;
 
-/// <summary>Shared scratch folder and lease folder for the Ops-first tests (the lease folder is moved with OSTUDIO_LEASE_DIR; the tests of this collection run one at a time).</summary>
+/// <summary>Shared scratch folder and lease folder for the Ops-first tests (the lease folder is moved with AORMS_LEASE_DIR; the tests of this collection run one at a time).</summary>
 [CollectionDefinition("ops-first", DisableParallelization = true)]
 public sealed class OpsFirstCollection { }
 
 public abstract class OpsFirstTestBase : IDisposable
 {
     protected readonly string Dir = Path.Combine(Path.GetTempPath(), "ops-first-" + Guid.NewGuid().ToString("N"));
-    readonly string? _oldLeaseDir = Environment.GetEnvironmentVariable("OSTUDIO_LEASE_DIR");
+    readonly string? _oldLeaseDir = Environment.GetEnvironmentVariable("AORMS_LEASE_DIR");
 
     protected OpsFirstTestBase()
     {
         Directory.CreateDirectory(Dir);
-        Environment.SetEnvironmentVariable("OSTUDIO_LEASE_DIR", Path.Combine(Dir, "leases"));
+        Environment.SetEnvironmentVariable("AORMS_LEASE_DIR", Path.Combine(Dir, "leases"));
     }
 
     public virtual void Dispose()
     {
-        Environment.SetEnvironmentVariable("OSTUDIO_LEASE_DIR", _oldLeaseDir);
+        Environment.SetEnvironmentVariable("AORMS_LEASE_DIR", _oldLeaseDir);
         SqliteConnection.ClearAllPools();
         try { Directory.Delete(Dir, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
     }
@@ -75,20 +75,20 @@ public sealed class ProjectLeaseTests : OpsFirstTestBase
     [Fact]
     public void Path_hash_is_16_hex_digits_of_the_lower_case_full_path()
     {
-        var a = ProjectLease.PathHash(@"C:\Work\House.osp");
+        var a = ProjectLease.PathHash(@"C:\Work\House.acly");
         Assert.Matches("^[0-9a-f]{16}$", a);
-        Assert.Equal(a, ProjectLease.PathHash(@"c:\work\HOUSE.OSP"));
-        Assert.NotEqual(a, ProjectLease.PathHash(@"C:\Work\Other.osp"));
+        Assert.Equal(a, ProjectLease.PathHash(@"c:\work\HOUSE.ACLY"));
+        Assert.NotEqual(a, ProjectLease.PathHash(@"C:\Work\Other.acly"));
         // The value the contract names (SHA-256 of the lower-case UTF-8 path, first 16 hex digits), fixed here so AORMS-Works drafting's side can be checked against it.
-        var expected = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(@"c:\work\house.osp")))[..16].ToLowerInvariant();
+        var expected = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(@"c:\work\house.acly")))[..16].ToLowerInvariant();
         Assert.Equal(expected, a);
     }
 
     /// <summary>Test vectors shared with AORMS-Works drafting's side (package B uses the same ones).</summary>
     [Theory]
-    [InlineData(@"C:\Work\House.osp", "a8f10e8331d28c52")]
-    [InlineData(@"c:\work\house.osp", "a8f10e8331d28c52")]
-    [InlineData(@"C:\Users\Ana\Documents\My House\Plan.osp", "0df4c7568e96ec70")]
+    [InlineData(@"C:\Work\House.acly", "8d773e24857271c0")]
+    [InlineData(@"c:\work\house.acly", "8d773e24857271c0")]
+    [InlineData(@"C:\Users\Ana\Documents\My House\Plan.acly", "256a36f0a3144281")]
     public void Path_hash_matches_the_shared_test_vectors(string path, string expected) => Assert.Equal(expected, ProjectLease.PathHash(path));
 
     [Fact]

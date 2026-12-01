@@ -429,7 +429,10 @@ fn main() {
         if let Some(h) = miss.get(nth * (miss.len() / 8).max(1)) {
             if let Some(e) = original.entity(Handle(*h)) {
                 if let EntityKind::Line(l) = &e.kind {
-                    let w = aorms_geometry::Bounds2::new(aorms_geometry::Vec2::new(l.a.x - half, l.a.y - half), aorms_geometry::Vec2::new(l.a.x + half, l.a.y + half));
+                    let w = aorms_geometry::Bounds2::new(
+                        aorms_geometry::Vec2::new(l.a.x - half, l.a.y - half),
+                        aorms_geometry::Vec2::new(l.a.x + half, l.a.y + half),
+                    );
                     match aorms_exchange::write_framed(&original, "x.png", Some(w)) {
                         Ok(b) => {
                             let _ = std::fs::write(&path, b);

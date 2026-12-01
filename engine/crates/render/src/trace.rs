@@ -52,7 +52,8 @@ pub(crate) fn append(dst: &mut DisplayList, src: DisplayList) {
 /// trace's layer list when it has one.
 fn trace_list(d: &Drawing, t: &Trace, opts: &Options, background: Rgb) -> Option<DisplayList> {
     let store = d.level_store(t.level)?;
-    let keep = |e: &aorms_drawing::Entity| d.is_visible(e) && t.layers.as_ref().is_none_or(|ls| ls.iter().any(|n| n.eq_ignore_ascii_case(&e.common.layer)));
+    let keep =
+        |e: &aorms_drawing::Entity| d.is_visible(e) && t.layers.as_ref().is_none_or(|ls| ls.iter().any(|n| n.eq_ignore_ascii_case(&e.common.layer)));
     let mut list = build_entities(d, store.iter().map(|e| e.as_ref()).filter(|e| keep(e)), opts);
     stylize_trace(&mut list, t.fade, t.colour == TraceColour::TrueColour, background);
     Some(list)
@@ -253,7 +254,8 @@ pub(crate) fn tessellate_sources(
                     continue;
                 }
             }
-            let ctx = crate::Ctx { lt_factor, ..crate::top_ctx(d, aorms_geometry::Mat3::IDENTITY, VIEWPORT_CONTENT, &vp.frozen_layers, &vp.layer_colors) };
+            let ctx =
+                crate::Ctx { lt_factor, ..crate::top_ctx(d, aorms_geometry::Mat3::IDENTITY, VIEWPORT_CONTENT, &vp.frozen_layers, &vp.layer_colors) };
             crate::entity(&mut part, &ctx, me);
         }
         if let Some(t) = src.trace {

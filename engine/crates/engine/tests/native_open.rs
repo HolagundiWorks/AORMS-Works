@@ -307,10 +307,10 @@ fn a_save_whose_backup_cannot_be_made_fails_and_leaves_the_file_as_it_was() {
     assert_eq!(aorms_cad::backup::list(&native).len(), 2, "what the restore replaced is a backup too");
 }
 
-/// AORMS-Works docs/ACLY-PROJECT-FILE.md: a working copy an earlier version left as `<name>.osp` (here with a saved edit) is carried over as the
-/// `.acly` working copy, so the edit is not replaced by a fresh conversion, and the `.osp` is not written.
+/// AORMS-Works docs/ACLY-PROJECT-FILE.md: a working copy an earlier version left with the earlier extension (here with a saved edit) is carried over as the
+/// `.acly` working copy, so the edit is not replaced by a fresh conversion, and the earlier file is not written.
 #[test]
-fn an_osp_working_copy_from_before_acly_is_carried_over_with_its_edits() {
+fn an_earlier_working_copy_from_before_acly_is_carried_over_with_its_edits() {
     let d = dirs();
     let src = d.work.join("Plan.dxf");
     write_dxf(&src, 5);
@@ -323,39 +323,43 @@ fn an_osp_working_copy_from_before_acly_is_carried_over_with_its_edits() {
     let edited = s.doc().unwrap().clone();
     drop(s);
     // what an earlier version left beside the drawing
-    let osp = d.work.join("Plan.osp");
-    std::fs::rename(&first.path, &osp).unwrap();
+    let earlier = d.work.join("Plan").with_extension(aorms_project_file::legacy::LEGACY_EXTENSION);
+    std::fs::rename(&first.path, &earlier).unwrap();
     for suffix in ["-wal", "-shm"] {
         let _ = std::fs::remove_file(format!("{}{suffix}", first.path));
     }
-    let osp_bytes = std::fs::read(&osp).unwrap();
+    let earlier_bytes = std::fs::read(&earlier).unwrap();
 
     let reopened = nativefile::open_for_edit(&src.to_string_lossy(), OnChanged::Auto, &quiet).unwrap();
 
     assert_eq!(Path::new(&reopened.path), d.work.join("Plan.acly"));
     assert_eq!(reopened.info.action, "reused", "the carried-over working copy is reused, not converted again");
     assert_eq!(reopened.drawing, edited, "the saved edit is there");
-    assert_eq!(std::fs::read(&osp).unwrap(), osp_bytes, "the .osp is not written");
+    assert_eq!(std::fs::read(&earlier).unwrap(), earlier_bytes, "the earlier file is not written");
 }
 
-/// Opening an `.osp` project file imports it as `<name>.acly` and opens that; a second open of the `.osp` is refused with "open it instead".
+/// Opening a project file with the earlier extension imports it as `<name>.acly` and opens that; a second open of it is refused with "open it instead".
 #[test]
-fn opening_an_osp_project_imports_it_once() {
+fn opening_an_earlier_project_imports_it_once() {
     let d = dirs();
     let src = d.work.join("Plan.dxf");
     write_dxf(&src, 3);
     let first = nativefile::open_for_edit(&src.to_string_lossy(), OnChanged::Auto, &quiet).unwrap();
-    let osp = d.work.join("House.osp");
-    std::fs::rename(&first.path, &osp).unwrap();
+    let earlier = d.work.join("House").with_extension(aorms_project_file::legacy::LEGACY_EXTENSION);
+    std::fs::rename(&first.path, &earlier).unwrap();
     for suffix in ["-wal", "-shm"] {
         let _ = std::fs::remove_file(format!("{}{suffix}", first.path));
     }
 
-    let opened = nativefile::open_for_edit(&osp.to_string_lossy(), OnChanged::Auto, &quiet).unwrap();
+    let opened = nativefile::open_for_edit(&earlier.to_string_lossy(), OnChanged::Auto, &quiet).unwrap();
     assert_eq!(Path::new(&opened.path), d.work.join("House.acly"));
-    assert!(opened.info.message.starts_with("Imported House.osp as House.acly"), "{}", opened.info.message);
+    assert!(
+        opened.info.message.starts_with(&format!("Imported House.{} as House.acly", aorms_project_file::legacy::LEGACY_EXTENSION)),
+        "{}",
+        opened.info.message
+    );
     assert_eq!(opened.drawing, first.drawing);
 
-    let again = nativefile::open_for_edit(&osp.to_string_lossy(), OnChanged::Auto, &quiet).err().unwrap_or_default();
+    let again = nativefile::open_for_edit(&earlier.to_string_lossy(), OnChanged::Auto, &quiet).err().unwrap_or_default();
     assert!(again.contains("open it instead"), "{again}");
 }

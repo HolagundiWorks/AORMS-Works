@@ -732,7 +732,8 @@ mod tests {
     fn a_drawing_with_one_level_and_a_view_still_saves_its_views() {
         let mut d = Drawing::new_metric();
         let g = d.materialize_levels("Only", 0.0, 3000.0).unwrap();
-        d.add_view_space(aorms_drawing::ViewKind::Section, "S", g, (Vec2::ZERO, Vec2::new(1000.0, 0.0)), aorms_drawing::ViewLook::Left, 500.0, None).unwrap();
+        d.add_view_space(aorms_drawing::ViewKind::Section, "S", g, (Vec2::ZERO, Vec2::new(1000.0, 0.0)), aorms_drawing::ViewLook::Left, 500.0, None)
+            .unwrap();
         let r = crate::read_dxf(crate::write_dxf(&d).as_bytes()).unwrap();
         assert_eq!((r.levels.len(), r.view_spaces.len()), (1, 1));
     }

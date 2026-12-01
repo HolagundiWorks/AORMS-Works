@@ -1,10 +1,10 @@
 //! Object snap overrides typed at a point prompt (#393): `END`, `MID`, `CEN`, `PER` … apply to the
 //! next point only, `NON` turns snapping off for it, and they nest with FROM.
 
-use aorms_drawing::EntityKind;
 use aorms_cad::pointmod::snap_candidates;
 use aorms_cad::snap::{self, mode};
 use aorms_cad::{Input, Session};
+use aorms_drawing::EntityKind;
 use aorms_geometry::Vec2;
 
 /// A session with a line 0,0–10,0, a line 10,0–10,10 and a circle at 20,20 radius 3. The

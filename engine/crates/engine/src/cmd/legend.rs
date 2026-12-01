@@ -199,8 +199,14 @@ fn run_legend(s: &mut Session, p: &Value) -> Result<Value> {
         add_on(s, name, line(Vec2::new(sw.x, sw.y + sw_h / 2.0), Vec2::new(sw.x + sw_w, sw.y + sw_h / 2.0)))?;
         let desc = override_desc(&ov, name).or_else(|| s.doc().ok().and_then(|d| d.layer(name).map(|l| l.description.clone()))).unwrap_or_default();
         let label = if desc.trim().is_empty() { name.clone() } else { format!("{name}  —  {desc}") };
-        let txt =
-            make_text(s, Vec2::new(sw.x + sw_w + gap, sw.y + (sw_h - t) / 2.0), &label, t, 0.0, (aorms_drawing::HAlign::Left, aorms_drawing::VAlign::Baseline));
+        let txt = make_text(
+            s,
+            Vec2::new(sw.x + sw_w + gap, sw.y + (sw_h - t) / 2.0),
+            &label,
+            t,
+            0.0,
+            (aorms_drawing::HAlign::Left, aorms_drawing::VAlign::Baseline),
+        );
         add_on(s, LAYER, txt)?;
         rows.push(json!({ "layer": name, "description": desc }));
     }
@@ -278,7 +284,8 @@ fn run_symbols(s: &mut Session, p: &Value) -> Result<Value> {
     let box_sz = f64_or(p, "scale", t * 4.0).max(t);
     let row_h = box_sz * 1.35;
     let gap = t * 0.6;
-    let title = make_text(s, Vec2::new(at.x, at.y + t * 0.4), "SYMBOL LEGEND", t * 1.3, 0.0, (aorms_drawing::HAlign::Left, aorms_drawing::VAlign::Bottom));
+    let title =
+        make_text(s, Vec2::new(at.x, at.y + t * 0.4), "SYMBOL LEGEND", t * 1.3, 0.0, (aorms_drawing::HAlign::Left, aorms_drawing::VAlign::Bottom));
     add_on(s, LAYER, title)?;
     let mut rows = Vec::new();
     for (i, name) in names.iter().enumerate() {

@@ -109,7 +109,8 @@ pub fn read_project(path: &str) -> Result<ProjectDrawing, String> {
 pub fn write_project(path: &str, drawing: &Drawing, format_hint: Option<&str>) -> Result<usize, String> {
     let hooks = io().ok_or_else(|| "file formats are not available in this build".to_string())?;
     let p = Path::new(path);
-    let mut odp = if p.exists() { aorms_project_file::Odp::open(p) } else { aorms_project_file::Odp::create(p, &stem(p)) }.map_err(|e| format!("{path}: {e}"))?;
+    let mut odp = if p.exists() { aorms_project_file::Odp::open(p) } else { aorms_project_file::Odp::create(p, &stem(p)) }
+        .map_err(|e| format!("{path}: {e}"))?;
     let name = odp
         .drawing_names()
         .map_err(|e| format!("{path}: {e}"))?
@@ -267,18 +268,19 @@ fn is_working_copy_of(path: &Path, source_name: &str) -> Option<bool> {
     if !path.exists() {
         return None;
     }
-    let ours = aorms_project_file::Odp::open(path).ok().and_then(|odp| import_record(&odp)).is_some_and(|(name, ..)| name.eq_ignore_ascii_case(source_name));
+    let ours =
+        aorms_project_file::Odp::open(path).ok().and_then(|odp| import_record(&odp)).is_some_and(|(name, ..)| name.eq_ignore_ascii_case(source_name));
     Some(ours)
 }
 
-/// Carry an `.osp` working copy over to `acly` (AORMS-Works `docs/ACLY-PROJECT-FILE.md`): a checked copy, kept when it is a working copy of
-/// `source_name`, removed otherwise. Does nothing when `acly` exists or `osp` does not; a failed copy leaves things as they were.
+/// Carry a working copy with the earlier extension over to `acly` (AORMS-Works `docs/ACLY-PROJECT-FILE.md`): a checked copy, kept when it is a working copy of
+/// `source_name`, removed otherwise. Does nothing when `acly` exists or `earlier` does not; a failed copy leaves things as they were.
 #[cfg(not(target_arch = "wasm32"))]
-fn migrate_working_copy(osp: &Path, acly: &Path, source_name: &str) {
-    if acly.exists() || !osp.exists() {
+fn migrate_working_copy(earlier: &Path, acly: &Path, source_name: &str) {
+    if acly.exists() || !earlier.exists() {
         return;
     }
-    if let Ok(copy) = aorms_project_file::legacy::import_legacy(osp)
+    if let Ok(copy) = aorms_project_file::legacy::import_legacy(earlier)
         && is_working_copy_of(&copy, source_name) != Some(true)
     {
         let _ = std::fs::remove_file(&copy);
@@ -307,11 +309,11 @@ fn can_create_in(dir: &Path) -> bool {
 fn slot_for(source: &Path) -> Result<Slot, String> {
     let name = file_name(source);
     let beside = source.with_extension("acly");
-    // A working copy an earlier version made is an `.osp` (beside the source or in the cache): carried over as the `.acly` working copy, so saved
+    // A working copy an earlier version made has the earlier extension (beside the source or in the cache): carried over as the `.acly` working copy, so saved
     // edits in it are not replaced by a fresh conversion. Kept only when it is this source's working copy.
     #[cfg(not(target_arch = "wasm32"))]
     for acly in [beside.clone(), cache_path(source)] {
-        migrate_working_copy(&acly.with_extension("osp"), &acly, &name);
+        migrate_working_copy(&acly.with_extension(aorms_project_file::legacy::LEGACY_EXTENSION), &acly, &name);
     }
     match is_working_copy_of(&beside, &name) {
         Some(true) => return Ok(Slot::Existing(beside, "beside")),
@@ -342,7 +344,13 @@ fn source_meta<'a>(s: &'a SourceStamp, size: &'a str, mtime: &'a str, version: &
 
 /// Write the import into the project file open in `odp`: the source bytes as the drawing, the native model, and where it came from. One
 /// transaction: the file holds the whole import or none of it.
-fn write_import(odp: &mut aorms_project_file::Odp, stamp: &SourceStamp, bytes: &[u8], parts: &[aorms_exchange::native::Part], drawing: &Drawing) -> Result<(), String> {
+fn write_import(
+    odp: &mut aorms_project_file::Odp,
+    stamp: &SourceStamp,
+    bytes: &[u8],
+    parts: &[aorms_exchange::native::Part],
+    drawing: &Drawing,
+) -> Result<(), String> {
     let ext = Path::new(&stamp.name).extension().and_then(|e| e.to_str()).unwrap_or("dxf").to_ascii_lowercase();
     // An import into an existing working copy replaces its drawing under the name the file already uses.
     let name = odp.drawing_names().map_err(|e| e.to_string())?.into_iter().next().unwrap_or_else(|| stamp.name.clone());
@@ -438,8 +446,8 @@ pub fn import_to(source: &str, out: &str) -> Result<OpenInfo, String> {
 /// is only ever read. `progress` receives one line per stage for the status bar.
 pub fn open_for_edit(path: &str, on_changed: OnChanged, progress: &dyn Fn(&str)) -> Result<Opened, String> {
     let src = Path::new(path);
-    // A project file from before the .acly format (.osp) is never opened as a project: it is imported as a checked .acly copy beside it, which opens
-    // (AORMS-Works docs/ACLY-PROJECT-FILE.md). The .osp is not written; an .acly already there is not overwritten ("open it instead").
+    // A project file from before the .acly format (the earlier extension) is never opened as a project: it is imported as a checked .acly copy beside it, which opens
+    // (AORMS-Works docs/ACLY-PROJECT-FILE.md). The earlier file is not written; an .acly already there is not overwritten ("open it instead").
     #[cfg(not(target_arch = "wasm32"))]
     if crate::cmd::file::is_legacy_container(path) {
         progress(&format!("Importing {}", file_name(src)));

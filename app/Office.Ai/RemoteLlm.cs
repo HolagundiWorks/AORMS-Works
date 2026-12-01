@@ -20,16 +20,16 @@ public sealed class RemoteLlm : IDisposable
     RemoteLlm(HttpClient http) => _http = http;
 
     public static string Host =>
-        string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(SuiteWire.EnvAiHost))
+        string.IsNullOrWhiteSpace(SuiteWire.Env(SuiteWire.EnvAiHost))
             ? "127.0.0.1"
-            : Environment.GetEnvironmentVariable(SuiteWire.EnvAiHost)!.Trim();
+            : SuiteWire.Env(SuiteWire.EnvAiHost)!.Trim();
 
     public static int Port =>
-        int.TryParse(Environment.GetEnvironmentVariable(SuiteWire.EnvAiPort), out var p) ? p : AiCoreListener.DefaultPort;
+        int.TryParse(SuiteWire.Env(SuiteWire.EnvAiPort), out var p) ? p : AiCoreListener.DefaultPort;
 
     static string ReadToken()
     {
-        var env = Environment.GetEnvironmentVariable(SuiteWire.EnvAiToken)?.Trim();
+        var env = SuiteWire.Env(SuiteWire.EnvAiToken)?.Trim();
         if (!string.IsNullOrEmpty(env)) return env;
         try
         {

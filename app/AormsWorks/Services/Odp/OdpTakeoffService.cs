@@ -21,7 +21,7 @@ public static class OdpTakeoffService
 {
     /// <summary>The drawings whose take-off is recorded in the project file.</summary>
     public static async Task<List<TakeoffDrawing>> ListDrawingsAsync(TakeoffSource source, CancellationToken ct = default) =>
-        OspTakeoff.ListDrawings(await ReadFileAsync(source, ct).ConfigureAwait(false));
+        AclyTakeoff.ListDrawings(await ReadFileAsync(source, ct).ConfigureAwait(false));
 
     /// <summary>The Studio project a take-off header names (company uuid and project id), from the first drawing that has one.</summary>
     public static async Task<(string? Company, long? ProjectId)> FirstProjectRefAsync(TakeoffSource source, CancellationToken ct = default)
@@ -31,12 +31,12 @@ public static class OdpTakeoffService
     }
 
     /// <summary>Reads one drawing's take-off (rows only, never the annotated PDF).</summary>
-    public static async Task<OspTakeoff.Result> ReadDrawingAsync(TakeoffSource source, uint slot, IProgress<string>? status = null, CancellationToken ct = default) =>
-        OspTakeoff.Read((await ReadFileAsync(source, ct).ConfigureAwait(false)).Where(r => OspTakeoff.SlotOf(r.Id) == slot && OspTakeoff.IsTakeoffRecord(r.Id)), slot);
+    public static async Task<AclyTakeoff.Result> ReadDrawingAsync(TakeoffSource source, uint slot, IProgress<string>? status = null, CancellationToken ct = default) =>
+        AclyTakeoff.Read((await ReadFileAsync(source, ct).ConfigureAwait(false)).Where(r => AclyTakeoff.SlotOf(r.Id) == slot && AclyTakeoff.IsTakeoffRecord(r.Id)), slot);
 
     /// <summary>Fetches and verifies the annotated PDF AORMS-Works drafting recorded for a drawing.</summary>
     public static async Task<byte[]> FetchAnnotatedPdfAsync(TakeoffSource source, uint slot, IProgress<string>? status = null, CancellationToken ct = default) =>
-        OspTakeoff.ReadAnnotatedPdf(await ReadFileAsync(source, ct).ConfigureAwait(false), slot);
+        AclyTakeoff.ReadAnnotatedPdf(await ReadFileAsync(source, ct).ConfigureAwait(false), slot);
 
     static Task<List<TakeoffRecord>> ReadFileAsync(TakeoffSource source, CancellationToken ct)
     {

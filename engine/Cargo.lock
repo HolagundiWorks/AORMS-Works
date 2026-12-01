@@ -3,216 +3,6 @@
 version = 4
 
 [[package]]
-name = "aorms-ai-tools"
-version = "0.6.0"
-dependencies = [
- "aorms-auditor",
- "aorms-cad",
- "aorms-ai-runtime",
- "serde_json",
-]
-
-[[package]]
-name = "aorms-auditor"
-version = "0.6.0"
-dependencies = [
- "aorms-cad",
- "serde_json",
-]
-
-[[package]]
-name = "aorms-colour"
-version = "0.6.0"
-dependencies = [
- "serde",
-]
-
-[[package]]
-name = "aorms-drawing"
-version = "0.6.0"
-dependencies = [
- "aorms-colour",
- "aorms-geometry",
- "serde",
- "serde_json",
- "thiserror",
-]
-
-[[package]]
-name = "aorms-dwg"
-version = "0.6.0"
-dependencies = [
- "acadrust",
-]
-
-[[package]]
-name = "aorms-dxf"
-version = "0.6.0"
-dependencies = [
- "rayon",
- "thiserror",
-]
-
-[[package]]
-name = "aorms-cad"
-version = "0.6.0"
-dependencies = [
- "aorms-colour",
- "aorms-drawing",
- "aorms-text",
- "aorms-takeoff",
- "aorms-geometry",
- "aorms-exchange",
- "aorms-project-file",
- "aorms-graph",
- "aorms-render",
- "criterion",
- "log",
- "proptest",
- "rstar",
- "serde",
- "serde_json",
- "tempfile",
- "thiserror",
-]
-
-[[package]]
-name = "aorms-text"
-version = "0.6.0"
-dependencies = [
- "aorms-geometry",
- "skrifa 0.47.0",
-]
-
-[[package]]
-name = "aorms-takeoff"
-version = "0.6.0"
-dependencies = [
- "aorms-drawing",
- "aorms-geometry",
- "rstar",
- "rusqlite",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "tempfile",
- "thiserror",
-]
-
-[[package]]
-name = "aorms-geometry"
-version = "0.6.0"
-dependencies = [
- "criterion",
- "proptest",
- "serde",
-]
-
-[[package]]
-name = "aorms-cad-host"
-version = "0.6.0"
-dependencies = [
- "aorms-ai-tools",
- "aorms-colour",
- "aorms-dwg",
- "aorms-dxf",
- "aorms-cad",
- "aorms-text",
- "aorms-geometry",
- "aorms-exchange",
- "aorms-ai-runtime",
- "aorms-project-file",
- "aorms-render",
- "aorms-render-vello",
- "acadrust",
- "pollster",
- "raw-window-handle",
- "rayon",
- "serde",
- "serde_json",
- "ureq",
- "wgpu",
- "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "aorms-exchange"
-version = "0.6.0"
-dependencies = [
- "aorms-colour",
- "aorms-drawing",
- "aorms-dwg",
- "aorms-dxf",
- "aorms-geometry",
- "aorms-render",
- "criterion",
- "image",
- "lopdf",
- "miniz_oxide 0.8.9",
- "rayon",
- "rmp-serde",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "thiserror",
- "tiny-skia",
-]
-
-[[package]]
-name = "aorms-ai-runtime"
-version = "0.6.0"
-dependencies = [
- "llama-cpp-2",
-]
-
-[[package]]
-name = "aorms-project-file"
-version = "0.6.0"
-dependencies = [
- "rusqlite",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "tempfile",
- "thiserror",
-]
-
-[[package]]
-name = "aorms-graph"
-version = "0.6.0"
-dependencies = [
- "serde",
- "serde_json",
- "thiserror",
-]
-
-[[package]]
-name = "aorms-render"
-version = "0.6.0"
-dependencies = [
- "aorms-colour",
- "aorms-drawing",
- "aorms-text",
- "aorms-geometry",
- "criterion",
- "earcutr",
- "rayon",
- "serde_json",
- "tiny-skia",
-]
-
-[[package]]
-name = "aorms-render-vello"
-version = "0.6.0"
-dependencies = [
- "aorms-colour",
- "aorms-drawing",
- "aorms-geometry",
- "aorms-render",
- "vello_cpu",
-]
-
-[[package]]
 name = "acadrust"
 version = "0.6.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -321,6 +111,216 @@ name = "anyhow"
 version = "1.0.104"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "330a5ed07fa54e4702c9d6c4174f74427fc0ef6e214bbd677ae50a5099946470"
+
+[[package]]
+name = "aorms-ai-runtime"
+version = "0.6.0"
+dependencies = [
+ "llama-cpp-2",
+]
+
+[[package]]
+name = "aorms-ai-tools"
+version = "0.6.0"
+dependencies = [
+ "aorms-ai-runtime",
+ "aorms-auditor",
+ "aorms-cad",
+ "serde_json",
+]
+
+[[package]]
+name = "aorms-auditor"
+version = "0.6.0"
+dependencies = [
+ "aorms-cad",
+ "serde_json",
+]
+
+[[package]]
+name = "aorms-cad"
+version = "0.6.0"
+dependencies = [
+ "aorms-colour",
+ "aorms-drawing",
+ "aorms-exchange",
+ "aorms-geometry",
+ "aorms-graph",
+ "aorms-project-file",
+ "aorms-render",
+ "aorms-takeoff",
+ "aorms-text",
+ "criterion",
+ "log",
+ "proptest",
+ "rstar",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror",
+]
+
+[[package]]
+name = "aorms-cad-host"
+version = "0.6.0"
+dependencies = [
+ "acadrust",
+ "aorms-ai-runtime",
+ "aorms-ai-tools",
+ "aorms-cad",
+ "aorms-colour",
+ "aorms-dwg",
+ "aorms-dxf",
+ "aorms-exchange",
+ "aorms-geometry",
+ "aorms-project-file",
+ "aorms-render",
+ "aorms-render-vello",
+ "aorms-text",
+ "pollster",
+ "raw-window-handle",
+ "rayon",
+ "serde",
+ "serde_json",
+ "ureq",
+ "wgpu",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "aorms-colour"
+version = "0.6.0"
+dependencies = [
+ "serde",
+]
+
+[[package]]
+name = "aorms-drawing"
+version = "0.6.0"
+dependencies = [
+ "aorms-colour",
+ "aorms-geometry",
+ "serde",
+ "serde_json",
+ "thiserror",
+]
+
+[[package]]
+name = "aorms-dwg"
+version = "0.6.0"
+dependencies = [
+ "acadrust",
+]
+
+[[package]]
+name = "aorms-dxf"
+version = "0.6.0"
+dependencies = [
+ "rayon",
+ "thiserror",
+]
+
+[[package]]
+name = "aorms-exchange"
+version = "0.6.0"
+dependencies = [
+ "aorms-colour",
+ "aorms-drawing",
+ "aorms-dwg",
+ "aorms-dxf",
+ "aorms-geometry",
+ "aorms-render",
+ "criterion",
+ "image",
+ "lopdf",
+ "miniz_oxide 0.8.9",
+ "rayon",
+ "rmp-serde",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "thiserror",
+ "tiny-skia",
+]
+
+[[package]]
+name = "aorms-geometry"
+version = "0.6.0"
+dependencies = [
+ "criterion",
+ "proptest",
+ "serde",
+]
+
+[[package]]
+name = "aorms-graph"
+version = "0.6.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror",
+]
+
+[[package]]
+name = "aorms-project-file"
+version = "0.6.0"
+dependencies = [
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tempfile",
+ "thiserror",
+]
+
+[[package]]
+name = "aorms-render"
+version = "0.6.0"
+dependencies = [
+ "aorms-colour",
+ "aorms-drawing",
+ "aorms-geometry",
+ "aorms-text",
+ "criterion",
+ "earcutr",
+ "rayon",
+ "serde_json",
+ "tiny-skia",
+]
+
+[[package]]
+name = "aorms-render-vello"
+version = "0.6.0"
+dependencies = [
+ "aorms-colour",
+ "aorms-drawing",
+ "aorms-geometry",
+ "aorms-render",
+ "vello_cpu",
+]
+
+[[package]]
+name = "aorms-takeoff"
+version = "0.6.0"
+dependencies = [
+ "aorms-drawing",
+ "aorms-geometry",
+ "rstar",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tempfile",
+ "thiserror",
+]
+
+[[package]]
+name = "aorms-text"
+version = "0.6.0"
+dependencies = [
+ "aorms-geometry",
+ "skrifa 0.47.0",
+]
 
 [[package]]
 name = "arrayref"

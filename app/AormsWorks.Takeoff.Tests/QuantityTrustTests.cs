@@ -165,15 +165,15 @@ public class QuantityTrustTests
     [Fact]
     public void Takeoff_records_from_checklist_carry_project_ref_and_import()
     {
-        var recs = OspTakeoffTests.RecordsFromFixture(
+        var recs = AclyTakeoffTests.RecordsFromFixture(
             "quantity-trust-checklist.json",
             projectRef: new JsonObject { ["v"] = 1, ["company_uuid"] = Company, ["project_id"] = ProjectId });
-        var d = Assert.Single(OspTakeoff.ListDrawings(recs));
+        var d = Assert.Single(AclyTakeoff.ListDrawings(recs));
         Assert.Equal(Company, d.ProjectRefCompany);
         Assert.Equal(ProjectId, d.ProjectRefId);
         Assert.True(d.IsComplete);
 
-        var read = OspTakeoff.Read(recs, d.Slot);
+        var read = AclyTakeoff.Read(recs, d.Slot);
         Assert.Equal(Company, read.File.ProjectRefCompany);
         Assert.Equal(ProjectId, read.File.ProjectRefId);
         Assert.Equal(2, read.File.Walls.Count);

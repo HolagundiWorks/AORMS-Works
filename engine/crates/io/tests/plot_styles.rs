@@ -4,8 +4,8 @@
 
 use aorms_colour::Color;
 use aorms_drawing::{Common, Drawing, EntityKind, Line, Space};
-use aorms_geometry::Vec3;
 use aorms_exchange::{read_dxf, svg, write_dxf};
+use aorms_geometry::Vec3;
 use serde_json::json;
 
 fn layout_with_red_line() -> Drawing {

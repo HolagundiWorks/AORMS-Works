@@ -1,11 +1,11 @@
 //! Object snap tracking (OTRACK, F11) and the Extension, Parallel and Apparent Intersection
 //! snaps, driven through `Session::snap_cursor` as the UI does, without the UI.
 
-use aorms_drawing::EntityKind;
 use aorms_cad::Session;
 use aorms_cad::geom::Vec2;
 use aorms_cad::snap::tracking::{Acquired, CursorQuery, CursorSnap, DWELL, MAX_ACQUIRED, PathKind, polar_angles};
 use aorms_cad::snap::{self, mode};
+use aorms_drawing::EntityKind;
 use serde_json::json;
 
 const APERTURE: f64 = 0.5;

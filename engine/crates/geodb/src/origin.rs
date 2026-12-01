@@ -75,7 +75,10 @@ mod tests {
     #[test]
     fn a_stamped_drawing_is_never_foreign_and_an_unstamped_one_with_odd_layers_is() {
         let mut d = Drawing::new_metric();
-        let mut e = aorms_drawing::Entity::new(aorms_drawing::Handle(1), aorms_drawing::EntityKind::Point(aorms_drawing::Point { p: aorms_geometry::Vec3::ZERO, angle: 0.0 }));
+        let mut e = aorms_drawing::Entity::new(
+            aorms_drawing::Handle(1),
+            aorms_drawing::EntityKind::Point(aorms_drawing::Point { p: aorms_geometry::Vec3::ZERO, angle: 0.0 }),
+        );
         e.common.layer = "WALL-EXT".into();
         d.model.push(e);
         let r = detect(&d, &["A-WALL"]);
@@ -88,7 +91,10 @@ mod tests {
     #[test]
     fn all_on_layer_zero_without_a_stamp_is_foreign() {
         let mut d = Drawing::new_metric();
-        d.model.push(aorms_drawing::Entity::new(aorms_drawing::Handle(1), aorms_drawing::EntityKind::Point(aorms_drawing::Point { p: aorms_geometry::Vec3::ZERO, angle: 0.0 })));
+        d.model.push(aorms_drawing::Entity::new(
+            aorms_drawing::Handle(1),
+            aorms_drawing::EntityKind::Point(aorms_drawing::Point { p: aorms_geometry::Vec3::ZERO, angle: 0.0 }),
+        ));
         assert!(detect(&d, &[]).foreign);
         assert!(!detect(&Drawing::new_metric(), &[]).foreign, "an empty drawing has nothing to map");
     }

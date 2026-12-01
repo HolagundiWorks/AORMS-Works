@@ -144,7 +144,7 @@ pub(crate) struct Collected {
     pub counts: Value,
 }
 
-/// The kinds of take-off record (AORMS-Works `OspTakeoff` / `.acly` takeoff rows).
+/// The kinds of take-off record (AORMS-Works `AclyTakeoff` / `.acly` takeoff rows).
 pub(crate) const KIND_WALL: u8 = 3;
 pub(crate) const KIND_OPENING: u8 = 4;
 pub(crate) const KIND_COLUMN: u8 = 5;
@@ -298,7 +298,8 @@ pub(crate) fn collect(s: &mut Session, p: &Value) -> Result<Collected> {
         floors.iter().find(|f| f["name"].as_str() == Some(name)).or(floors.first()).and_then(|f| f["ceiling"].as_f64()).map_or(2850.0, |c| c * 1000.0)
     };
     // Prefer a floor region assignment (`entityFloors`) for the entity; else the export-wide `level`.
-    let level_of = |h: Option<aorms_drawing::Handle>| -> String { h.and_then(|h| super::floorregion::floor_of(d, h)).unwrap_or_else(|| level.clone()) };
+    let level_of =
+        |h: Option<aorms_drawing::Handle>| -> String { h.and_then(|h| super::floorregion::floor_of(d, h)).unwrap_or_else(|| level.clone()) };
     let mut warnings: Vec<String> = Vec::new();
     let region_floors = super::floorregion::assigned_floor_count(d);
     if floors.len() > 1 && !level_explicit && region_floors == 0 {
@@ -555,7 +556,9 @@ pub(crate) fn collect(s: &mut Session, p: &Value) -> Result<Collected> {
         let wall_list: Vec<(String, aorms_drawing::Handle, f64)> = items
             .iter()
             .filter(|i| i.kind == KIND_WALL)
-            .filter_map(|i| Some((i.row["ref"].as_str()?.to_string(), aorms_drawing::Handle(i.n), i.row["thickness_mm"].as_f64().unwrap_or(FULL_BRICK_MM))))
+            .filter_map(|i| {
+                Some((i.row["ref"].as_str()?.to_string(), aorms_drawing::Handle(i.n), i.row["thickness_mm"].as_f64().unwrap_or(FULL_BRICK_MM)))
+            })
             .collect();
         let wall_handles: Vec<_> = wall_list.iter().map(|(_, h, _)| *h).collect();
         let tol = 10.0; // drawing units — same default as takeoff.brick

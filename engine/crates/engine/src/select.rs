@@ -255,9 +255,9 @@ pub(crate) fn select_fence_with(d: &Drawing, space: &Space, ix: &Option<std::syn
         let hit = fence.windows(2).any(|f| {
             let (Some(a), Some(b)) = (f.first(), f.get(1)) else { return false };
             let fl = Line::new(*a, *b);
-            polys
-                .iter()
-                .any(|pl| pl.windows(2).any(|w| w.first().zip(w.get(1)).is_some_and(|(p, q)| aorms_geometry::line_line(&fl, &Line::new(*p, *q)).is_some())))
+            polys.iter().any(|pl| {
+                pl.windows(2).any(|w| w.first().zip(w.get(1)).is_some_and(|(p, q)| aorms_geometry::line_line(&fl, &Line::new(*p, *q)).is_some()))
+            })
         });
         if hit {
             out.push(e.handle);

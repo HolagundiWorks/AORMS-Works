@@ -64,7 +64,15 @@ impl ComponentType {
     }
 }
 
-pub const WALL_TYPE: &str = "osas.wall";
+pub const WALL_TYPE: &str = "aorms.wall";
+/// The wall's component type in graphs saved before the rename; read as [`WALL_TYPE`], never written (owner answer D-3; listed in AORMS-Hub
+/// `docs/LEGACY-NAMES.md`).
+pub const LEGACY_WALL_TYPE: &str = "osas.wall";
+
+/// The current id for a component type id, mapping the earlier wall id to [`WALL_TYPE`].
+pub fn current_type_id(id: &str) -> &str {
+    if id == LEGACY_WALL_TYPE { WALL_TYPE } else { id }
+}
 
 const GEOMETRY: Affects = Affects { geometry: true, takeoff: true, specification: false };
 const SPEC_ONLY: Affects = Affects { geometry: false, takeoff: false, specification: true };
@@ -164,5 +172,6 @@ pub fn component_types() -> Vec<ComponentType> {
 }
 
 pub fn component_type(id: &str, version: u32) -> Option<ComponentType> {
+    let id = current_type_id(id);
     component_types().into_iter().find(|c| c.id == id && c.schema_version == version)
 }

@@ -190,10 +190,8 @@ fn take_off_records_round_trip_and_only_what_changed_is_written() {
     // the same again: no change, no new revision
     assert_eq!(odp.replace_takeoff(&records).unwrap(), 1);
     // one row edited, one removed, the PDF gone
-    let next = vec![
-        (id(1, 5, 0), br#"{"format":"aorms-takeoff","state":"complete"}"#.to_vec()),
-        (id(3, 5, 1), br#"{"ref":"W1","length_mm":5}"#.to_vec()),
-    ];
+    let next =
+        vec![(id(1, 5, 0), br#"{"format":"aorms-takeoff","state":"complete"}"#.to_vec()), (id(3, 5, 1), br#"{"ref":"W1","length_mm":5}"#.to_vec())];
     assert_eq!(odp.replace_takeoff(&next).unwrap(), 2);
     let log: Vec<_> = odp.changes_since(1).unwrap().into_iter().map(|(_, t, k, o)| format!("{t} {k} {o}")).collect();
     assert_eq!(log, ["takeoff_row 5/3/1 put", "takeoff_row 5/3/2 delete", "asset annotated-5.pdf delete"]);

@@ -39,7 +39,7 @@ public static class SuiteAiCoordinator
 
     /// <summary>
     /// <b>Start</b>: allow the agent again and serve it from this process. Returns the listener, or null when another program already serves the port,
-    /// or when this process is only ever a client (<c>OSTUDIO_AI_ROLE=client</c>); <see cref="StoppedByUser"/> is false afterwards in every case.
+    /// or when this process is only ever a client (<c>AORMS_AI_ROLE=client</c>); <see cref="StoppedByUser"/> is false afterwards in every case.
     /// </summary>
     public static AiCoreListener? StartByUser(int port = AiCoreListener.DefaultPort, string mode = "window")
     {
@@ -48,10 +48,10 @@ public static class SuiteAiCoordinator
     }
 
     public static bool PreferClient =>
-        string.Equals(Environment.GetEnvironmentVariable(SuiteWire.EnvAiRole), "client", StringComparison.OrdinalIgnoreCase);
+        string.Equals(SuiteWire.Env(SuiteWire.EnvAiRole), "client", StringComparison.OrdinalIgnoreCase);
 
     public static bool PreferHost =>
-        string.Equals(Environment.GetEnvironmentVariable(SuiteWire.EnvAiRole), "host", StringComparison.OrdinalIgnoreCase);
+        string.Equals(SuiteWire.Env(SuiteWire.EnvAiRole), "host", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// Start listening when this process should own the model (a AORMS-Works window, or the headless host). Writes <see cref="AiHostRecord"/> so

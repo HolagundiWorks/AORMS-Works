@@ -3,9 +3,9 @@
 //! One JSON document, tagged with the drawing id and revision, so the shell rebuilds the panels
 //! only when the drawing changed. Edits go back through engine commands, not through this snapshot.
 
-use aorms_colour::Color;
 use aorms_cad::Session;
 use aorms_cad::doc::{Entity, EntityKind, Handle, Lineweight};
+use aorms_colour::Color;
 use serde_json::{Value, json};
 
 const MAX_LAYERS: usize = 400;

@@ -1,8 +1,8 @@
 //! MTEXT's options before the text: Height, Justify, Line spacing, Rotation, Style, Width and
 //! Columns, from the command line and scripts (#408).
 
-use aorms_drawing::{EntityKind, MText, TextStyle};
 use aorms_cad::Session;
+use aorms_drawing::{EntityKind, MText, TextStyle};
 use aorms_geometry::Vec2;
 use serde_json::json;
 

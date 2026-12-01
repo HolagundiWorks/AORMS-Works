@@ -48,9 +48,9 @@ pub fn is_container(path: &str) -> bool {
     std::path::Path::new(path).extension().is_some_and(|e| e.eq_ignore_ascii_case("acly"))
 }
 
-/// True for a project file from before the .acly format (`.osp`): it is imported as a `.acly` copy when opened, never opened as a project.
+/// True for a project file from before the .acly format (the earlier extension): it is imported as a `.acly` copy when opened, never opened as a project.
 pub fn is_legacy_container(path: &str) -> bool {
-    std::path::Path::new(path).extension().is_some_and(|e| e.eq_ignore_ascii_case("osp"))
+    std::path::Path::new(path).extension().is_some_and(|e| e.eq_ignore_ascii_case(aorms_project_file::legacy::LEGACY_EXTENSION))
 }
 
 /// `dwg` or `dxf` when `path` is a drawing file of that kind (the format a project saved from it keeps).

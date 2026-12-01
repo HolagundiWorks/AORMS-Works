@@ -5,8 +5,8 @@
 
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use aorms_cad::Session;
 use aorms_ai_runtime::{LlmError, Message, Model, Params, Role as LlmRole};
+use aorms_cad::Session;
 
 use crate::GenerationProfile;
 use crate::assistant::{Assistant, Msg, Role, Step};

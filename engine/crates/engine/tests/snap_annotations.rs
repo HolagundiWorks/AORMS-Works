@@ -1,8 +1,8 @@
 //! Snaps on dimensions, justified text and hatches; the snap grid's base and angle (#334).
 
-use aorms_drawing::{Common, EntityKind, HAlign, Space, Text, VAlign};
 use aorms_cad::Session;
 use aorms_cad::snap::{self, mode};
+use aorms_drawing::{Common, EntityKind, HAlign, Space, Text, VAlign};
 use aorms_geometry::{Vec2, Vec3};
 use serde_json::json;
 

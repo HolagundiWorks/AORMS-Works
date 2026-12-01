@@ -5,7 +5,8 @@ use aorms_geometry::{PolyVertex, Vec3};
 
 fn sample() -> Drawing {
     let mut d = Drawing::new_imperial();
-    d.add(&Space::Model, Common::default(), EntityKind::Line(aorms_drawing::Line { a: Vec3::new(0.0, 0.0, 0.0), b: Vec3::new(10.0, 0.0, 0.0) })).unwrap();
+    d.add(&Space::Model, Common::default(), EntityKind::Line(aorms_drawing::Line { a: Vec3::new(0.0, 0.0, 0.0), b: Vec3::new(10.0, 0.0, 0.0) }))
+        .unwrap();
     d.add(
         &Space::Model,
         Common { color: Color::Index(1), ..Default::default() },

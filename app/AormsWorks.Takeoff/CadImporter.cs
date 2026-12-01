@@ -8,7 +8,7 @@ namespace AormsWorks.Takeoff;
 
 /// <summary>
 /// Turns a bridge file into an import plan and applies it. Idempotent: rows carry
-/// source = "hcwcad:&lt;drawing_id&gt;" and source_ref = the CAD ref; a second import updates, never duplicates.
+/// source = "aorms-cad:&lt;drawing_id&gt;" and source_ref = the CAD ref; a second import updates, never duplicates.
 /// Never touches Lvl0, rows with another source, or derived (auto_*) rows.
 /// </summary>
 public static class CadImporter
@@ -37,7 +37,20 @@ public static class CadImporter
         [Electrical] = "SB", [ElectricalCircuits] = "EC",
     };
 
-    public static string SourceTag(string drawingId) => "hcwcad:" + drawingId;
+    /// <summary>Prefix of the <c>source</c> tag of an imported row; the drawing id follows it.</summary>
+    public const string SourcePrefix = "aorms-cad:";
+
+    public static string SourceTag(string drawingId) => SourcePrefix + drawingId;
+
+    /// <summary>The drawing id of a row's <c>source</c> tag, written with this prefix or the earlier one; null for a row not imported from a drawing.</summary>
+    public static string? DrawingIdOf(string? source) =>
+        source is null ? null
+        : source.StartsWith(SourcePrefix, StringComparison.Ordinal) ? source[SourcePrefix.Length..]
+        : source.StartsWith(BridgeFile.LegacySourcePrefix, StringComparison.Ordinal) ? source[BridgeFile.LegacySourcePrefix.Length..]
+        : null;
+
+    /// <summary>True when <paramref name="source"/> is <paramref name="tag"/> (a <see cref="SourceTag"/>) under either prefix.</summary>
+    static bool SameSource(string? source, string tag) => source == tag || (DrawingIdOf(source) is { } id && SourceTag(id) == tag);
 
     /// <summary>
     /// A wall's thickness. Given: used. Not given (a brick take-off wall from AORMS-Works drafting carries only its layer): <c>MEASURE-FULLBRICK</c> is a 230 mm wall,
@@ -68,8 +81,8 @@ public static class CadImporter
         // Another drawing's rows already present?
         foreach (var sheet in model.Sheets.Values)
             foreach (var r in sheet)
-                if (r.TryGetValue("source", out var s) && s.StartsWith("hcwcad:", StringComparison.Ordinal) && s != tag)
-                    plan.OtherDrawingId ??= s["hcwcad:".Length..];
+                if (r.TryGetValue("source", out var s) && DrawingIdOf(s) is { } other && !SameSource(s, tag))
+                    plan.OtherDrawingId ??= other;
 
         var levelMap = PlanLevels(file, model, plan);
         PlanProject(file, model, plan, options);
@@ -102,7 +115,7 @@ public static class CadImporter
             if (!seen.TryGetValue(section, out var set)) seen[section] = set = new(StringComparer.OrdinalIgnoreCase);
             set.Add(refId);
             var sheet = model.Sheet(section);
-            var existing = sheet.FirstOrDefault(r => Get(r, "source") == tag && Get(r, "source_ref") == refId);
+            var existing = sheet.FirstOrDefault(r => SameSource(Get(r, "source"), tag) && Get(r, "source_ref") == refId);
             var geo = GeometryKeys[section];
             if (existing is null)
             {
@@ -328,7 +341,7 @@ public static class CadImporter
         // rows we imported earlier that the drawing no longer has: report, never delete
         foreach (var (section, sheet) in model.Sheets)
             foreach (var row in sheet)
-                if (Get(row, "source") == tag && Get(row, "source_ref") is { Length: > 0 } sr
+                if (SameSource(Get(row, "source"), tag) && Get(row, "source_ref") is { Length: > 0 } sr
                     && !(seen.TryGetValue(section, out var set) && set.Contains(sr)))
                     plan.Items.Add(new PlanItem { Section = section, Action = PlanAction.NoLongerInDrawing, Ref = sr, Mark = Get(row, "mark"), Reason = "in AORMS-Works but no longer in the drawing; not deleted" });
 
@@ -366,8 +379,8 @@ public static class CadImporter
         {
             var elevation = ElevationOf(g.First().Row!);
             foreach (var other in model.Sheet(g.Key.Section)
-                         .Where(r => SameFloor(r, g.Key.Level, elevation) && Get(r, "source") is { Length: > 0 } s && s.StartsWith("hcwcad:", StringComparison.Ordinal) && s != tag)
-                         .Select(r => Get(r, "source")["hcwcad:".Length..]).Distinct())
+                         .Where(r => SameFloor(r, g.Key.Level, elevation) && DrawingIdOf(Get(r, "source")) is not null && !SameSource(Get(r, "source"), tag))
+                         .Select(r => DrawingIdOf(Get(r, "source"))!).Distinct())
             {
                 var floor = levelNames.TryGetValue(g.Key.Level, out var n) && n.Length > 0 ? n : g.Key.Level;
                 if (seen.Add($"{other}|{floor}"))

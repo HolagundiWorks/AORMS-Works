@@ -5,8 +5,8 @@
 //! DIMALTU/DIMALTZ/DIMALTRND).
 
 use aorms_drawing::{DimKind, DimStyle, Dimension};
-use aorms_text::{MTextParams, TextFont};
 use aorms_geometry::{Arc, Vec2, ccw_sweep};
+use aorms_text::{MTextParams, TextFont};
 
 use crate::units::{NumFormat, format_angle, format_decimal, format_linear};
 
@@ -618,7 +618,8 @@ pub fn dimension_geometry_with(d: &Dimension, st: &DimStyle, dimscale: f64, font
             let r = vertex.dist(arc_pt).max(1e-9);
             let s = vertex.angle_to(a1);
             let e = vertex.angle_to(a2);
-            let arc = if aorms_geometry::angle_in_sweep(vertex.angle_to(arc_pt), s, e) { Arc::new(vertex, r, s, e) } else { Arc::new(vertex, r, e, s) };
+            let arc =
+                if aorms_geometry::angle_in_sweep(vertex.angle_to(arc_pt), s, e) { Arc::new(vertex, r, s, e) } else { Arc::new(vertex, r, e, s) };
             let sweep = ccw_sweep(arc.start, arc.end);
             let txt = format_angle(sweep, st.angular_unit, st.angular_decimals, st.zero_suppression & 12);
             // DIMPOST is a linear-dimension prefix/suffix; angles have their own format only.
@@ -632,7 +633,8 @@ pub fn dimension_geometry_with(d: &Dimension, st: &DimStyle, dimscale: f64, font
             // the arc location is outside the leg 1 → leg 2 sweep the arc runs from leg 2 to
             // leg 1, and each leg keeps its own extension line, DIMSE1/2 and DIMBLK1/2.
             let (start, finish) = ((sp, -(sp - vertex).perp().normalized()), (ep, (ep - vertex).perp().normalized()));
-            let ((p1, dir1), (p2, dir2)) = if aorms_geometry::angle_in_sweep(vertex.angle_to(arc_pt), s, e) { (start, finish) } else { (finish, start) };
+            let ((p1, dir1), (p2, dir2)) =
+                if aorms_geometry::angle_in_sweep(vertex.angle_to(arc_pt), s, e) { (start, finish) } else { (finish, start) };
             if !st.suppress_ext1 {
                 g.lines.extend(ext_line(vertex + (p1 - vertex).normalized() * vertex.dist(a1).min(r), p1, st, k));
             }

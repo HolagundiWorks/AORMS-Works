@@ -1,4 +1,4 @@
-//! Smart blocks: parametric block definitions (AORMS-Works drafting's own format, `osas-smartblocks` v1).
+//! Smart blocks: parametric block definitions (AORMS-Works drafting's own format, `aorms-smartblocks` v1).
 //!
 //! A definition names its parameters (number, range, whole number or a list of choices), derived
 //! values (`vars`, formulas of the parameters) and the geometry as items whose coordinates are
@@ -10,7 +10,7 @@
 //!   program) and the definitions stored in the drawing.
 //! * `smartblock.insert` evaluates a definition with the given parameters into an ordinary block
 //!   named `SB_<ID>_<hash>` and inserts it. The same parameters reuse the same block. The block's
-//!   description keeps `{osas-smartblock, id, params}`, so the reference stays editable after a DXF
+//!   description keeps `{aorms-smartblock, id, params}`, so the reference stays editable after a DXF
 //!   round trip and in other programs it is a plain block.
 //! * `smartblock.get` reads the definition and current parameters of a reference.
 //! * `smartblock.edit` changes parameters of references: each one is pointed at the block for its
@@ -43,8 +43,8 @@ use super::helpers::{circle, line, lwpoly, v3};
 use super::*;
 use crate::{EngineError, Result, Session};
 
-const FORMAT: &str = "osas-smartblocks";
-const TAG: &str = "osas-smartblock";
+const FORMAT: &str = "aorms-smartblocks";
+const TAG: &str = "aorms-smartblock";
 const DEFS_KEY: &str = "smartBlockDefs";
 const MAX_DEF_BYTES: usize = 64 * 1024;
 const MAX_PARAMS: usize = 48;
@@ -124,7 +124,7 @@ pub fn specs() -> Vec<CommandSpec> {
             .noundo(),
         CommandSpec::new("smartblock.insert", "Parametric Block...", run_insert)
             .alias(&["sbinsert", "smartblock"])
-            .params("{id | definition: {…osas-smartblocks block…}, at: [x,y], params?: {name: value} | \"name=value, …\", rotation? (degrees), scale? (default 1; geometry is millimetres, scaled to the drawing units), layer?} → {handle, block, params}"),
+            .params("{id | definition: {…aorms-smartblocks block…}, at: [x,y], params?: {name: value} | \"name=value, …\", rotation? (degrees), scale? (default 1; geometry is millimetres, scaled to the drawing units), layer?} → {handle, block, params}"),
         CommandSpec::new("smartblock.get", "Parametric Block Parameters", run_get)
             .params("{handle?} (else the first selected smart block) → {handle, id, title, block, params: {name: value}, spec: [...]}")
             .noundo(),
@@ -515,7 +515,7 @@ fn library() -> std::result::Result<&'static [Arc<Def>], String> {
         let mut out = Vec::new();
         for (name, text) in LIBRARY {
             let f: LibraryFile = serde_json::from_str(text).map_err(|e| format!("smart block library `{name}`: {e}"))?;
-            if f.format != FORMAT || f.version != 1 {
+            if (f.format != FORMAT && f.format != aorms_project_file::legacy::LEGACY_SMARTBLOCKS_FORMAT) || f.version != 1 {
                 return Err(format!("smart block library `{name}`: not {FORMAT} version 1"));
             }
             for mut d in f.blocks {
@@ -1160,7 +1160,7 @@ fn load_linetype(d: &mut aorms_drawing::Drawing, name: &str) -> Option<String> {
 /// What a block's description says about the smart block it was made from.
 fn smart_of(b: &Block) -> Option<(String, Map<String, Value>)> {
     let v: Value = serde_json::from_str(&b.description).ok()?;
-    v.get(TAG)?;
+    v.get(TAG).or_else(|| v.get(aorms_project_file::legacy::LEGACY_SMARTBLOCK_TAG))?;
     Some((v.get("id")?.as_str()?.to_string(), v.get("params")?.as_object()?.clone()))
 }
 

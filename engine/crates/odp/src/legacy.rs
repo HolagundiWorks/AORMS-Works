@@ -1,7 +1,7 @@
 //! The project file's extension and the import of a project file from before the .acly format (AORMS-Works `docs/ACLY-PROJECT-FILE.md`).
 //!
-//! A project file is `<name>.acly`. Only the extension changed: the contents (tables, `meta.format`, version, revision log) are those of the
-//! `.osp` files written before. An `.osp` is never opened as a project; [`import_legacy`] writes a checked `.acly` copy beside it and leaves the
+//! A project file is `<name>.acly`. The contents (tables, version, revision log) are those of the files written before; only the extension and
+//! the `meta.format` value changed, and the earlier format values are still read ([`is_project_format`]). An `.osp` is never opened as a project; [`import_legacy`] writes a checked `.acly` copy beside it and leaves the
 //! `.osp` untouched (read as immutable when it has no write-ahead log, so SQLite leaves no files beside it).
 
 use std::collections::BTreeMap;
@@ -18,6 +18,33 @@ pub const LEGACY_EXTENSION: &str = "osp";
 
 // Values written by earlier releases that are still read (owner answer D-3, 2026-12-01; listed in AORMS-Hub `docs/LEGACY-NAMES.md`).
 // They are only read or recognised, never written.
+
+/// `meta.format` values of project files written before the `acly` format value.
+pub const LEGACY_FORMATS: [&str; 2] = ["osp", "osas-project"];
+/// Prefix of the suite environment variables before the rename; read when the `AORMS_` variable is not set.
+pub const LEGACY_ENV_PREFIX: &str = "OSTUDIO_";
+
+/// True for the project file's `meta.format`, current or earlier.
+pub fn is_project_format(format: Option<&str>) -> bool {
+    format.is_some_and(|f| f == FORMAT || LEGACY_FORMATS.contains(&f))
+}
+
+/// The suite environment variable `AORMS_<name>`, or the earlier `OSTUDIO_<name>` when that is unset or empty.
+pub fn suite_env(name: &str) -> Option<std::ffi::OsString> {
+    suite_env_from(name, |k| std::env::var_os(k))
+}
+
+/// [`suite_env`] over any lookup (the tests pass a map).
+pub fn suite_env_from(name: &str, get: impl Fn(&str) -> Option<std::ffi::OsString>) -> Option<std::ffi::OsString> {
+    [format!("AORMS_{name}"), format!("{LEGACY_ENV_PREFIX}{name}")].into_iter().find_map(|k| get(&k).filter(|v| !v.is_empty()))
+}
+
+/// `format` of smart-block library files written before the rename.
+pub const LEGACY_SMARTBLOCKS_FORMAT: &str = "osas-smartblocks";
+/// Key that marks a smart-block reference in a block description, in drawings saved before the rename.
+pub const LEGACY_SMARTBLOCK_TAG: &str = "osas-smartblock";
+/// `format` of company packs exported before the rename.
+pub const LEGACY_COMPANY_PACK_FORMAT: &str = "osas-company-pack";
 
 /// `rev.app` / `last_app` of a revision written by the earlier estimating program.
 pub const LEGACY_APP_ESTIMATE: &str = "mynaops";
@@ -129,7 +156,7 @@ pub fn import_legacy(legacy: &Path) -> Result<PathBuf> {
         let (project_id, before) = {
             let src = open_source(legacy).map_err(|_| Error::NotAProject(format!("{name} is not a SQLite file")))?;
             let format = meta(&src, "format");
-            if !matches!(format.as_deref(), Some(FORMAT) | Some("osas-project")) {
+            if !is_project_format(format.as_deref()) {
                 return Err(Error::NotAProject(format!("{name}: its format is {format:?}")));
             }
             let version: i64 = meta(&src, "version").and_then(|v| v.parse().ok()).unwrap_or(0);
@@ -169,11 +196,31 @@ mod tests {
     use super::*;
     use crate::Odp;
 
+    #[test]
+    fn new_files_write_acly_and_earlier_format_values_are_read() {
+        assert_eq!(FORMAT, "acly");
+        assert!(is_project_format(Some(FORMAT)));
+        assert!(LEGACY_FORMATS.iter().all(|f| is_project_format(Some(f))));
+        assert!(!is_project_format(Some("something-else")));
+        assert!(!is_project_format(None));
+    }
+
+    #[test]
+    fn a_suite_variable_falls_back_to_the_earlier_name_and_the_new_name_wins() {
+        let env = |pairs: &'static [(&'static str, &'static str)]| move |k: &str| pairs.iter().find(|(n, _)| *n == k).map(|(_, v)| (*v).into());
+        let earlier: &'static str = "OSTUDIO_COMPANY";
+        assert!(earlier.starts_with(LEGACY_ENV_PREFIX));
+        assert_eq!(suite_env_from("COMPANY", env(&[])), None);
+        assert_eq!(suite_env_from("COMPANY", env(&[("OSTUDIO_COMPANY", "old")])), Some("old".into()));
+        assert_eq!(suite_env_from("COMPANY", env(&[("AORMS_COMPANY", ""), ("OSTUDIO_COMPANY", "old")])), Some("old".into()));
+        assert_eq!(suite_env_from("COMPANY", env(&[("AORMS_COMPANY", "new"), ("OSTUDIO_COMPANY", "old")])), Some("new".into()));
+    }
+
     fn sha(path: &Path) -> String {
         crate::sha256_hex(&std::fs::read(path).unwrap())
     }
 
-    /// An `.osp` written the way both programs wrote project files before the .acly format, with the log folded in: its path, project ID and revision.
+    /// A project file with the earlier extension, written the way both programs wrote project files before the .acly format, with the log folded in: its path, project ID and revision.
     fn legacy_with_meta(dir: &Path, name: &str) -> (PathBuf, String, i64) {
         let path = dir.join(name);
         let mut odp = Odp::create(&path, "House").unwrap();

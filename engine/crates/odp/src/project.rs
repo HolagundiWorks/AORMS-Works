@@ -1,4 +1,4 @@
-//! The `.acly` project file (format `osp`, version 1): one SQLite file that holds everything about a project, so the same file opens
+//! The `.acly` project file (format `acly`, version 1): one SQLite file that holds everything about a project, so the same file opens
 //! as a drawing in AORMS-Works drafting, as a take-off and a project in AORMS-Works, and in a viewer on another device. Spec: `docs/ODP-PROJECT-FILE-AND-SYNC.md`
 //! (AORMS repository).
 //!
@@ -22,7 +22,7 @@ pub use sync::{Peek, Probe, SYNC_APP, TakeoffStamp, drawing_sha, probe};
 pub use import::PDF_CHUNK;
 
 /// `meta.format`.
-pub const FORMAT: &str = "osp";
+pub const FORMAT: &str = "acly";
 /// The schema version this crate writes and reads.
 pub const VERSION: i64 = 1;
 
@@ -296,7 +296,7 @@ impl Odp {
         Self::tune(&conn).map_err(|_| Error::NotAProject("it is not a SQLite file".into()))?;
         let odp = Odp { conn };
         let format = odp.meta_value("format").map_err(|_| Error::NotAProject("it has no meta table".into()))?;
-        if !matches!(format.as_deref(), Some(FORMAT) | Some("osas-project")) {
+        if !crate::legacy::is_project_format(format.as_deref()) {
             return Err(Error::NotAProject(format!("its format is {format:?}")));
         }
         let version: i64 = odp.meta_value("version")?.and_then(|v| v.parse().ok()).unwrap_or(0);

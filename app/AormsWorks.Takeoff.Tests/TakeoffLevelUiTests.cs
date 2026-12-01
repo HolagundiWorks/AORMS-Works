@@ -48,8 +48,8 @@ public class TakeoffLevelUiTests
     [Fact]
     public void A_header_without_level_status_lists_with_none()
     {
-        var recs = new List<TakeoffRecord> { new(OspTakeoff.HeaderId(7), 0, 0, 0, 0, new JsonObject { ["format"] = OspTakeoff.HeaderFormatWire, ["version"] = 1, ["units"] = "mm", ["source"] = new JsonObject { ["drawing_id"] = "d" } }.ToJsonString()) };
-        Assert.Null(Assert.Single(OspTakeoff.ListDrawings(recs)).LevelStatus);
+        var recs = new List<TakeoffRecord> { new(AclyTakeoff.HeaderId(7), 0, 0, 0, 0, new JsonObject { ["format"] = AclyTakeoff.HeaderFormatWire, ["version"] = 1, ["units"] = "mm", ["source"] = new JsonObject { ["drawing_id"] = "d" } }.ToJsonString()) };
+        Assert.Null(Assert.Single(AclyTakeoff.ListDrawings(recs)).LevelStatus);
     }
 
     [Fact]
@@ -57,13 +57,13 @@ public class TakeoffLevelUiTests
     {
         var header = new JsonObject
         {
-            ["format"] = OspTakeoff.HeaderFormatWire, ["version"] = 1, ["units"] = "mm", ["source"] = new JsonObject { ["drawing_id"] = "d" },
+            ["format"] = AclyTakeoff.HeaderFormatWire, ["version"] = 1, ["units"] = "mm", ["source"] = new JsonObject { ["drawing_id"] = "d" },
             ["level_status"] = Status(
                 new { id = 1, name = "Ground", recorded = true, rows = 12, stale = false, fingerprint = "00ab" },
                 new { id = 2, name = "First", recorded = true, rows = 4, stale = true },
                 new { id = 3, name = "Roof", recorded = false, rows = 0, stale = false }),
         };
-        var d = Assert.Single(OspTakeoff.ListDrawings(new[] { new TakeoffRecord(OspTakeoff.HeaderId(7), 0, 0, 0, 0, header.ToJsonString()) }));
+        var d = Assert.Single(AclyTakeoff.ListDrawings(new[] { new TakeoffRecord(AclyTakeoff.HeaderId(7), 0, 0, 0, 0, header.ToJsonString()) }));
         var st = d.LevelStatus!;
         Assert.Equal(("all", "2026-11-15T10:00:00Z"), (st.Mode, st.RecordedAt));
         Assert.Equal(new[] { true, true, false }, st.Levels.Select(l => l.Recorded));
@@ -85,16 +85,16 @@ public class TakeoffLevelUiTests
                      new JsonObject { ["levels"] = new JsonArray(new JsonObject { ["name"] = "A", ["id"] = 1e30, ["rows"] = 1e30 }) },
                  })
         {
-            var st = OspTakeoff.ParseLevelStatus(bad);
+            var st = AclyTakeoff.ParseLevelStatus(bad);
             if (st is null) continue;
             Assert.All(st.Levels, l => { Assert.True(l.Rows >= 0); Assert.True(l.Id is null or >= 0); Assert.False(l.Recorded && l.Name.Length == 0); });
         }
-        var weird = OspTakeoff.ParseLevelStatus(new JsonObject { ["levels"] = new JsonArray(new JsonObject { ["name"] = "A", ["id"] = -1, ["rows"] = "many", ["recorded"] = "yes", ["stale"] = 1 }) })!;
+        var weird = AclyTakeoff.ParseLevelStatus(new JsonObject { ["levels"] = new JsonArray(new JsonObject { ["name"] = "A", ["id"] = -1, ["rows"] = "many", ["recorded"] = "yes", ["stale"] = 1 }) })!;
         var a = Assert.Single(weird.Levels);
         Assert.Equal((null, 0, false, false), (a.Id, a.Rows, a.Recorded, a.Stale));
         // more entries than any drawing has are cut, not trusted
         var many = new JsonArray(Enumerable.Range(0, 1000).Select(i => (JsonNode?)new JsonObject { ["name"] = "L" + i, ["recorded"] = true }).ToArray());
-        Assert.Equal(256, OspTakeoff.ParseLevelStatus(new JsonObject { ["levels"] = many })!.Levels.Count);
+        Assert.Equal(256, AclyTakeoff.ParseLevelStatus(new JsonObject { ["levels"] = many })!.Levels.Count);
     }
 
     // ---- the per-level summary ----
@@ -103,7 +103,7 @@ public class TakeoffLevelUiTests
     public void Summary_lines_carry_quantities_status_and_the_works_level()
     {
         var file = BridgeFile.Parse(TwoStoreys().ToJsonString());
-        var status = OspTakeoff.ParseLevelStatus(Status(
+        var status = AclyTakeoff.ParseLevelStatus(Status(
             new { id = 1, name = "Ground", recorded = true, rows = 20, stale = false },
             new { id = 2, name = "First", recorded = true, rows = 3, stale = true }));
         var works = TakeoffLevels.WorksLevels(file, NewModel(("Lvl1", "Ground")));
@@ -122,9 +122,9 @@ public class TakeoffLevelUiTests
     public void A_level_the_recording_left_out_is_labelled()
     {
         var file = BridgeFile.Parse(TwoStoreys().ToJsonString());
-        var only = OspTakeoff.ParseLevelStatus(Status(new { id = 1, name = "Ground", recorded = true, rows = 20, stale = false }));
+        var only = AclyTakeoff.ParseLevelStatus(Status(new { id = 1, name = "Ground", recorded = true, rows = 20, stale = false }));
         Assert.Equal("not in the recording", TakeoffLevels.Lines(file, only)[1].Status);
-        var notRec = OspTakeoff.ParseLevelStatus(Status(new { id = 1, name = "Ground", recorded = true, rows = 20, stale = false }, new { id = 2, name = "First", recorded = false, rows = 0, stale = false }));
+        var notRec = AclyTakeoff.ParseLevelStatus(Status(new { id = 1, name = "Ground", recorded = true, rows = 20, stale = false }, new { id = 2, name = "First", recorded = false, rows = 0, stale = false }));
         Assert.Equal("not recorded", TakeoffLevels.Lines(file, notRec)[1].Status);
     }
 

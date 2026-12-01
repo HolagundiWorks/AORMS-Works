@@ -266,9 +266,13 @@ fn entity(kind: &str, tags: &[Tag]) -> Option<(Common, EntityKind)> {
             let weights = t.all_f(41);
             let fit = t.pts(11);
             let tangent = |c: i32| t.f(c).map(|_| t.p(c).xy());
-            let fit_opts =
-                aorms_geometry::FitOptions { knots: Default::default(), start_tangent: tangent(12), end_tangent: tangent(13), tolerance: t.fd(44, 0.0) }
-                    .sanitized();
+            let fit_opts = aorms_geometry::FitOptions {
+                knots: Default::default(),
+                start_tangent: tangent(12),
+                end_tangent: tangent(13),
+                tolerance: t.fd(44, 0.0),
+            }
+            .sanitized();
             let closed = t.i(70).unwrap_or(0) & 1 != 0;
             let mut sp = Spline { degree, knots, control, weights, fit: fit.clone(), closed, fit_opts };
             if !sp.is_valid() && fit.len() >= 2 {

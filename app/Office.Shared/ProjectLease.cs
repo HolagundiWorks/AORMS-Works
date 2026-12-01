@@ -28,9 +28,9 @@ public sealed class ProjectLease : IDisposable
     public const string AppOps = "ops";
     public const string AppCad = "cad";
 
-    /// <summary>The leases folder. <c>OSTUDIO_LEASE_DIR</c> moves it (tests, and a stub standing in for AORMS-Works drafting).</summary>
+    /// <summary>The leases folder. <c>AORMS_LEASE_DIR</c> moves it (tests, and a stub standing in for AORMS-Works drafting).</summary>
     public static string Directory =>
-        Environment.GetEnvironmentVariable("OSTUDIO_LEASE_DIR") is { Length: > 0 } d ? d : SuiteWire.LocalPath("leases");
+        SuiteWire.Env("AORMS_LEASE_DIR") is { Length: > 0 } d ? d : SuiteWire.LocalPath("leases");
 
     /// <summary>First 16 hex digits of SHA-256 of the lower-case full path (UTF-8, backslash separators as <see cref="Path.GetFullPath(string)"/> gives them).</summary>
     public static string PathHash(string project)

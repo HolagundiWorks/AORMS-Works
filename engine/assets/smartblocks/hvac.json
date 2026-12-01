@@ -1,5 +1,5 @@
 {
-  "format": "osas-smartblocks",
+  "format": "aorms-smartblocks",
   "version": 1,
   "discipline": "hvac",
   "note": "Ducts, air terminals and room AC units in plan. Millimetres; sizes come from the HVAC design and the chosen product.",

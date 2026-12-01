@@ -5,8 +5,8 @@ use std::sync::Arc;
 
 use aorms_colour::{Color, Rgb};
 use aorms_drawing::*;
-use aorms_geometry::Vec3;
 use aorms_exchange::{read_dxf, write_dxf};
+use aorms_geometry::Vec3;
 
 fn text(x: f64, value: &str) -> Text {
     Text {

@@ -1,7 +1,7 @@
 # Build AORMS-Works to $OutDir (if needed) and run UIA e2e scripts.
 param(
   [string]$OutDir = "$env:TEMP\aorms-works",
-  [string]$Osp = (Resolve-Path "$PSScriptRoot\..\..\Office.Shared.Tests\Fixtures\small.acly").Path,
+  [string]$Project = (Resolve-Path "$PSScriptRoot\..\..\Office.Shared.Tests\Fixtures\small.acly").Path,
   [switch]$SkipBuild
 )
 $ErrorActionPreference = "Stop"
@@ -23,5 +23,5 @@ if (-not (Test-Path -LiteralPath $exe)) { throw "Missing $exe" }
 
 & "$PSScriptRoot\uia-smoke.ps1" -Exe $exe
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-& "$PSScriptRoot\uia-osp-takeoff.ps1" -Exe $exe -Osp $Osp
+& "$PSScriptRoot\uia-project-takeoff.ps1" -Exe $exe -Project $Project
 exit $LASTEXITCODE

@@ -42,6 +42,9 @@ public sealed class BridgeFile
     /// docs/LEGACY-NAMES.md). The take-off library references no other project, so the value lives here.</summary>
     public const string LegacyFormat = "hcw-aqc-bridge";
 
+    /// <summary>Prefix of the <c>source</c> tag on take-off rows imported before the rename; still read, never written (D-3).</summary>
+    public const string LegacySourcePrefix = "hcwcad:";
+
     public static BridgeFile Parse(string json)
     {
         JsonObject root;

@@ -1,8 +1,8 @@
 //! Midpoint, Quadrant, Perpendicular and Tangent snaps on elliptical arcs and splines (#332).
 
-use aorms_drawing::{EntityKind, Space};
 use aorms_cad::Session;
 use aorms_cad::snap::{self, mode};
+use aorms_drawing::{EntityKind, Space};
 use aorms_geometry::Vec2;
 
 fn last(s: &Session) -> EntityKind {

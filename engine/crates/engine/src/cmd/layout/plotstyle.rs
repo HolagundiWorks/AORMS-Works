@@ -33,8 +33,11 @@ fn named_styles(d: &Drawing) -> Vec<String> {
     let mut used: Vec<PlotStyleTable> =
         d.layouts.iter().filter_map(|l| aorms_drawing::plot_style_table(d, &l.page.plot_style_table)).filter(|t| !t.is_color_dependent()).collect();
     if used.is_empty() {
-        used =
-            aorms_drawing::plot_style_table_names(d).iter().filter_map(|n| aorms_drawing::plot_style_table(d, n)).filter(|t| !t.is_color_dependent()).collect();
+        used = aorms_drawing::plot_style_table_names(d)
+            .iter()
+            .filter_map(|n| aorms_drawing::plot_style_table(d, n))
+            .filter(|t| !t.is_color_dependent())
+            .collect();
     }
     let mut out: Vec<String> = Vec::new();
     for s in used.iter().flat_map(|t| t.styles.iter()) {
@@ -187,8 +190,11 @@ fn run_stylesmanager(s: &mut Session, p: &Value) -> Result<Value> {
     match action.as_str() {
         "list" => {
             let d = s.doc()?;
-            let tables: Vec<Value> =
-                aorms_drawing::plot_style_table_names(d).iter().filter_map(|n| aorms_drawing::plot_style_table(d, n)).map(|t| table_summary(d, &t)).collect();
+            let tables: Vec<Value> = aorms_drawing::plot_style_table_names(d)
+                .iter()
+                .filter_map(|n| aorms_drawing::plot_style_table(d, n))
+                .map(|t| table_summary(d, &t))
+                .collect();
             Ok(json!({ "tables": tables }))
         }
         "get" => {

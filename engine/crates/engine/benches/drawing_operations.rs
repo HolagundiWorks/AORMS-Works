@@ -10,10 +10,10 @@ mod synthetic;
 
 use std::time::{Duration, Instant};
 
-use aorms_drawing::Space;
 use aorms_cad::Session;
 use aorms_cad::geom::{Bounds2, Vec2};
 use aorms_cad::select;
+use aorms_drawing::Space;
 use criterion::{Criterion, criterion_group, criterion_main};
 use serde_json::{Value, json};
 

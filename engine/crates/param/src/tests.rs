@@ -108,7 +108,7 @@ fn a_wall_graph_evaluates_in_dependency_order_with_canonical_units() {
     let walls = ev.walls();
     assert_eq!(walls.len(), 1);
     assert_eq!(walls[0].instance_id, "w1");
-    assert_eq!(walls[0].component_type, "osas.wall");
+    assert_eq!(walls[0].component_type, "aorms.wall");
     assert_eq!(walls[0].schema_version, 1);
     let mut up = ev.nodes[&ids.measure].upstream.clone();
     up.sort();
@@ -421,10 +421,11 @@ fn hostile_graphs_never_panic() {
 
 #[test]
 fn the_wall_schema_is_versioned_and_lists_what_each_parameter_affects() {
-    let t = component_type("osas.wall", 1);
+    assert!(component_type(crate::schema::LEGACY_WALL_TYPE, 1).is_some(), "a graph saved before the rename still resolves");
+    let t = component_type("aorms.wall", 1);
     assert!(t.as_ref().is_some_and(|t| t.param("thickness").is_some_and(|p| p.affects.geometry)));
     assert!(t.as_ref().is_some_and(|t| t.param("finish").is_some_and(|p| !p.affects.geometry && p.affects.specification)));
-    assert!(component_type("osas.wall", 2).is_none());
+    assert!(component_type("aorms.wall", 2).is_none());
     let lib = library();
     assert!(lib.iter().all(|e| {
         let n = Node {

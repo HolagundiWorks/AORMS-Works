@@ -20,7 +20,7 @@ public sealed record OdpTakeoffRow(uint Slot, int Kind, uint N, string Json);
 public sealed record OdpDetail(string Id, string Drawing, string Handle, string Kind, string Block, string ParamsJson, string Layer, string Label);
 
 /// <summary>
-/// A project file, <c>.acly</c> (format <c>osp</c>, version 1): one SQLite file with the drawing, the take-off AORMS-Works drafting recorded, the AORMS-Works project,
+/// A project file, <c>.acly</c> (format <c>acly</c>, version 1): one SQLite file with the drawing, the take-off AORMS-Works drafting recorded, the AORMS-Works project,
 /// attachments and markups. This is the .NET side of <c>aorms-project-file</c> (AORMS-Works drafting's Rust crate); both read and write the same file. Every committed change raises
 /// <c>meta.revision</c> by one and leaves <c>change</c> rows (what sync sends). The file is in WAL mode: another program may have it open, one writes while
 /// the other reads, and a second writer waits up to five seconds.
@@ -72,7 +72,7 @@ CREATE INDEX IF NOT EXISTS change_revision ON change (revision);";
     /// <summary>True when the name ends in <c>.acly</c> (no file is touched).</summary>
     public static bool LooksLikeOdpPath(string? path) => !string.IsNullOrEmpty(path) && path.EndsWith(Extension, StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>True when the name ends in <c>.osp</c>, a project file from before the .acly format that is imported, not opened (no file is touched).</summary>
+    /// <summary>True when the name ends in the earlier extension (<see cref="LegacyExtension"/>), a project file from before the .acly format that is imported, not opened (no file is touched).</summary>
     public static bool LooksLikeLegacyPath(string? path) => !string.IsNullOrEmpty(path) && path.EndsWith(LegacyExtension, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>True when the file starts like SQLite (cheap check before <see cref="Open"/>).</summary>

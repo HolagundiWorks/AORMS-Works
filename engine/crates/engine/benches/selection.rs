@@ -10,9 +10,9 @@ mod synthetic;
 
 use std::hint::black_box;
 
-use aorms_drawing::Space;
 use aorms_cad::geom::{Bounds2, Vec2};
 use aorms_cad::{select, snap};
+use aorms_drawing::Space;
 use criterion::{BatchSize, Criterion, criterion_group, criterion_main};
 
 fn sizes() -> Vec<usize> {

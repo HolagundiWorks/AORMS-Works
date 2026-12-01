@@ -3,12 +3,12 @@
 //!
 //! These are screen-space strokes in world coordinates, packed with the same mesh as the drawing.
 
-use aorms_colour::Rgb;
 use aorms_cad::Session;
 use aorms_cad::doc::{Entity, Handle};
 use aorms_cad::grips;
 use aorms_cad::snap::tracking::{Acquired, PathShape, Track};
 use aorms_cad::snap::{self, SnapHit};
+use aorms_colour::Rgb;
 use aorms_geometry::Vec2;
 use aorms_render::mesh::{self, MeshData};
 use aorms_render::{DPrim, DisplayList, Kind};

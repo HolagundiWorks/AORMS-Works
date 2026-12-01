@@ -343,7 +343,11 @@ pub fn load(root: &Path, id: &str) -> Result<(Manifest, Drawing), String> {
     let dir = folder(root, id)?;
     let manifest = read_manifest(&dir).ok_or_else(|| "recovery: the snapshot cannot be read".to_string())?;
     if manifest.native_format != aorms_exchange::native::FORMAT_VERSION {
-        return Err(format!("recovery: the snapshot is format {} (this program reads {})", manifest.native_format, aorms_exchange::native::FORMAT_VERSION));
+        return Err(format!(
+            "recovery: the snapshot is format {} (this program reads {})",
+            manifest.native_format,
+            aorms_exchange::native::FORMAT_VERSION
+        ));
     }
     let mut files: HashMap<&str, std::fs::File> = HashMap::new();
     let mut parts: Vec<Vec<u8>> = Vec::with_capacity(manifest.parts.len());
@@ -379,8 +383,8 @@ pub fn discard(root: &Path, id: &str) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use aorms_drawing::{Entity, EntityKind, Handle, Line};
-    use aorms_geometry::Vec3;
     use aorms_exchange::native::Encoder;
+    use aorms_geometry::Vec3;
 
     use super::*;
 

@@ -1,5 +1,5 @@
 //! Drawing version history, kept in the project file (`.acly`) or, for a drawing that is not one, in a sidecar `<drawing>.history.acly`
-//! (a sidecar made before the .acly format, `<drawing>.history.osp`, keeps being used, so no history is lost).
+//! (a sidecar made before the .acly format, with the earlier extension, keeps being used, so no history is lost).
 //!
 //! Opaque payloads only: the engine supplies entity / definition / layout JSON bytes.
 //! Ids use kinds `0x40`–`0x45` so they never clash with take-off kinds 1–9.
@@ -689,7 +689,7 @@ fn decode_member_ids(payload: &[u8]) -> Vec<u64> {
 }
 
 /// Where the history of a drawing is kept: in the project file itself, else beside the drawing as `<drawing>.history.acly`, or in the
-/// `<drawing>.history.osp` an earlier version made when that one exists and the new one does not.
+/// The `<drawing>.history` sidecar with the earlier extension an earlier version made when that one exists and the new one does not.
 pub fn sidecar_path(drawing_path: &Path) -> PathBuf {
     if drawing_path.extension().is_some_and(|e| e.eq_ignore_ascii_case("acly")) {
         return drawing_path.to_path_buf();
@@ -700,7 +700,7 @@ pub fn sidecar_path(drawing_path: &Path) -> PathBuf {
         PathBuf::from(s)
     };
     let current = with(".history.acly");
-    let earlier = with(".history.osp");
+    let earlier = with(&format!(".history.{}", crate::legacy::LEGACY_EXTENSION));
     if !current.exists() && earlier.exists() { earlier } else { current }
 }
 
@@ -874,7 +874,7 @@ mod tests {
     fn a_sidecar_from_before_acly_keeps_being_used_until_a_new_one_exists() {
         let dir = tempfile::tempdir().unwrap();
         let drawing = dir.path().join("house.dxf");
-        let earlier = dir.path().join("house.dxf.history.osp");
+        let earlier = dir.path().join(format!("house.dxf.history.{}", crate::legacy::LEGACY_EXTENSION));
         let current = dir.path().join("house.dxf.history.acly");
         assert_eq!(sidecar_path(&drawing), current, "no sidecar yet: the new name");
         std::fs::write(&earlier, b"").unwrap();

@@ -269,7 +269,7 @@ public sealed class TakeoffPage : Page
         try
         {
             _list = await OdpTakeoffService.ListDrawingsAsync(src);
-            _stale = src is TakeoffSource.Project { Path: var osp } ? await Task.Run(() => StaleSlots(osp)) : new();
+            _stale = src is TakeoffSource.Project { Path: var projectPath } ? await Task.Run(() => StaleSlots(projectPath)) : new();
             var newly = _seenList
                 ? _list.Where(d => d.IsComplete && !_complete.Contains(d.Slot)).Select(d => d.DisplayName).ToList()
                 : new List<string>();

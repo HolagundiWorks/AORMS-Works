@@ -20,10 +20,10 @@ public sealed class StartupRequestTests : IDisposable
     [Fact]
     public void A_project_path_opens_and_a_drawing_is_offered_for_import()
     {
-        var osp = Touch("House.acly");
+        var project = Touch("House.acly");
         var dxf = Touch("plan.DXF");
-        Assert.Equal(new StartupRequest(StartupKind.OpenProject, osp), StartupRequest.Parse(new[] { osp }));
-        Assert.Equal(new StartupRequest(StartupKind.OpenProject, osp), StartupRequest.Parse(new[] { "\"" + osp + "\"" }));
+        Assert.Equal(new StartupRequest(StartupKind.OpenProject, project), StartupRequest.Parse(new[] { project }));
+        Assert.Equal(new StartupRequest(StartupKind.OpenProject, project), StartupRequest.Parse(new[] { "\"" + project + "\"" }));
         Assert.Equal(new StartupRequest(StartupKind.ImportPick, dxf), StartupRequest.Parse(new[] { "--import-pick", dxf }));
         Assert.Equal(StartupRequest.None, StartupRequest.Parse(Array.Empty<string>()));
         Assert.Equal(StartupRequest.None, StartupRequest.Parse(null));
@@ -33,10 +33,10 @@ public sealed class StartupRequestTests : IDisposable
     public void Other_files_missing_files_and_wrong_kinds_are_not_requests()
     {
         var txt = Touch("notes.txt");
-        var osp = Touch("A.acly");
+        var project = Touch("A.acly");
         Assert.Equal(StartupRequest.None, StartupRequest.Parse(new[] { txt }));
         Assert.Equal(StartupRequest.None, StartupRequest.Parse(new[] { Path.Combine(_dir, "missing.acly") }));
-        Assert.Equal(StartupRequest.None, StartupRequest.Parse(new[] { "--import-pick", osp }));           // a project is never import-picked
+        Assert.Equal(StartupRequest.None, StartupRequest.Parse(new[] { "--import-pick", project }));           // a project is never import-picked
         Assert.Null(StartupRequest.Make(StartupKind.OpenProject, Touch("B.dxf")));                         // a drawing is never opened as a project
         Assert.Equal(StartupRequest.None, StartupRequest.Parse(new[] { "--ai-host" }));
     }
@@ -56,13 +56,13 @@ public sealed class StartupRequestTests : IDisposable
     [Fact]
     public async Task A_second_start_forwards_its_request_to_the_running_works()
     {
-        var osp = Touch("House.acly");
+        var project = Touch("House.acly");
         var dwg = Touch("plan.dwg");
         var got = new List<StartupRequest>();
         var name = "AORMS-Works.test." + Guid.NewGuid().ToString("N");
         using var server = new OpsInstance(r => { lock (got) got.Add(r); return true; }, name);
         server.Start();
-        Assert.True(OpsInstance.TryForward(new StartupRequest(StartupKind.OpenProject, osp), TimeSpan.FromSeconds(5), name));
+        Assert.True(OpsInstance.TryForward(new StartupRequest(StartupKind.OpenProject, project), TimeSpan.FromSeconds(5), name));
         Assert.True(OpsInstance.TryForward(new StartupRequest(StartupKind.ImportPick, dwg), TimeSpan.FromSeconds(5), name));
         Assert.True(OpsInstance.TryForward(StartupRequest.None, TimeSpan.FromSeconds(5), name));
         await Task.Delay(50);
@@ -72,8 +72,8 @@ public sealed class StartupRequestTests : IDisposable
     [Fact]
     public void Nobody_running_means_no_forward()
     {
-        var osp = Touch("House.acly");
-        Assert.False(OpsInstance.TryForward(new StartupRequest(StartupKind.OpenProject, osp), TimeSpan.FromMilliseconds(200), "AORMS-Works.test.none." + Guid.NewGuid().ToString("N")));
+        var project = Touch("House.acly");
+        Assert.False(OpsInstance.TryForward(new StartupRequest(StartupKind.OpenProject, project), TimeSpan.FromMilliseconds(200), "AORMS-Works.test.none." + Guid.NewGuid().ToString("N")));
     }
 
     [Theory]
@@ -98,9 +98,9 @@ public sealed class StartupRequestTests : IDisposable
     [Fact]
     public void A_handler_that_cannot_take_the_request_makes_the_reply_not_ok()
     {
-        var osp = Touch("House.acly");
+        var project = Touch("House.acly");
         using var server = new OpsInstance(_ => false, "AORMS-Works.test.busy");
-        Assert.Contains("\"ok\":false", server.Handle("{\"cmd\":\"open\",\"path\":" + System.Text.Json.JsonSerializer.Serialize(osp) + "}"));
+        Assert.Contains("\"ok\":false", server.Handle("{\"cmd\":\"open\",\"path\":" + System.Text.Json.JsonSerializer.Serialize(project) + "}"));
     }
 
     [Fact]

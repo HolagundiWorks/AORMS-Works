@@ -76,7 +76,15 @@ public class CadExporterTests
     public void Reuses_the_drawing_id_of_the_last_import()
     {
         var m = Model();
-        m.Sheet("masonry").Add(new Dictionary<string, string> { ["source"] = "hcwcad:0b7d9c34", ["source_ref"] = "W1" });
+        m.Sheet("masonry").Add(new Dictionary<string, string> { ["source"] = CadImporter.SourceTag("0b7d9c34"), ["source_ref"] = "W1" });
+        Assert.Equal("0b7d9c34", (string)Export(m)["source"]!["drawing_id"]!);
+    }
+
+    [Fact]
+    public void Reuses_the_drawing_id_of_an_import_tagged_with_the_earlier_prefix()
+    {
+        var m = Model();
+        m.Sheet("masonry").Add(new Dictionary<string, string> { ["source"] = BridgeFile.LegacySourcePrefix + "0b7d9c34", ["source_ref"] = "W1" });
         Assert.Equal("0b7d9c34", (string)Export(m)["source"]!["drawing_id"]!);
     }
 

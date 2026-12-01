@@ -1,7 +1,7 @@
 //! Active Drawing Space: saved layer-state configurations (docs/ACTIVE_DRAWING_SPACE.md).
 
-use aorms_drawing::Drawing;
 use aorms_cad::Session;
+use aorms_drawing::Drawing;
 use serde_json::{Value, json};
 
 fn session() -> Session {

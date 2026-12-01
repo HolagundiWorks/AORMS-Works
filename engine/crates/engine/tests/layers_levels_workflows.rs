@@ -1,8 +1,8 @@
 //! Take-off layers and marks, layer mapping and level assignment working together: the marks and
 //! the geometry survive a mapping, a move to another level and a save and reopen.
 
-use aorms_drawing::TakeoffKind;
 use aorms_cad::Session;
+use aorms_drawing::TakeoffKind;
 use serde_json::{Value, json};
 
 fn install_io() {

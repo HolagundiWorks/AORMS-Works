@@ -2,8 +2,8 @@
 //! is reached: handles given explicitly, the current selection, or a layer change. The engine
 //! enforces this (`crates/engine/src/protect.rs`); the interface only shows it.
 
-use aorms_drawing::{Drawing, EntityKind};
 use aorms_cad::Session;
+use aorms_drawing::{Drawing, EntityKind};
 use serde_json::{Value, json};
 
 fn handle_of(d: &Drawing, f: impl Fn(&EntityKind) -> bool) -> String {

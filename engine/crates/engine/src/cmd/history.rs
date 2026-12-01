@@ -1,4 +1,4 @@
-//! Version history: milestones and automatic restore points in the project file (`.osp`), or beside a drawing that is not one in `<drawing>.history.osp`.
+//! Version history: milestones and automatic restore points in the project file (`.acly`), or beside a drawing that is not one in `<drawing>.history.acly`.
 //!
 //! Commands: `history.save`, `history.list`, `history.restore`, `history.rename`, `history.delete`, `history.prune`,
 //! `history.compare`, `history.preview`, `history.mirror`.

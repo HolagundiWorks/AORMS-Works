@@ -147,10 +147,10 @@ public sealed class RecentProjectsTests : OpsFirstTestBase
         var r = new RecentProjects(Path.Combine(Dir, "recent.json"));
         Assert.Empty(r.Read());
         for (var i = 0; i < 12; i++) r.Add(Path.Combine(Dir, $"p{i}.acly"));
-        r.Add(Path.Combine(Dir, "P5.OSP"));
+        r.Add(Path.Combine(Dir, "P5" + OdpFile.LegacyExtension.ToUpperInvariant()));
         var list = r.Read();
         Assert.Equal(RecentProjects.Max, list.Count);
-        Assert.Equal(Path.Combine(Dir, "P5.OSP"), list[0]);
+        Assert.Equal(Path.Combine(Dir, "P5" + OdpFile.LegacyExtension.ToUpperInvariant()), list[0]);
         Assert.Equal(1, list.Count(p => p.EndsWith("p5.acly", StringComparison.OrdinalIgnoreCase)));
         r.Remove(Path.Combine(Dir, "p11.acly"));
         Assert.DoesNotContain(r.Read(), p => p.EndsWith("p11.acly"));

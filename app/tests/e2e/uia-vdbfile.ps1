@@ -1,13 +1,13 @@
-# Deprecated: use uia-osp-takeoff.ps1 with a .acly project file.
+# Deprecated: use uia-project-takeoff.ps1 with a .acly project file.
 param(
   [string]$Exe,
   [string]$Vdb,
-  [string]$Osp
+  [string]$Project
 )
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
-$ospPath = if ($Osp) { $Osp } elseif ($Vdb) { $Vdb -replace '\.vdb$','.acly' } else { "" }
-if (-not $ospPath -or -not (Test-Path -LiteralPath $ospPath)) {
-  Write-Error "Pass -Osp path to a .acly file (legacy -Vdb is not supported). Example: uia-osp-takeoff.ps1 -Exe ... -Osp ...\small.acly"
+$projectPath = if ($Project) { $Project } elseif ($Vdb) { $Vdb -replace '\.vdb$','.acly' } else { "" }
+if (-not $projectPath -or -not (Test-Path -LiteralPath $projectPath)) {
+  Write-Error "Pass -Project path to a .acly file (legacy -Vdb is not supported). Example: uia-project-takeoff.ps1 -Exe ... -Project ...\small.acly"
   exit 2
 }
-& (Join-Path $here "uia-osp-takeoff.ps1") -Exe $Exe -Osp $ospPath
+& (Join-Path $here "uia-project-takeoff.ps1") -Exe $Exe -Project $projectPath

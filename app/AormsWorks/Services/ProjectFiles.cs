@@ -15,7 +15,7 @@ namespace AormsWorks.Services;
 public static class ProjectFiles
 {
     /// <summary>The project file: one SQLite file with the drawing, the take-off and the project (<see cref="OdpFile"/>).</summary>
-    public const string Extension = OdpFile.Extension;   // ".acly"; an ".osp" is imported, not opened (AORMS-Works docs/ACLY-PROJECT-FILE.md)
+    public const string Extension = OdpFile.Extension;   // ".acly"; a file with the earlier extension is imported, not opened (AORMS-Works docs/ACLY-PROJECT-FILE.md)
     public static bool IsOdp(string? path) =>
         !string.IsNullOrEmpty(path) && path.EndsWith(Extension, StringComparison.OrdinalIgnoreCase);
 
@@ -92,7 +92,7 @@ public static class ProjectFiles
         }
         store.FilePath = path;
         store.DocBase = opened.Base;
-        if (IsOdp(path)) store.Info.OspPath = path;
+        if (IsOdp(path)) store.Info.AclyPath = path;
         return true;
     }
 }

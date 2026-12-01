@@ -8,10 +8,10 @@ using Xunit.Abstractions;
 
 namespace AormsWorks.Takeoff.Tests;
 
-/// <summary>Headless CoreOp import plan for a DEMO take-off .acly (set <c>DEMO_OSP_PATH</c>).</summary>
+/// <summary>Headless CoreOp import plan for a DEMO take-off .acly (set <c>DEMO_ACLY_PATH</c>).</summary>
 public sealed class DemoDwgQuantityTests(ITestOutputHelper log)
 {
-    static List<TakeoffRecord> RecordsFromOsp(string path)
+    static List<TakeoffRecord> RecordsFromAcly(string path)
     {
         using var odp = OdpFile.Open(path);
         var list = new List<TakeoffRecord>();
@@ -26,25 +26,25 @@ public sealed class DemoDwgQuantityTests(ITestOutputHelper log)
     }
 
     [Fact]
-    public void Import_plan_from_demo_osp_when_path_set()
+    public void Import_plan_from_demo_project_when_path_set()
     {
-        var path = Environment.GetEnvironmentVariable("DEMO_OSP_PATH");
+        var path = Environment.GetEnvironmentVariable("DEMO_ACLY_PATH");
         if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
         {
-            log.WriteLine("Skip: DEMO_OSP_PATH not set or missing.");
+            log.WriteLine("Skip: DEMO_ACLY_PATH not set or missing.");
             return;
         }
 
-        var recs = RecordsFromOsp(path);
-        var drawings = OspTakeoff.ListDrawings(recs);
+        var recs = RecordsFromAcly(path);
+        var drawings = AclyTakeoff.ListDrawings(recs);
         Assert.NotEmpty(drawings);
         var d = drawings.First(x => x.IsComplete);
         log.WriteLine($"Drawing: {d.DisplayName} slot={d.Slot} rows={d.Rows}");
         foreach (var kv in d.Counts.OrderBy(k => k.Key))
-            if (kv.Key is not (OspTakeoff.KindHeader or OspTakeoff.KindAnnotatedChunk))
+            if (kv.Key is not (AclyTakeoff.KindHeader or AclyTakeoff.KindAnnotatedChunk))
                 log.WriteLine($"  kind {kv.Key}: {kv.Value}");
 
-        var read = OspTakeoff.Read(recs.Where(r => OspTakeoff.IsTakeoffRecord(r.Id)), d.Slot);
+        var read = AclyTakeoff.Read(recs.Where(r => AclyTakeoff.IsTakeoffRecord(r.Id)), d.Slot);
         var m = new ImportModel();
         m.Levels.Add(new LevelRec { Id = "Lvl0", Name = "Plinth", HeightMm = 3200, SlabThicknessMm = 150, BeamDepthMm = 450 });
         var plan = CadImporter.Plan(read.File, m);

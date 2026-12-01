@@ -7,7 +7,7 @@ use serde_json::json;
 fn spec_index_lists_and_searches() {
     let mut s = Session::new();
     let list = s.execute("spec.list", &json!({})).unwrap();
-    assert_eq!(list["format"], "osas-indian-spec-index");
+    assert_eq!(list["format"], "aorms-indian-spec-index");
     assert!(list["entries"].as_array().unwrap().len() >= 10, "{list}");
     let walls = s.execute("spec.list", &json!({ "applies": "wall" })).unwrap();
     assert!(walls["entries"].as_array().unwrap().iter().all(|e| e["applies"].as_array().unwrap().iter().any(|a| a == "wall")));

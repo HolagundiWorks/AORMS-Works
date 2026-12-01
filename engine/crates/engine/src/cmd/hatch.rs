@@ -324,7 +324,12 @@ fn hatch_pattern_preview(name: &str) -> Value {
     if name.eq_ignore_ascii_case("SOLID") {
         return json!({ "solid": true, "segments": [] });
     }
-    let square = [aorms_geometry::Vec2::new(0.0, 0.0), aorms_geometry::Vec2::new(1.0, 0.0), aorms_geometry::Vec2::new(1.0, 1.0), aorms_geometry::Vec2::new(0.0, 1.0)];
+    let square = [
+        aorms_geometry::Vec2::new(0.0, 0.0),
+        aorms_geometry::Vec2::new(1.0, 0.0),
+        aorms_geometry::Vec2::new(1.0, 1.0),
+        aorms_geometry::Vec2::new(0.0, 1.0),
+    ];
     let loop_verts: Vec<_> = square.iter().copied().map(aorms_geometry::PolyVertex::new).collect();
     let hatch = Hatch {
         pattern: name.into(),

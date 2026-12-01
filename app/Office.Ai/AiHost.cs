@@ -13,7 +13,7 @@ namespace Office.Ai;
 /// The running AI host, as <c>%LOCALAPPDATA%\AORMS-Hub\ai\host.json</c> (beside <c>auth.token</c>): which process serves the AI agent on loopback,
 /// on which port, and how it was started. AORMS-Works writes it when it starts serving (as its window, or headless with <c>--ai-host</c>) and removes it
 /// when it stops. AORMS-Works drafting reads <c>exe</c> to find AORMS-Works when nothing answers. The wire contract itself (port 8742, the token file, the
-/// <c>OSTUDIO_AI_*</c> variables) is unchanged; this file only adds information.
+/// <c>AORMS_AI_*</c> variables) is unchanged; this file only adds information.
 /// <code>{ "format": "aorms-ai-host", "version": 1, "port": 8742, "pid": 1234, "mode": "headless", "exe": "C:\\...\\AORMS-Works.exe", "started_utc": "2026-11-11T09:00:00Z" }</code>
 /// </summary>
 public sealed record AiHostRecord(int Port, int Pid, string Mode, string Exe, DateTime StartedUtc)
@@ -97,9 +97,9 @@ public static class AiHostIdle
     /// <summary>Process names of the apps that use the host: AORMS-Works drafting's shell and AORMS-Works (whose window may be a client of this host).</summary>
     public static readonly string[] ClientProcessNames = ["AORMS-Works"];
 
-    /// <summary>How long the host waits with no client and no request; <c>OSTUDIO_AI_IDLE_SECONDS</c> changes it (at least 10 s).</summary>
+    /// <summary>How long the host waits with no client and no request; <c>AORMS_AI_IDLE_SECONDS</c> changes it (at least 10 s).</summary>
     public static TimeSpan Idle =>
-        int.TryParse(Environment.GetEnvironmentVariable("OSTUDIO_AI_IDLE_SECONDS"), out var s) && s >= 10 ? TimeSpan.FromSeconds(s) : TimeSpan.FromMinutes(3);
+        int.TryParse(SuiteWire.Env("AORMS_AI_IDLE_SECONDS"), out var s) && s >= 10 ? TimeSpan.FromSeconds(s) : TimeSpan.FromMinutes(3);
 
     /// <summary>True when the host should end now.</summary>
     public static bool ShouldExit(DateTime nowUtc, DateTime startedUtc, DateTime lastRequestUtc, bool clientRunning, TimeSpan idle)
@@ -181,7 +181,7 @@ public static class HeadlessAiHost
         }
         using var stop = new EventWaitHandle(false, EventResetMode.ManualReset, StopEventName);
         Environment.SetEnvironmentVariable(SuiteWire.EnvAiRole, "host");
-        // The port clients use (8742 unless OSTUDIO_AI_PORT says otherwise).
+        // The port clients use (8742 unless AORMS_AI_PORT says otherwise).
         int port = RemoteLlm.Port;
         var listener = SuiteAiCoordinator.StartHostIfNeeded(port, mode: "headless");
         if (listener is null)

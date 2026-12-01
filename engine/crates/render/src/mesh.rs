@@ -1136,7 +1136,10 @@ mod tests {
     }
 
     fn line_prim(handle: u64, a: Vec2, b: Vec2) -> (crate::DPrim, [Vec2; 2]) {
-        (crate::DPrim { handle: aorms_drawing::Handle(handle), color: Rgb(0, 0, 0), aci7: false, lw: 0.0, kind: Kind::Polyline, start: 0, len: 2 }, [a, b])
+        (
+            crate::DPrim { handle: aorms_drawing::Handle(handle), color: Rgb(0, 0, 0), aci7: false, lw: 0.0, kind: Kind::Polyline, start: 0, len: 2 },
+            [a, b],
+        )
     }
 
     #[test]
@@ -1184,7 +1187,15 @@ mod tests {
             Vec2::new(1002.0, 1.0),
             Vec2::new(-1.0, 1.0),
         ]);
-        wipe.prims.push(crate::DPrim { handle: aorms_drawing::Handle(9), color: Rgb(0, 0, 0), aci7: false, lw: 0.0, kind: Kind::Mask, start: 0, len: 6 });
+        wipe.prims.push(crate::DPrim {
+            handle: aorms_drawing::Handle(9),
+            color: Rgb(0, 0, 0),
+            aci7: false,
+            lw: 0.0,
+            kind: Kind::Mask,
+            start: 0,
+            len: 6,
+        });
         assert!(wipeout_spans_tiles(&wipe, edge));
         assert!(!mesh_tiling_viable(&wipe, edge));
     }

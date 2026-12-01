@@ -19,12 +19,12 @@ public sealed class EstimateCsvException : Exception
 }
 
 /// <summary>
-/// The AORMS-Works CSV for AORMS-Hub (contract v1, <c>osas-estimate-csv/1</c>): meta, estimate, measured, takeoff and total rows in one RFC 4180 file.
+/// The AORMS-Works CSV for AORMS-Hub (contract v1, <c>aorms-estimate-csv/1</c>): meta, estimate, measured, takeoff and total rows in one RFC 4180 file.
 /// Pure: it takes the project's estimate lines, bills and the <c>.acly</c> take-off rows and returns the bytes; the page only picks a file.
 /// </summary>
 public static class EstimateCsvExport
 {
-    public const string Schema = "osas-estimate-csv/1";
+    public const string Schema = "aorms-estimate-csv/1";
 
     public static readonly string[] Header =
     {
@@ -154,20 +154,20 @@ public static class EstimateCsvExport
     }
 
     /// <summary>Reads the project file's meta and every take-off row (all drawings). Throws <see cref="EstimateCsvException"/> when there is no usable file.</summary>
-    public static (OdpMeta Meta, List<OdpTakeoffRow> Rows) ReadOsp(string? ospPath)
+    public static (OdpMeta Meta, List<OdpTakeoffRow> Rows) ReadAcly(string? path)
     {
-        if (string.IsNullOrWhiteSpace(ospPath) || !File.Exists(ospPath))
+        if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
             throw new EstimateCsvException("This project has no project file (.acly). Save the project as a .acly, then export again.");
         try
         {
-            using var osp = OdpFile.Open(ospPath);
+            using var file = OdpFile.Open(path);
             var rows = new List<OdpTakeoffRow>();
-            foreach (var h in osp.TakeoffHeaders()) rows.AddRange(osp.TakeoffRows(h.Slot));
-            return (osp.Meta(), rows);
+            foreach (var h in file.TakeoffHeaders()) rows.AddRange(file.TakeoffRows(h.Slot));
+            return (file.Meta(), rows);
         }
         catch (Exception e) when (e is InvalidDataException or IOException or Microsoft.Data.Sqlite.SqliteException)
         {
-            throw new EstimateCsvException($"{Path.GetFileName(ospPath)}: {e.Message}");
+            throw new EstimateCsvException($"{Path.GetFileName(path)}: {e.Message}");
         }
     }
 

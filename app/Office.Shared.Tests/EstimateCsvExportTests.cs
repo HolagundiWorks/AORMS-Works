@@ -142,10 +142,10 @@ public class EstimateCsvExportTests
     }
 
     [Fact]
-    public void Refuses_a_project_with_no_osp()
+    public void Refuses_a_project_with_no_project_file()
     {
-        Assert.Contains("no project file", Assert.Throws<EstimateCsvException>(() => EstimateCsvExport.ReadOsp(null)).Message);
-        Assert.Contains("no project file", Assert.Throws<EstimateCsvException>(() => EstimateCsvExport.ReadOsp(Path.Combine(Path.GetTempPath(), "nope-" + Guid.NewGuid() + ".acly"))).Message);
+        Assert.Contains("no project file", Assert.Throws<EstimateCsvException>(() => EstimateCsvExport.ReadAcly(null)).Message);
+        Assert.Contains("no project file", Assert.Throws<EstimateCsvException>(() => EstimateCsvExport.ReadAcly(Path.Combine(Path.GetTempPath(), "nope-" + Guid.NewGuid() + ".acly"))).Message);
     }
 
     [Fact]
@@ -169,13 +169,13 @@ public class EstimateCsvExportTests
     }
 
     [Fact]
-    public void Reads_meta_from_a_real_osp()
+    public void Reads_meta_from_a_real_project_file()
     {
         var path = Path.Combine(Path.GetTempPath(), "estimate-csv-" + Guid.NewGuid().ToString("N") + ".acly");
         try
         {
             using (OdpFile.Create(path, "Demo Villa")) { }
-            var (meta, rows) = EstimateCsvExport.ReadOsp(path);
+            var (meta, rows) = EstimateCsvExport.ReadAcly(path);
             Assert.False(string.IsNullOrEmpty(meta.ProjectId));
             Assert.Equal("Demo Villa", meta.Name);
             Assert.Empty(rows);

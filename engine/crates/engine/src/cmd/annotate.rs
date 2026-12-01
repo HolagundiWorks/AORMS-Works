@@ -479,8 +479,12 @@ fn run_leader(s: &mut Session, p: &Value) -> Result<Value> {
         return Err(bad("leader", "need 2+ points"));
     }
     let st = style(s);
-    let h =
-        s.add_entity(EntityKind::Leader(aorms_drawing::Leader { vertices: pts.iter().map(|q| v3(*q)).collect(), arrow: true, spline: false, style: st }))?;
+    let h = s.add_entity(EntityKind::Leader(aorms_drawing::Leader {
+        vertices: pts.iter().map(|q| v3(*q)).collect(),
+        arrow: true,
+        spline: false,
+        style: st,
+    }))?;
     let mut out = vec![h.hex()];
     if let (Some(t), Some(last)) = (str_param(p, "text"), pts.last()) {
         let th = s.doc()?.dim_style(&style(s)).map(|d| d.text_height).unwrap_or(0.18);
@@ -1129,10 +1133,9 @@ impl Interactive for AngularM {
                     s.echo("*Invalid selection*");
                     return Ok(Step::Continue);
                 };
-                let circle = s
-                    .doc()?
-                    .entity(h)
-                    .and_then(|e| if let EntityKind::Circle(c) = &e.kind { Some(aorms_geometry::Circle::new(c.center.xy(), c.radius)) } else { None });
+                let circle = s.doc()?.entity(h).and_then(|e| {
+                    if let EntityKind::Circle(c) = &e.kind { Some(aorms_geometry::Circle::new(c.center.xy(), c.radius)) } else { None }
+                });
                 if let Some(g) = circle.filter(|_| self.first.is_none()) {
                     // The center is the vertex and the pick the first endpoint; ask for the second.
                     self.vertex = true;

@@ -22,7 +22,7 @@ public sealed record TakeoffDrawing(
     public bool IsComplete => State == "complete";
     /// <summary>The drawing's name, or "drawing &lt;slot&gt;" when AORMS-Works drafting recorded an unsaved drawing that has no name.</summary>
     public string DisplayName => string.IsNullOrWhiteSpace(Drawing) ? $"drawing {Slot}" : Drawing;
-    public int Rows => Counts.Where(kv => kv.Key != OspTakeoff.KindHeader && kv.Key != OspTakeoff.KindAnnotatedChunk).Sum(kv => kv.Value);
+    public int Rows => Counts.Where(kv => kv.Key != AclyTakeoff.KindHeader && kv.Key != AclyTakeoff.KindAnnotatedChunk).Sum(kv => kv.Value);
 }
 
 /// <summary>One level in a header's optional <c>level_status</c>: whether the recording covered it, how many rows it has, and whether it changed in AORMS-Works drafting since.</summary>
@@ -41,9 +41,9 @@ public sealed record AnnotatedPdfInfo(string Sha256, long Bytes, int Chunks, int
 
 /// <summary>
 /// Take-off rows AORMS-Works drafting records in a project file (`.acly` take-off tables), version 1. Each measured item is one record whose payload is the same JSON object
-/// the aorms-works-bridge v1 file uses for that row, so the import rules, idempotence (source = hcwcad:&lt;drawing_id&gt;, source_ref = ref) and preview match the file importer.
+/// the aorms-works-bridge v1 file uses for that row, so the import rules, idempotence (source = aorms-cad:&lt;drawing_id&gt;, source_ref = ref) and preview match the file importer.
 /// </summary>
-public static class OspTakeoff
+public static class AclyTakeoff
 {
     /// <summary>JSON <c>format</c> in take-off headers (wire name from AORMS-Works drafting; unchanged for compatibility).</summary>
     public const string HeaderFormatWire = "aorms-takeoff";

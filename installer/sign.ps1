@@ -53,7 +53,7 @@ function Assert-HasSignature([string[]] $Paths) {
 function Ensure-SelfSignedPfx {
     $dir = Join-Path $env:LOCALAPPDATA "AORMS-Works\dev-codesign"
     New-Item -ItemType Directory -Force -Path $dir | Out-Null
-    $pfxPath = Join-Path $dir "o-coreop-dev.pfx"
+    $pfxPath = Join-Path $dir "aorms-works-dev.pfx"
     $pwdFile = Join-Path $dir "pfx.password"
     if (-not (Test-Path -LiteralPath $pfxPath) -or -not (Test-Path -LiteralPath $pwdFile)) {
         Write-Output "Creating self-signed code-signing certificate at $pfxPath"

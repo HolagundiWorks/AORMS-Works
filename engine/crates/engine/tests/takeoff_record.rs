@@ -1,4 +1,4 @@
-//! `takeoff.record`: the take-off as records in the project file (layout shared with AORMS-Works `OspTakeoff`, version 1).
+//! `takeoff.record`: the take-off as records in the project file (layout shared with AORMS-Works `AclyTakeoff`, version 1).
 //! The tests follow the hand-off list: the records match the bridge rows, recording
 //! again replaces, a removed item is deleted, ids carry the kind, everything is in millimetres, a rectangular slab
 //! has its spans, and refs survive a rebuilt take-off.

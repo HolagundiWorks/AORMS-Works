@@ -167,8 +167,10 @@ fn hostile_values_are_flagged_not_applied() {
     assert_eq!(r["items"].as_array().unwrap().iter().filter(|i| i["action"] == "flagged").count(), 5, "{r}");
     let fl = s.execute("floors", &json!({})).unwrap()["floors"].clone();
     assert_eq!(fl.as_array().unwrap().len(), 2, "the default Ground floor and Ok");
-    let big =
-        format!(r#"{{"format":"aorms-works-bridge","version":1,"source":{{"drawing_id":"h"}},"units":"mm","project":{{"name":"{}"}}}}"#, "x".repeat(600));
+    let big = format!(
+        r#"{{"format":"aorms-works-bridge","version":1,"source":{{"drawing_id":"h"}},"units":"mm","project":{{"name":"{}"}}}}"#,
+        "x".repeat(600)
+    );
     assert_eq!(s.execute("bridge.import", &json!({"json": big})).unwrap()["items"][0]["action"], "flagged");
 }
 

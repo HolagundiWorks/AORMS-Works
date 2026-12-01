@@ -1,5 +1,5 @@
 {
- "format": "osas-smartblocks",
+ "format": "aorms-smartblocks",
  "version": 1,
  "discipline": "rcc",
  "note": "Reinforced concrete sections and plans. Geometry in millimetres about the insertion point. Drafting aids only: sizes, cover and reinforcement come from the structural design.",

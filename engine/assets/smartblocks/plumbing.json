@@ -1,5 +1,5 @@
 {
-  "format": "osas-smartblocks",
+  "format": "aorms-smartblocks",
   "version": 1,
   "discipline": "plumbing",
   "note": "Sanitary fixtures and drainage items in plan. The insertion point is the wall face (fixtures project in +Y) or the centre. Millimetres; check sizes against the chosen product.",

@@ -44,7 +44,7 @@ public sealed record DimItem(SmartNum? When, SmartNum[] From, SmartNum[] To, Sma
 public sealed record LeaderItem(SmartNum? When, SmartNum[] From, SmartNum[] To, SmartNum Height, string Text) : SmartItem(When);
 public sealed record RepeatItem(SmartNum? When, string Var, SmartNum Count, IReadOnlyList<SmartItem> Items) : SmartItem(When);
 
-/// <summary>A parametric block: parameters, derived values and the items that draw it (format <c>osas-smartblocks</c> version 1, as AORMS-Works drafting reads it).</summary>
+/// <summary>A parametric block: parameters, derived values and the items that draw it (format <c>aorms-smartblocks</c> version 1, as AORMS-Works drafting reads it).</summary>
 public sealed record SmartBlockDef(string Id, string Title, string Layer, IReadOnlyList<SmartParam> Params, IReadOnlyList<SmartVar> Vars, IReadOnlyList<SmartItem> Items, IReadOnlyList<SmartLayer>? Layers = null)
 {
     private static readonly string[] Shapes = ["line", "rect", "crect", "poly", "circle", "dot", "arc", "text", "hatch", "ring", "dim", "leader", "repeat"];
@@ -341,13 +341,13 @@ public sealed record SmartBlockDef(string Id, string Title, string Layer, IReadO
 
     // ---- reading ----
 
-    /// <summary>The blocks of a library file (<c>format</c> <c>osas-smartblocks</c>, <c>version</c> 1).</summary>
+    /// <summary>The blocks of a library file (<c>format</c> <c>aorms-smartblocks</c>, or the earlier value, <c>version</c> 1).</summary>
     public static IReadOnlyList<SmartBlockDef> ReadLibrary(string json)
     {
         using var doc = JsonDocument.Parse(json);
         var root = doc.RootElement;
-        if (root.GetProperty("format").GetString() != "osas-smartblocks" || root.GetProperty("version").GetInt32() != 1)
-            throw new SmartBlockException("not an osas-smartblocks version 1 file");
+        if (root.GetProperty("format").GetString() is not ("aorms-smartblocks" or LegacyFiles.SmartBlocksFormat) || root.GetProperty("version").GetInt32() != 1)
+            throw new SmartBlockException("not an aorms-smartblocks version 1 file");
         return root.GetProperty("blocks").EnumerateArray().Select(Block).ToList();
     }
 

@@ -290,7 +290,7 @@ public sealed partial class EstimatePage : Page
         Info.IsOpen = true;
     }
 
-    /// <summary>The CSV AORMS-Hub imports (contract <c>osas-estimate-csv/1</c>): estimate, measured-to-date, and the take-off from the project's .acly. Nothing is written when it is refused.</summary>
+    /// <summary>The CSV AORMS-Hub imports (contract <c>aorms-estimate-csv/1</c>): estimate, measured-to-date, and the take-off from the project's .acly. Nothing is written when it is refused.</summary>
     private async void ExportEstimateCsv_Click(object sender, RoutedEventArgs e)
     {
         void Show(string message, InfoBarSeverity severity)
@@ -304,7 +304,7 @@ public sealed partial class EstimatePage : Page
         {
             var store = ProjectStore.Current;
             if (_result is null) { Show("Calculate an estimate first.", InfoBarSeverity.Warning); return; }
-            var (meta, rows) = EstimateCsvExport.ReadOsp(store.Info.OspPath);
+            var (meta, rows) = EstimateCsvExport.ReadAcly(store.Info.AclyPath);
 
             var lines = _result.Civil.Concat(_result.Materials).Concat(_result.Steel)
                 .Select(l => new EstimateCsvEstimateLine(l.Category, l.Code, l.Description, l.Unit, l.Qty, l.Rate))

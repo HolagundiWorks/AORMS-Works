@@ -1,7 +1,7 @@
 //! The font presets, the inventory of a drawing's text styles and the migration to a preset.
 
-use aorms_drawing::{Common, EntityKind, Space, Text};
 use aorms_cad::Session;
+use aorms_drawing::{Common, EntityKind, Space, Text};
 use serde_json::json;
 
 fn session() -> Session {
@@ -14,7 +14,13 @@ fn session() -> Session {
         ("Schedule-Text", "romans.shx", 2.5, 15.0),
         ("Misc-Thing", "arial.ttf", 0.0, 0.0),
     ] {
-        d.text_styles.push(aorms_drawing::TextStyle { name: name.into(), font: font.into(), height: h, oblique, ..aorms_drawing::TextStyle::default() });
+        d.text_styles.push(aorms_drawing::TextStyle {
+            name: name.into(),
+            font: font.into(),
+            height: h,
+            oblique,
+            ..aorms_drawing::TextStyle::default()
+        });
     }
     for style in ["Standard", "Standard", "Schedule-Text"] {
         let t = Text {

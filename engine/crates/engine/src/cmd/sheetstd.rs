@@ -213,7 +213,17 @@ const TABS: [Tab; 5] = [
         prefix: "W-",
         layers: WORKING_LAYERS,
         layer_patterns: &["A-*", "AN-*", "W-*", "ROOM-LABELS", "MEASURE-*", "S-*"],
-        block_patterns: &["AORMSOPEN-*", aorms_project_file::legacy::LEGACY_OPENING_BLOCK_PATTERN, "DOOR*", "WIN*", "STAIR*", "NORTH*", "A-*", "SB_STRUCT_*", "SB_RCC_*"],
+        block_patterns: &[
+            "AORMSOPEN-*",
+            aorms_project_file::legacy::LEGACY_OPENING_BLOCK_PATTERN,
+            "DOOR*",
+            "WIN*",
+            "STAIR*",
+            "NORTH*",
+            "A-*",
+            "SB_STRUCT_*",
+            "SB_RCC_*",
+        ],
         symbols: &[],
     },
     Tab {

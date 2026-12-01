@@ -5,28 +5,28 @@ using Microsoft.Data.Sqlite;
 
 namespace Office.Shared;
 
-/// <summary>Why an <c>.osp</c> could not be imported (the message is the sentence to show), and the <c>.acly</c> already there, if that was the reason.</summary>
+/// <summary>Why a project file with the earlier extension could not be imported (the message is the sentence to show), and the <c>.acly</c> already there, if that was the reason.</summary>
 public sealed class LegacyImportException(string message, string? existing = null, Exception? inner = null) : Exception(message, inner)
 {
-    /// <summary>The <c>.acly</c> that already exists beside the <c>.osp</c> (the user can open it instead); null for other reasons.</summary>
+    /// <summary>The <c>.acly</c> that already exists beside the earlier file (the user can open it instead); null for other reasons.</summary>
     public string? Existing { get; } = existing;
 }
 
 /// <summary>
-/// Bringing a project file from before the .acly format (<c>.osp</c>) in (AORMS-Works docs/ACLY-PROJECT-FILE.md, "Import of an .osp"): a copy beside it under the
-/// <c>.acly</c> name, checked before it takes the name. The contents are unchanged (same tables, format id, project ID and revision); the <c>.osp</c>
+/// Bringing a project file from before the .acly format (the earlier extension) in (AORMS-Works docs/ACLY-PROJECT-FILE.md, "Files from earlier releases"): a copy beside it under the
+/// <c>.acly</c> name, checked before it takes the name. The contents are unchanged (same tables, format id, project ID and revision); the earlier file
 /// is opened read-only and never written.
 /// </summary>
 public static class LegacyProjectImport
 {
-    /// <summary>The <c>.acly</c> an <c>.osp</c> imports to: same folder, same name.</summary>
-    public static string TargetFor(string ospPath) => Path.ChangeExtension(Path.GetFullPath(ospPath), OdpFile.Extension);
+    /// <summary>The <c>.acly</c> an earlier file imports to: same folder, same name.</summary>
+    public static string TargetFor(string earlierPath) => Path.ChangeExtension(Path.GetFullPath(earlierPath), OdpFile.Extension);
 
-    /// <summary>Import <paramref name="ospPath"/>; returns the <c>.acly</c> written. Throws <see cref="LegacyImportException"/> with nothing written.</summary>
-    public static string Import(string ospPath)
+    /// <summary>Import <paramref name="earlierPath"/>; returns the <c>.acly</c> written. Throws <see cref="LegacyImportException"/> with nothing written.</summary>
+    public static string Import(string earlierPath)
     {
-        var source = Path.GetFullPath(ospPath);
-        if (!OdpFile.LooksLikeLegacyPath(source)) throw new LegacyImportException($"{Path.GetFileName(source)} is not an .osp project file.");
+        var source = Path.GetFullPath(earlierPath);
+        if (!OdpFile.LooksLikeLegacyPath(source)) throw new LegacyImportException($"{Path.GetFileName(source)} is not a project file from before the .acly format.");
         if (!File.Exists(source)) throw new LegacyImportException($"{Path.GetFileName(source)} was not found.");
         var target = TargetFor(source);
         if (File.Exists(target))
@@ -78,7 +78,7 @@ public static class LegacyProjectImport
     }
 
     /// <summary>
-    /// Read the .osp without leaving anything beside it. With no write-ahead log the file is complete and no one has it open in WAL mode, so it is
+    /// Read the earlier file without leaving anything beside it. With no write-ahead log the file is complete and no one has it open in WAL mode, so it is
     /// read as immutable (SQLite then creates no -wal or -shm files); with a log, its contents must be read too, so it is opened read-only as usual
     /// (the log files are already there).
     /// </summary>

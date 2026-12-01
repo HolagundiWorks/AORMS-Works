@@ -29,11 +29,11 @@ public sealed class AiCoreListener : IDisposable
     AiCoreListener(string token) { _token = token; }
 
     /// <summary>
-    /// The folder of the agent's local state (token, host record, host log): <c>%LOCALAPPDATA%\AORMS-Hub\ai</c>. <c>OSTUDIO_AI_DIR</c> moves it
+    /// The folder of the agent's local state (token, host record, host log): <c>%LOCALAPPDATA%\AORMS-Hub\ai</c>. <c>AORMS_AI_DIR</c> moves it
     /// (tests, or a second agent beside the real one); AORMS-Works drafting's client honours it too.
     /// </summary>
     public static string StateDirectory =>
-        Environment.GetEnvironmentVariable("OSTUDIO_AI_DIR") is { Length: > 0 } dir ? dir : SuiteWire.LocalPath("ai");
+        SuiteWire.Env("AORMS_AI_DIR") is { Length: > 0 } dir ? dir : SuiteWire.LocalPath("ai");
 
     public static string TokenPath => Path.Combine(StateDirectory, "auth.token");
 
@@ -65,7 +65,7 @@ public sealed class AiCoreListener : IDisposable
 
     static string ReadOrCreateToken()
     {
-        var env = Environment.GetEnvironmentVariable(SuiteWire.EnvAiToken)?.Trim();
+        var env = SuiteWire.Env(SuiteWire.EnvAiToken)?.Trim();
         if (!string.IsNullOrEmpty(env)) return env;
         try
         {

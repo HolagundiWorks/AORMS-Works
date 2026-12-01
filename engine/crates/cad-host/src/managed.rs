@@ -69,7 +69,7 @@ pub(crate) fn same_file(a: &str, b: &Path) -> bool {
 
 impl Host {
     /// Make this host managed for `project` (a project file): the policy is set, and opening is limited to [`Host::open_managed_start`]. Refuses a
-    /// path that is not a project file of format `osp`.
+    /// path that is not a project file of format `acly`.
     pub fn set_managed(&mut self, project: &str, ops_pid: Option<u32>) -> Result<(), String> {
         if project.is_empty() || project.len() > 4096 || project.contains('\0') {
             return Err("missing project path".into());

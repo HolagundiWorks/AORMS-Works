@@ -9,11 +9,11 @@ namespace AormsWorks.Services;
 
 /// <summary>
 /// Check-only stub against the shared suite update-channel JSON
-/// (<c>OSTUDIO_UPDATE_CHANNEL_URL</c>). Does not download or install updates.
+/// (<c>AORMS_UPDATE_CHANNEL_URL</c>). Does not download or install updates.
 /// </summary>
 public static class UpdateCheck
 {
-    public const string ProductId = "o-coreop";
+    public const string ProductId = "aorms-works";
     public const string EnvUrl = SuiteWire.EnvUpdateChannel;
 
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(15) };
@@ -26,7 +26,7 @@ public static class UpdateCheck
         if (string.IsNullOrWhiteSpace(url))
         {
             return new Result(false, false, currentVersion, null,
-                "Update checks are not configured. Set OSTUDIO_UPDATE_CHANNEL_URL when a channel JSON is published.");
+                "Update checks are not configured. Set AORMS_UPDATE_CHANNEL_URL when a channel JSON is published.");
         }
 
         if (!Uri.TryCreate(url.Trim(), UriKind.Absolute, out var uri) ||

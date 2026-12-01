@@ -1081,7 +1081,13 @@ impl Interactive for EllipseM {
         }
         let e = if self.rotation { self.axis().and_then(|(ctr, _)| self.rotated((c - ctr).angle())) } else { self.build(c) };
         e.map(|e| {
-            vec![EntityKind::Ellipse(aorms_drawing::Ellipse { center: v3(e.center), major: v3(e.major), ratio: e.ratio, start: 0.0, end: aorms_geometry::TAU })]
+            vec![EntityKind::Ellipse(aorms_drawing::Ellipse {
+                center: v3(e.center),
+                major: v3(e.major),
+                ratio: e.ratio,
+                start: 0.0,
+                end: aorms_geometry::TAU,
+            })]
         })
         .unwrap_or_default()
     }

@@ -1,7 +1,7 @@
 //! ATTDISP (ATTMODE, honoured by the display) and ATTSYNC.
 
-use aorms_drawing::{Attrib, EntityKind, Handle, Space};
 use aorms_cad::Session;
+use aorms_drawing::{Attrib, EntityKind, Handle, Space};
 use serde_json::{Value, json};
 
 /// Make block `name` from what is in model space now (the objects are removed).

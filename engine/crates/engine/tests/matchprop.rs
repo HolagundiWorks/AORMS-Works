@@ -1,7 +1,7 @@
 //! MATCHPROP: interactive source/destination flow and type-specific hatch fields.
 
-use aorms_drawing::{EntityKind, Hatch, HatchLoop, Line};
 use aorms_cad::{Input, Session};
+use aorms_drawing::{EntityKind, Hatch, HatchLoop, Line};
 use aorms_geometry::{PolyVertex, Vec2, Vec3};
 use serde_json::json;
 

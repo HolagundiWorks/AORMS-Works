@@ -13,15 +13,15 @@ namespace Office.Shared.Tests;
 [Collection("ops-first")]
 public sealed class AiStopStartTests : OpsFirstTestBase
 {
-    readonly string? _oldAiDir = Environment.GetEnvironmentVariable("OSTUDIO_AI_DIR");
+    readonly string? _oldAiDir = Environment.GetEnvironmentVariable("AORMS_AI_DIR");
 
-    public AiStopStartTests() => Environment.SetEnvironmentVariable("OSTUDIO_AI_DIR", Path.Combine(Dir, "ai"));
+    public AiStopStartTests() => Environment.SetEnvironmentVariable("AORMS_AI_DIR", Path.Combine(Dir, "ai"));
 
     public override void Dispose()
     {
         SuiteAiCoordinator.StartByUser(FreePort());      // leave the static state as it was found: not stopped
         SuiteAiCoordinator.StopHost();
-        Environment.SetEnvironmentVariable("OSTUDIO_AI_DIR", _oldAiDir);
+        Environment.SetEnvironmentVariable("AORMS_AI_DIR", _oldAiDir);
         base.Dispose();
     }
 

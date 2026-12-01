@@ -374,7 +374,10 @@ fn elevation_level(
 /// The guides as transient line objects (never inserted into the drawing) for drawing and snapping.
 /// Layer `0`, handle 0.
 pub fn guide_entities(g: &Guides) -> Vec<Entity> {
-    g.lines.iter().map(|l| Entity::new(aorms_drawing::Handle(0), EntityKind::Line(aorms_drawing::Line { a: l.a.to3(0.0), b: l.b.to3(0.0) }))).collect()
+    g.lines
+        .iter()
+        .map(|l| Entity::new(aorms_drawing::Handle(0), EntityKind::Line(aorms_drawing::Line { a: l.a.to3(0.0), b: l.b.to3(0.0) })))
+        .collect()
 }
 
 type CacheEntry = (u64, std::sync::Arc<Vec<Entity>>, Vec<aorms_drawing::EntityStore>);
@@ -579,7 +582,10 @@ mod tests {
         assert!(!a.is_empty());
         assert!(std::sync::Arc::ptr_eq(&a, &active_guides(&d)), "unchanged: the same list");
         // Drafting in the view does not touch a covered level.
-        d.model.push(Entity::new(aorms_drawing::Handle(900), EntityKind::Line(aorms_drawing::Line { a: Vec3::new(0.0, 0.0, 0.0), b: Vec3::new(1.0, 1.0, 0.0) })));
+        d.model.push(Entity::new(
+            aorms_drawing::Handle(900),
+            EntityKind::Line(aorms_drawing::Line { a: Vec3::new(0.0, 0.0, 0.0), b: Vec3::new(1.0, 1.0, 0.0) }),
+        ));
         assert!(std::sync::Arc::ptr_eq(&a, &active_guides(&d)));
         // Changing a level's elevation recomputes.
         d.levels[1].elevation += 10.0;

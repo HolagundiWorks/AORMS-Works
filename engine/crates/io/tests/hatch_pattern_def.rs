@@ -3,8 +3,8 @@
 
 use aorms_drawing::library::PatternLine;
 use aorms_drawing::*;
-use aorms_geometry::{PolyVertex, Vec2};
 use aorms_exchange::{read_dxf, write_dxf};
+use aorms_geometry::{PolyVertex, Vec2};
 
 fn square() -> HatchLoop {
     let v = [(0.0, 0.0), (10.0, 0.0), (10.0, 10.0), (0.0, 10.0)].into_iter().map(|(x, y)| PolyVertex::new(Vec2::new(x, y))).collect();

@@ -145,7 +145,7 @@ pub fn library() -> Vec<LibraryEntry> {
             node_version: 1,
             label: "Wall",
             category: "Components",
-            description: "A wall component (osas.wall, schema 1): path, height, thickness, material, finish",
+            description: "A wall component (aorms.wall, schema 1): path, height, thickness, material, finish",
             config: json!({ "componentType": schema::WALL_TYPE, "schemaVersion": 1, "instanceId": "wall-1", "overrides": {}, "locked": [] }),
         },
         LibraryEntry {
@@ -212,7 +212,7 @@ fn formula_parts(node: &Node) -> Result<(formula::Expr, Vec<(String, Dim)>, Dim)
 }
 
 fn wall_type(node: &Node) -> Result<ComponentType, Diagnostic> {
-    let id = node.config.get("componentType").and_then(Json::as_str).unwrap_or(schema::WALL_TYPE);
+    let id = schema::current_type_id(node.config.get("componentType").and_then(Json::as_str).unwrap_or(schema::WALL_TYPE));
     let v = node.config.get("schemaVersion").and_then(Json::as_u64).unwrap_or(0);
     if id != schema::WALL_TYPE {
         return Err(cfg_err(node, format!("a wall node needs component type `{}`, not `{id}`", schema::WALL_TYPE)));

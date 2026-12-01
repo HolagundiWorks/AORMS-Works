@@ -120,8 +120,8 @@ fn missing_damaged_and_replaced_files_are_reported() {
         e.commit().unwrap();
     }
     std::fs::copy(&older, &copy).unwrap();
-    std::fs::remove_file(path.with_extension("osp-wal")).ok();
-    std::fs::remove_file(path.with_extension("osp-shm")).ok();
+    std::fs::remove_file(path.with_extension("acly-wal")).ok();
+    std::fs::remove_file(path.with_extension("acly-shm")).ok();
     std::fs::copy(&older, &path).unwrap();
     assert_eq!(sync(&mut s, &path, false)["state"], "replaced");
     // Garbage in place of the file.

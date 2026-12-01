@@ -36,8 +36,7 @@ pub fn repo_root_or_err() -> Result<PathBuf, String> {
     {
         return Ok(r);
     }
-    Err("menu catalogue not found (set AORMS_REPO_ROOT to a checkout that contains xtask/data/menu-catalog.txt)"
-        .into())
+    Err("menu catalogue not found (set AORMS_REPO_ROOT to a checkout that contains xtask/data/menu-catalog.txt)".into())
 }
 
 #[cfg(test)]

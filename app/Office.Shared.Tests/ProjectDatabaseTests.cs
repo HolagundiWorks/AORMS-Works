@@ -9,7 +9,7 @@ namespace Office.Shared.Tests;
 
 public sealed class ProjectDatabaseTests : IDisposable
 {
-    readonly string _dir = Path.Combine(Path.GetTempPath(), "osp-db-" + Guid.NewGuid().ToString("N"));
+    readonly string _dir = Path.Combine(Path.GetTempPath(), "acly-db-" + Guid.NewGuid().ToString("N"));
 
     public ProjectDatabaseTests() => Directory.CreateDirectory(_dir);
 
@@ -42,7 +42,7 @@ public sealed class ProjectDatabaseTests : IDisposable
     {
         var path = Project(rows: 3);
         var info = ProjectDatabase.Info(path);
-        Assert.Equal("osp", info.Format);
+        Assert.Equal("acly", info.Format);
         Assert.Equal(1, info.Version);
         Assert.Equal(4, info.Revision); // one drawing write and three rows
         Assert.Equal(_dir, info.Folder);

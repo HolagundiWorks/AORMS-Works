@@ -444,7 +444,8 @@ pub(crate) fn vpbind_xdata(
 
 /// The binding written by [`vpbind_xdata`]; all empty for files from other writers or a record
 /// that does not parse. Traces are capped and their fade is limited to 90 percent.
-pub(crate) type VpBinding = (Option<aorms_drawing::LevelId>, Option<aorms_drawing::SheetSetId>, Vec<aorms_drawing::Trace>, Option<aorms_drawing::SpaceId>);
+pub(crate) type VpBinding =
+    (Option<aorms_drawing::LevelId>, Option<aorms_drawing::SheetSetId>, Vec<aorms_drawing::Trace>, Option<aorms_drawing::SpaceId>);
 
 pub(crate) fn read_vpbind(tags: &[Tag]) -> VpBinding {
     let list = xdata_list(xdata(tags, APP), "VPBIND");
@@ -652,7 +653,12 @@ mod tests {
     fn a_viewport_binding_is_read_back_and_hostile_records_are_bounded() {
         let t = aorms_drawing::Trace::new(aorms_drawing::LevelId(3));
         let mut tags = vec![Tag::s(1001, APP)];
-        tags.extend(vpbind_xdata(Some(aorms_drawing::LevelId(2)), Some(aorms_drawing::SheetSetId(1)), std::slice::from_ref(&t), Some(aorms_drawing::SpaceId(7))));
+        tags.extend(vpbind_xdata(
+            Some(aorms_drawing::LevelId(2)),
+            Some(aorms_drawing::SheetSetId(1)),
+            std::slice::from_ref(&t),
+            Some(aorms_drawing::SpaceId(7)),
+        ));
         let (l, s, ts, v) = read_vpbind(&tags);
         assert_eq!(v, Some(aorms_drawing::SpaceId(7)));
         assert_eq!((l, s, ts), (Some(aorms_drawing::LevelId(2)), Some(aorms_drawing::SheetSetId(1)), vec![t]));

@@ -35,9 +35,9 @@ use std::sync::atomic::AtomicBool;
 #[cfg(windows)]
 use std::sync::atomic::Ordering;
 
-use aorms_colour::Rgb;
 use aorms_cad::Session;
 use aorms_cad::doc::{Drawing, Space};
+use aorms_colour::Rgb;
 use aorms_geometry::Vec2;
 use aorms_render::DisplayList;
 use aorms_render::mesh::{self, MeshData, TileId};
@@ -4514,8 +4514,8 @@ mod tests {
     #[test]
     fn creating_the_host_does_not_wait_for_the_ai_core() {
         // Nothing listens here, and a connection that is dropped rather than refused is what makes a check slow.
-        unsafe { std::env::set_var("OSTUDIO_AI_PORT", "9") };
-        unsafe { std::env::set_var("OSTUDIO_AI_TOKEN", "test-token") };
+        unsafe { std::env::set_var("AORMS_AI_PORT", "9") };
+        unsafe { std::env::set_var("AORMS_AI_TOKEN", "test-token") };
         let start = std::time::Instant::now();
         let host = Host::create(false);
         let status = host.assistant.model_status();

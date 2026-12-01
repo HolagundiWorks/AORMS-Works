@@ -52,12 +52,12 @@ fn index() -> &'static IndexFile {
     static INDEX: OnceLock<IndexFile> = OnceLock::new();
     INDEX.get_or_init(|| {
         let parsed: IndexFile = serde_json::from_str(INDEX_JSON).unwrap_or_else(|_| IndexFile {
-            format: "osas-indian-spec-index".into(),
+            format: "aorms-indian-spec-index".into(),
             version: 0,
             entries: Vec::new(),
         });
-        if parsed.format != "osas-indian-spec-index" || parsed.entries.len() > 10_000 {
-            return IndexFile { format: "osas-indian-spec-index".into(), version: 0, entries: Vec::new() };
+        if parsed.format != "aorms-indian-spec-index" || parsed.entries.len() > 10_000 {
+            return IndexFile { format: "aorms-indian-spec-index".into(), version: 0, entries: Vec::new() };
         }
         parsed
     })
@@ -350,11 +350,10 @@ fn run_classify_clear(s: &mut Session, p: &Value) -> Result<Value> {
 pub(crate) fn stamp_building_on_row(d: &aorms_drawing::Drawing, handle: Option<Handle>, row: &mut Value) {
     let Some(h) = handle else { return };
     let Some(e) = d.entity(h) else { return };
-    let el = e
-        .common
-        .building
-        .clone()
-        .or_else(|| if let aorms_drawing::EntityKind::Insert(i) = &e.kind { d.blocks.get(&i.block).and_then(|b| b.building.clone()) } else { None });
+    let el =
+        e.common.building.clone().or_else(|| {
+            if let aorms_drawing::EntityKind::Insert(i) = &e.kind { d.blocks.get(&i.block).and_then(|b| b.building.clone()) } else { None }
+        });
     let Some(el) = el else { return };
     row["ifc_type"] = json!(el.ifc_type_or_default());
     row["building_kind"] = json!(el.kind.as_str());

@@ -74,6 +74,20 @@ public class CadImporterTests
     }
 
     [Fact]
+    public void Rows_imported_under_the_earlier_source_prefix_are_matched_not_duplicated()
+    {
+        var m = NewModel();
+        Run(House(), m);
+        foreach (var sheet in m.Sheets.Values)
+            foreach (var r in sheet)
+                if (CadImporter.DrawingIdOf(r.GetValueOrDefault("source")) is { } id) r["source"] = BridgeFile.LegacySourcePrefix + id;
+        var again = CadImporter.Plan(House(), m);
+        Assert.Equal(0, again.Count(PlanAction.Add));
+        Assert.Equal(0, again.Count(PlanAction.Update));
+        Assert.Null(again.OtherDrawingId);
+    }
+
+    [Fact]
     public void Levels_only_leaves_plinth_matches_by_name_and_adds_new()
     {
         var m = NewModel();

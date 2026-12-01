@@ -94,7 +94,8 @@ pub fn render(list: &DisplayList, view: &View, o: &RasterOptions) -> Option<Pixm
                 let radius = center.dist(*rim);
                 let start = center.angle_to(*rim);
                 let mut tess = Vec::new();
-                aorms_geometry::Arc::new(*center, radius, start, start + crate::sweep_radians(sweep)).tessellate((radius * 1e-3).max(1e-6), &mut tess);
+                aorms_geometry::Arc::new(*center, radius, start, start + crate::sweep_radians(sweep))
+                    .tessellate((radius * 1e-3).max(1e-6), &mut tess);
                 stroke_tess(&mut pm, &paint, view, &vis, &tess, p, o);
             }
             Kind::Ellipse { start, sweep } => {

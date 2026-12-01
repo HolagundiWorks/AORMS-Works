@@ -4,8 +4,8 @@
 
 use aorms_colour::{Color, Rgb};
 use aorms_drawing::*;
-use aorms_geometry::{PolyVertex, Vec2, Vec3};
 use aorms_exchange::{read_dxf, write_dxf};
+use aorms_geometry::{PolyVertex, Vec2, Vec3};
 
 fn roundtrip(d: &Drawing) -> Drawing {
     read_dxf(write_dxf(d).as_bytes()).expect("reopen")

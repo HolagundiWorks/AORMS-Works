@@ -59,9 +59,10 @@ fn compact(utc: &str) -> String {
 }
 
 fn parse_name(file_stem: &str, name: &str) -> Option<(String, String)> {
-    // Backups are `.acly`; those made before the .acly format are `.osp` and are still listed, so they can be restored (their contents are copied in).
+    // Backups are `.acly`; those made before the .acly format have the earlier extension and are still listed, so they can be restored (their contents are copied in).
     let rest = name.strip_prefix(file_stem)?.strip_prefix(' ')?;
-    let rest = rest.strip_suffix(".acly").or_else(|| rest.strip_suffix(".osp"))?;
+    let legacy = format!(".{}", aorms_project_file::legacy::LEGACY_EXTENSION);
+    let rest = rest.strip_suffix(".acly").or_else(|| rest.strip_suffix(legacy.as_str()))?;
     let (stamp, reason) = rest.split_once(' ').unwrap_or((rest, ""));
     let ok = stamp.len() == 16 && stamp.ends_with('Z') && stamp.chars().filter(char::is_ascii_digit).count() == 14;
     ok.then(|| (stamp.to_string(), reason.to_string()))

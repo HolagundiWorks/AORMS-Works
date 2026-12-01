@@ -1,8 +1,8 @@
 //! SPLINE's Knots, start/end Tangency, toLerance and Object options, at the command line and in
 //! the JSON form (#408).
 
-use aorms_drawing::EntityKind;
 use aorms_cad::Session;
+use aorms_drawing::EntityKind;
 use aorms_geometry::{KnotParam, Spline, Vec2};
 use serde_json::json;
 

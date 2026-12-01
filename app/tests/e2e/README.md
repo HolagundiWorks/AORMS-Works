@@ -5,7 +5,7 @@ These are **not** run in CI. They drive the built AORMS-Works window with UI Aut
 ```powershell
 powershell -File AORMS-Works\app\tests\e2e\run-e2e.ps1
 # A project file with a take-off already in it:
-powershell -File AORMS-Works\app\tests\e2e\uia-osp-takeoff.ps1 -Exe $exe -Osp (Resolve-Path AORMS-Works\app\Office.Shared.Tests\Fixtures\small.acly)
+powershell -File AORMS-Works\app\tests\e2e\uia-project-takeoff.ps1 -Exe $exe -Project (Resolve-Path AORMS-Works\app\Office.Shared.Tests\Fixtures\small.acly)
 ```
 
 **Take-off:** pass the `.acly` on the command line (as the script does) or use **File › Open project…**, then **File › Take-off…**. A take-off

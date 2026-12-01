@@ -35,7 +35,7 @@ public sealed record StartupRequest(StartupKind Kind, string Path)
         catch (Exception ex) when (ex is ArgumentException or NotSupportedException or System.IO.PathTooLongException) { return null; }
         var ext = System.IO.Path.GetExtension(full);
         var ok = kind == StartupKind.OpenProject
-            ? ext.Equals(OdpFile.Extension, StringComparison.OrdinalIgnoreCase) || ext.Equals(OdpFile.LegacyExtension, StringComparison.OrdinalIgnoreCase)   // an .osp is imported by the window
+            ? ext.Equals(OdpFile.Extension, StringComparison.OrdinalIgnoreCase) || ext.Equals(OdpFile.LegacyExtension, StringComparison.OrdinalIgnoreCase)   // a file with the earlier extension is imported by the window
             : ext.Equals(".dwg", StringComparison.OrdinalIgnoreCase) || ext.Equals(".dxf", StringComparison.OrdinalIgnoreCase);
         if (!ok) return null;
         try { if (!System.IO.File.Exists(full)) return null; }
@@ -44,7 +44,7 @@ public sealed record StartupRequest(StartupKind Kind, string Path)
     }
 
     /// <summary>
-    /// The request in a command line (without the program name): <c>--import-pick &lt;drawing&gt;</c>, or the first argument that is an existing <c>.acly</c> (or <c>.osp</c>, which the window imports as a <c>.acly</c>).
+    /// The request in a command line (without the program name): <c>--import-pick &lt;drawing&gt;</c>, or the first argument that is an existing <c>.acly</c> (or a project file with the earlier extension, which the window imports as a <c>.acly</c>).
     /// Anything else (other options, other files) is ignored; <see cref="None"/> when nothing usable is there.
     /// </summary>
     public static StartupRequest Parse(IEnumerable<string>? args)

@@ -58,10 +58,10 @@ public sealed class WallToEstimateTests : IDisposable
     /// <summary>Record a drawing's take-off into the project file: one header and its rows, replacing what was there for that drawing.</summary>
     static void Record(string path, string drawingId, IEnumerable<JsonObject> walls, IEnumerable<JsonObject>? openings = null, string units = "mm")
     {
-        var slot = OspTakeoff.SlotFor(drawingId);
+        var slot = AclyTakeoff.SlotFor(drawingId);
         var header = new JsonObject
         {
-            ["format"] = OspTakeoff.HeaderFormatWire, ["version"] = OspTakeoff.Version, ["units"] = units, ["state"] = "complete",
+            ["format"] = AclyTakeoff.HeaderFormatWire, ["version"] = AclyTakeoff.Version, ["units"] = units, ["state"] = "complete",
             ["source"] = new JsonObject { ["app"] = "AORMS-Works drafting", ["drawing"] = drawingId + ".dxf", ["drawing_id"] = drawingId, ["exported"] = "2026-11-29T10:00:00Z" },
             ["levels"] = new JsonArray(new JsonObject { ["name"] = "Ground", ["height_mm"] = 3000, ["slab_thickness_mm"] = 150, ["beam_depth_mm"] = 450 }),
         };
@@ -77,8 +77,8 @@ public sealed class WallToEstimateTests : IDisposable
         }
         using var odp = OdpFile.Open(path);
         uint n = 1;
-        foreach (var w in walls) odp.SetTakeoffRow(slot, OspTakeoff.KindWall, n++, w.ToJsonString());
-        foreach (var o in openings ?? Array.Empty<JsonObject>()) odp.SetTakeoffRow(slot, OspTakeoff.KindOpening, n++, o.ToJsonString());
+        foreach (var w in walls) odp.SetTakeoffRow(slot, AclyTakeoff.KindWall, n++, w.ToJsonString());
+        foreach (var o in openings ?? Array.Empty<JsonObject>()) odp.SetTakeoffRow(slot, AclyTakeoff.KindOpening, n++, o.ToJsonString());
     }
 
     string NewProject()
@@ -94,7 +94,7 @@ public sealed class WallToEstimateTests : IDisposable
     static CadImportService.Prepared Preview(string path, string drawingId = Drawing)
     {
         var records = OdpTakeoffAdapter.Records(path);
-        var read = OspTakeoff.Read(records.Where(r => OspTakeoff.SlotOf(r.Id) == OspTakeoff.SlotFor(drawingId) && OspTakeoff.IsTakeoffRecord(r.Id)), OspTakeoff.SlotFor(drawingId));
+        var read = AclyTakeoff.Read(records.Where(r => AclyTakeoff.SlotOf(r.Id) == AclyTakeoff.SlotFor(drawingId) && AclyTakeoff.IsTakeoffRecord(r.Id)), AclyTakeoff.SlotFor(drawingId));
         return CadImportService.Prepare(read.File);
     }
 
@@ -162,7 +162,7 @@ public sealed class WallToEstimateTests : IDisposable
         CadImportService.Undo();
         Assert.Equal(12000, Assert.Single(MasonryLines()).Amount, 2);
         using var odp = OdpFile.Open(path);
-        var recorded = JsonNode.Parse(odp.TakeoffRows(OspTakeoff.SlotFor(Drawing)).Single(r => r.Kind == OspTakeoff.KindWall).Json)!;
+        var recorded = JsonNode.Parse(odp.TakeoffRows(AclyTakeoff.SlotFor(Drawing)).Single(r => r.Kind == AclyTakeoff.KindWall).Json)!;
         Assert.Equal(5000, recorded["length_mm"]!.GetValue<double>());
     }
 

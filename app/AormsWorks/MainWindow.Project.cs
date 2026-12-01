@@ -190,7 +190,7 @@ public sealed partial class MainWindow
             HideWelcome();
             OpsProject.SeedStoreFromConfig(ProjectStore.Current, cfg);
             ProjectStore.Current.FilePath = path;
-            ProjectStore.Current.Info.OspPath = path;
+            ProjectStore.Current.Info.AclyPath = path;
             if (!ProjectFiles.Save(path, ProjectStore.Current.ToJson(), out var err, out var written)) throw new IOException(err ?? "The project could not be saved.");
             ProjectStore.Current.DocBase = written;
             ProjectStore.Current.IsDirty = false;
@@ -212,21 +212,21 @@ public sealed partial class MainWindow
     internal void OpenProjectFile(string path, string? launcherDisplayName = null) => _ = OpenProjectFileAsync(path, launcherDisplayName);
 
     /// <summary>
-    /// Import an <c>.osp</c> (AORMS-Works docs/ACLY-PROJECT-FILE.md, "Import of an .osp") after asking: a checked <c>.acly</c> copy beside it, the <c>.osp</c>
+    /// Import a project file with the earlier extension (AORMS-Works docs/ACLY-PROJECT-FILE.md, "Files from earlier releases") after asking: a checked <c>.acly</c> copy beside it, the <c>.earlier</c>
     /// left as it is. Returns the <c>.acly</c> to open, or null (cancelled or failed; the reason is shown). An <c>.acly</c> already there is offered instead.
     /// </summary>
-    async Task<string?> ImportLegacyProjectAsync(string osp)
+    async Task<string?> ImportLegacyProjectAsync(string earlier)
     {
-        var target = LegacyProjectImport.TargetFor(osp);
+        var target = LegacyProjectImport.TargetFor(earlier);
         var exists = File.Exists(target);
         var dlg = new ContentDialog
         {
-            Title = exists ? $"{Path.GetFileName(target)} is already there" : $"Import {Path.GetFileName(osp)}",
+            Title = exists ? $"{Path.GetFileName(target)} is already there" : $"Import {Path.GetFileName(earlier)}",
             Content = new TextBlock
             {
                 Text = exists
-                    ? $"{Path.GetFileName(osp)} is a project file from before the .acly format. {Path.GetFileName(target)} beside it was imported from it earlier (or is another project of that name). Open {Path.GetFileName(target)}? Nothing is written."
-                    : $"{Path.GetFileName(osp)} is a project file from before the .acly format. AORMS-Works projects are .acly files: a copy, {Path.GetFileName(target)}, is written beside it and opened. The .osp is left as it is; its backups and annotated drawings stay in their folders beside it.",
+                    ? $"{Path.GetFileName(earlier)} is a project file from before the .acly format. {Path.GetFileName(target)} beside it was imported from it earlier (or is another project of that name). Open {Path.GetFileName(target)}? Nothing is written."
+                    : $"{Path.GetFileName(earlier)} is a project file from before the .acly format. AORMS-Works projects are .acly files: a copy, {Path.GetFileName(target)}, is written beside it and opened. The .earlier is left as it is; its backups and annotated drawings stay in their folders beside it.",
                 TextWrapping = TextWrapping.Wrap, MaxWidth = 460,
             },
             PrimaryButtonText = exists ? "Open " + Path.GetFileName(target) : "Import and open",
@@ -240,8 +240,8 @@ public sealed partial class MainWindow
         if (exists) return target;
         try
         {
-            var written = await Task.Run(() => LegacyProjectImport.Import(osp));
-            AppNotify.Success("Imported", $"{Path.GetFileName(osp)} → {Path.GetFileName(written)}");
+            var written = await Task.Run(() => LegacyProjectImport.Import(earlier));
+            AppNotify.Success("Imported", $"{Path.GetFileName(earlier)} → {Path.GetFileName(written)}");
             return written;
         }
         catch (LegacyImportException ex)
@@ -254,7 +254,7 @@ public sealed partial class MainWindow
     internal async Task OpenProjectFileAsync(string path, string? launcherDisplayName = null)
     {
         path = Path.GetFullPath(path);
-        // A project file from before the .acly format (.osp) is never opened as a project: it is imported as a .acly copy, which then opens.
+        // A project file from before the .acly format (the earlier extension) is never opened as a project: it is imported as a .acly copy, which then opens.
         if (OdpFile.LooksLikeLegacyPath(path))
         {
             if (await ImportLegacyProjectAsync(path) is { } acly) await OpenProjectFileAsync(acly, launcherDisplayName);
@@ -323,7 +323,7 @@ public sealed partial class MainWindow
                 OpsProject.SeedStoreFromConfig(ProjectStore.Current, cfg);
                 ProjectStore.Current.DocBase = read;
                 ProjectStore.Current.FilePath = path;
-                ProjectStore.Current.Info.OspPath = path;
+                ProjectStore.Current.Info.AclyPath = path;
                 ProjectStore.Current.IsDirty = true;
             }
             if (hadDoc) OpsProject.ReadLevelsBack(ProjectStore.Current, path);           // a configuration written elsewhere since the quantities side was saved
@@ -416,7 +416,7 @@ public sealed partial class MainWindow
             var chosen = chosenPath ?? await ChooseNewProjectFileAsync();
             if (string.IsNullOrEmpty(chosen)) return SaveOutcome.Cancelled;
             store.FilePath = chosen;
-            store.Info.OspPath = chosen;
+            store.Info.AclyPath = chosen;
             firstSave = true;
         }
         var path = store.FilePath!;
@@ -562,8 +562,8 @@ public sealed partial class MainWindow
         {
             return SaveOutcome.Failed(SavePart.File, "Nothing was saved: the annotated drawings could not be copied beside the new file (" + ex.Message + ").");
         }
-        var oldOsp = store.Info.OspPath;
-        store.Info.OspPath = chosen;
+        var oldAcly = store.Info.AclyPath;
+        store.Info.AclyPath = chosen;
         ticket.Capture();
         var json = store.ToJson().ToJsonString();
         var details = OpsProject.StoreDetailsOf(store);
@@ -584,14 +584,14 @@ public sealed partial class MainWindow
             }
             else
             {
-                store.Info.OspPath = oldOsp;
+                store.Info.AclyPath = oldAcly;
                 if (move is not null) AnnotatedStore.Undo(store, move);
                 return SaveOutcome.Cancelled;
             }
         }
         if (failure is not null || done is null)
         {
-            store.Info.OspPath = oldOsp;
+            store.Info.AclyPath = oldAcly;
             if (move is not null) AnnotatedStore.Undo(store, move);
             return failure is not null ? SaveOutcome.Failed(failure) : SaveOutcome.Failed(SavePart.File, "Nothing was saved.");
         }
@@ -601,7 +601,7 @@ public sealed partial class MainWindow
         if (opened.Session is null)
         {
             // Someone took the new file in the moment since: it stays saved, this window stays on the original. The copied drawings belong to the new file.
-            store.Info.OspPath = oldOsp;
+            store.Info.AclyPath = oldAcly;
             if (move is not null)
                 foreach (var a in store.Info.AnnotatedDrawings)
                     if (move.Copied.FirstOrDefault(c => c.Key == a.DrawingId) is { } c) a.File = c.From;

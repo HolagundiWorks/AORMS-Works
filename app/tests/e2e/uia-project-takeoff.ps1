@@ -1,6 +1,6 @@
 ﻿param(
   [Parameter(Mandatory = $true)][string]$Exe,
-  [Parameter(Mandatory = $true)][string]$Osp,
+  [Parameter(Mandatory = $true)][string]$Project,
   [int]$MinToAdd = 0
 )
 # UIA: launch with a .acly on the command line, open Take-off, refresh, read preview.
@@ -50,10 +50,10 @@ function Safe-Invoke($e) {
   try { return (Invoke-El $e) } catch { return $false }
 }
 
-$Osp = (Resolve-Path -LiteralPath $Osp).Path
-if (-not (Test-Path -LiteralPath $Osp)) { throw "Missing project file: $Osp" }
+$Project = (Resolve-Path -LiteralPath $Project).Path
+if (-not (Test-Path -LiteralPath $Project)) { throw "Missing project file: $Project" }
 
-$app = Start-Process -FilePath $Exe -ArgumentList @($Osp) -PassThru
+$app = Start-Process -FilePath $Exe -ArgumentList @($Project) -PassThru
 try {
   $win = $null
   for ($i = 0; $i -lt 80 -and -not $win; $i++) {

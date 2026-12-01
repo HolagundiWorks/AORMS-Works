@@ -123,7 +123,7 @@ fn managed_host_refuses_opening_applies_configuration_and_imports_inside_the_pro
     assert!(host.stats().entities > before);
     assert_eq!(host.control_one("app.save", &json!({}))["ok"], true);
     assert_eq!(listing(&src), src_before, "nothing is written beside the source");
-    assert!(!listing(&src).iter().any(|n| n.ends_with(".osp") && n != "plan.dxf.history.osp"), "no working copy beside the source");
+    assert!(!listing(&src).iter().any(|n| n.ends_with(".acly") && n != "plan.dxf.history.acly"), "no working copy beside the source");
     assert!(!dir.join("plan.acly").exists());
     assert!(listing(&dir).iter().all(|n| !n.starts_with("plan")), "nothing named after the import in the project folder: {:?}", listing(&dir));
     // Export is still a copy.

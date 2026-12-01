@@ -24,8 +24,8 @@ public static class CadExporter
     {
         foreach (var sheet in model.Sheets.Values)
             foreach (var r in sheet)
-                if (r.TryGetValue("source", out var s) && s.StartsWith("hcwcad:", StringComparison.Ordinal))
-                    return s["hcwcad:".Length..];
+                if (r.TryGetValue("source", out var s) && CadImporter.DrawingIdOf(s) is { } id)
+                    return id;
         return null;
     }
 

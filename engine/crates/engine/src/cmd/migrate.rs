@@ -309,8 +309,9 @@ fn foreign_layouts(src: &Drawing) -> Vec<Value> {
         .filter_map(|l| {
             let viewports = l.entities.iter().filter(|e| matches!(&e.kind, EntityKind::Viewport(v) if v.id != 1)).count();
             let objects = l.entities.iter().filter(|e| !matches!(e.kind, EntityKind::Viewport(_))).count();
-            (viewports + objects > 0)
-                .then(|| json!({ "name": l.name, "objects": objects, "viewports": viewports, "status": "not imported: sheets are made in AORMS-Works" }))
+            (viewports + objects > 0).then(
+                || json!({ "name": l.name, "objects": objects, "viewports": viewports, "status": "not imported: sheets are made in AORMS-Works" }),
+            )
         })
         .collect()
 }

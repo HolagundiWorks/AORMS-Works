@@ -153,12 +153,12 @@ Generated-in-code assets are original and have no file to list:
 | `assets/blocks/structural/STRC-StripFootingConstructionDetail.dxf` | Innerscene | [Strip footing construction detail](https://www.innerscene.com/tools/library/drawings/strip-footing-construction-detail-773c5c44) | CC0 1.0 | Construction detail, 1:1 mm |
 | `assets/blocks/structural/STRC-TwoBaySlabFormwork.dxf` | Innerscene | [Two-bay slab formwork plan](https://www.innerscene.com/tools/library/drawings/two-bay-slab-formwork-plan-plan-de-coffrage-43c5de93) | CC0 1.0 | Construction detail, 1:1 mm |
 | `assets/smartblocks/README.md` | AORMS-Works drafting contributors | notes for the smart block library | MIT OR Apache-2.0 | |
-| `assets/smartblocks/electrical.json` | AORMS-Works drafting contributors | original parametric block definitions (`osas-smartblocks` v1) | MIT OR Apache-2.0 | built into the engine |
-| `assets/smartblocks/hvac.json` | AORMS-Works drafting contributors | original parametric block definitions (`osas-smartblocks` v1) | MIT OR Apache-2.0 | built into the engine |
-| `assets/smartblocks/interior.json` | AORMS-Works drafting contributors | original parametric block definitions (`osas-smartblocks` v1) | MIT OR Apache-2.0 | built into the engine |
-| `assets/smartblocks/plumbing.json` | AORMS-Works drafting contributors | original parametric block definitions (`osas-smartblocks` v1) | MIT OR Apache-2.0 | built into the engine |
-| `assets/smartblocks/rcc.json` | AORMS-Works drafting contributors | original parametric block definitions (`osas-smartblocks` v1) | MIT OR Apache-2.0 | built into the engine |
-| `assets/smartblocks/structural.json` | AORMS-Works drafting contributors | original parametric block definitions (`osas-smartblocks` v1) | MIT OR Apache-2.0 | built into the engine |
+| `assets/smartblocks/electrical.json` | AORMS-Works drafting contributors | original parametric block definitions (`aorms-smartblocks` v1) | MIT OR Apache-2.0 | built into the engine |
+| `assets/smartblocks/hvac.json` | AORMS-Works drafting contributors | original parametric block definitions (`aorms-smartblocks` v1) | MIT OR Apache-2.0 | built into the engine |
+| `assets/smartblocks/interior.json` | AORMS-Works drafting contributors | original parametric block definitions (`aorms-smartblocks` v1) | MIT OR Apache-2.0 | built into the engine |
+| `assets/smartblocks/plumbing.json` | AORMS-Works drafting contributors | original parametric block definitions (`aorms-smartblocks` v1) | MIT OR Apache-2.0 | built into the engine |
+| `assets/smartblocks/rcc.json` | AORMS-Works drafting contributors | original parametric block definitions (`aorms-smartblocks` v1) | MIT OR Apache-2.0 | built into the engine |
+| `assets/smartblocks/structural.json` | AORMS-Works drafting contributors | original parametric block definitions (`aorms-smartblocks` v1) | MIT OR Apache-2.0 | built into the engine |
 | `assets/specs/indian-index.json` | AORMS-Works drafting contributors | open Indian / IFC **code index** (ids and short titles only; not BIS/IS/CPWD body text; no DSR rates) | MIT OR Apache-2.0 | built into the engine (`spec.*`) |
 
 ## Interface translations

@@ -1,6 +1,6 @@
 //! `takeoff.record`: the take-off as records in the project file, for AORMS-Works to read.
 //!
-//! The record layout matches AORMS-Works `OspTakeoff` / `.acly` `takeoff_*` tables, version 1 (revised 2026-10-19). One project file
+//! The record layout matches AORMS-Works `AclyTakeoff` / `.acly` `takeoff_*` tables, version 1 (revised 2026-10-19). One project file
 //! holds many drawings, so every record id is `(kind << 56) | (slot << 32) | n`: the kind (1 header, 3 wall,
 //! 4 opening, 5 column, 6 lintel, 7 room, 8 slab, 9 annotated-PDF chunk), the drawing's slot and the item's
 //! number. The slot comes from the drawing id (`slot_for`), is probed past a slot another drawing holds, and is

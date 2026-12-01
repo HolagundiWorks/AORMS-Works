@@ -113,7 +113,11 @@ pub(crate) fn convert_with(mut cmd: Command, bytes: &[u8], limits: Limits, timeo
     let stage = std::env::var_os("AORMS_DWG_STAGE").is_some();
     let t0 = Instant::now();
     if bytes.len() > limits.max_dwg_bytes {
-        return Err(format!("DWG: the file is {}, larger than the {} AORMS-Works CAD opens", mb(bytes.len() as u64), mb(limits.max_dwg_bytes as u64)));
+        return Err(format!(
+            "DWG: the file is {}, larger than the {} AORMS-Works CAD opens",
+            mb(bytes.len() as u64),
+            mb(limits.max_dwg_bytes as u64)
+        ));
     }
     #[cfg(windows)]
     {

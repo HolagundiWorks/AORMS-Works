@@ -15,8 +15,8 @@
 //! nothing and leave their gap empty.
 
 use aorms_drawing::{Drawing, Linetype};
-use aorms_text::{Shaped, TextFont, TextParams};
 use aorms_geometry::Vec2;
+use aorms_text::{Shaped, TextFont, TextParams};
 
 /// Upper bound on the texts drawn along one run (hostile scales; `apply` caps the dashes).
 const MAX_TEXTS: usize = 10_000;

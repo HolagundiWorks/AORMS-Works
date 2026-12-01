@@ -273,7 +273,11 @@ pub fn registry() -> Vec<ToolDef> {
                 }
             },
             run: |s, a| {
-                if a.get("fix") == Some(&Value::Bool(true)) { exec(s, "validate", json!({ "fix": true })) } else { aorms_auditor::validate_drawing(s) }
+                if a.get("fix") == Some(&Value::Bool(true)) {
+                    exec(s, "validate", json!({ "fix": true }))
+                } else {
+                    aorms_auditor::validate_drawing(s)
+                }
             },
         },
         ToolDef {

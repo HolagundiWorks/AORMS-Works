@@ -1,8 +1,8 @@
 //! The parametric wall slice: graph → preview → commit (one undo step) → stale detection →
 //! take-off facts, and the graph surviving a DXF save.
 
-use aorms_drawing::{EntityKind, Handle, Line};
 use aorms_cad::Session;
+use aorms_drawing::{EntityKind, Handle, Line};
 use aorms_geometry::Vec3;
 use serde_json::{Value, json};
 
@@ -73,7 +73,7 @@ fn wall_preview_commit_undo_and_takeoff() {
     assert_eq!(row["height_mm"], 3000.0);
     assert_eq!(row["thickness_mm"], 230.0);
     assert_eq!(row["layer"], "A-WALL");
-    assert_eq!(t["walls"][0]["provenance"]["componentType"], "osas.wall");
+    assert_eq!(t["walls"][0]["provenance"]["componentType"], "aorms.wall");
     assert!(row.get("plaster").is_none() && row.get("cost").is_none());
 
     // Undo removes the lines and the link together; redo brings both back.

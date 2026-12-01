@@ -12,8 +12,8 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
-use aorms_text::{GlyphMeshKey, GlyphPlace, glyph_font_unit_contours};
 use aorms_geometry::{Mat3, Vec2};
+use aorms_text::{GlyphMeshKey, GlyphPlace, glyph_font_unit_contours};
 
 use crate::fill;
 
@@ -84,8 +84,8 @@ pub fn filled_tris(key: Option<GlyphMeshKey>, place: Option<GlyphPlace>, post_xf
 #[cfg(test)]
 mod tests {
     use super::*;
-    use aorms_text::{TextFont, shape_line, with_world_chord_tol};
     use aorms_geometry::Vec2;
+    use aorms_text::{TextFont, shape_line, with_world_chord_tol};
 
     fn outline_font() -> Option<TextFont> {
         for name in ["DejaVuSans", "LiberationSans-Regular", "Arial", "Segoe UI"] {

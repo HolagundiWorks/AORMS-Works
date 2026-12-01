@@ -29,7 +29,7 @@ public sealed class ProjectInfo
     /// <summary>Absolute or relative path to project logo image (png/jpg).</summary>
     public string LogoPath { get; set; } = "";
     /// <summary>The project file (<c>.acly</c>) this project opens; take-off is read from it on the Take-off page.</summary>
-    public string OspPath { get; set; } = "";
+    public string AclyPath { get; set; } = "";
     /// <summary>Annotated drawing PDFs fetched from the project file, one per drawing.</summary>
     public List<StoredAnnotatedDrawing> AnnotatedDrawings { get; } = new();
 
@@ -51,7 +51,7 @@ public sealed class ProjectInfo
         ["cin"] = Cin,
         ["pan"] = Pan,
         ["logo_path"] = LogoPath,
-        ["osp_path"] = OspPath,
+        ["acly_path"] = AclyPath,
         ["annotated_drawings"] = new JsonArray(AnnotatedDrawings.Select(a => (JsonNode)a.ToJson()).ToArray())
     };
 
@@ -72,7 +72,7 @@ public sealed class ProjectInfo
         Cin = o["cin"]?.GetValue<string>() ?? "";
         Pan = o["pan"]?.GetValue<string>() ?? "";
         LogoPath = o["logo_path"]?.GetValue<string>() ?? "";
-        OspPath = o["osp_path"]?.GetValue<string>() ?? o["takeoff_vdb_path"]?.GetValue<string>() ?? "";
+        AclyPath = o["acly_path"]?.GetValue<string>() ?? o[Office.Shared.LegacyFiles.ProjectPathKey]?.GetValue<string>() ?? o["takeoff_vdb_path"]?.GetValue<string>() ?? "";
         AnnotatedDrawings.Clear();
         if (o["annotated_drawings"] is JsonArray ad)
             foreach (var e in ad.OfType<JsonObject>()) AnnotatedDrawings.Add(StoredAnnotatedDrawing.FromJson(e));
@@ -94,7 +94,7 @@ public sealed class ProjectInfo
         Cin = "";
         Pan = "";
         LogoPath = "";
-        OspPath = "";
+        AclyPath = "";
         AnnotatedDrawings.Clear();
     }
 

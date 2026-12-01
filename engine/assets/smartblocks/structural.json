@@ -1,5 +1,5 @@
 {
-  "format": "osas-smartblocks",
+  "format": "aorms-smartblocks",
   "version": 1,
   "discipline": "structural",
   "note": "Steel sections and base plates drawn from the dimensions you give (no section tables are built in). Geometry in millimetres about the insertion point; root and toe radii are not drawn.",

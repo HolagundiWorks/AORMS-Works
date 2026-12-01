@@ -225,7 +225,8 @@ pub fn png_framed(d: &Drawing, space: &Space, width: u32, height: u32, window: O
     };
     let list = aorms_render::build(d, space, &opts);
     let view = png_view(&list.bounds, width, height, window);
-    aorms_render::raster::render_png(&list, &view, &aorms_render::raster::RasterOptions::default()).ok_or_else(|| IoError::Format("render failed".into()))
+    aorms_render::raster::render_png(&list, &view, &aorms_render::raster::RasterOptions::default())
+        .ok_or_else(|| IoError::Format("render failed".into()))
 }
 
 /// The raster view a PNG export uses.
