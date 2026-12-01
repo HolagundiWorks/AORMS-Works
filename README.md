@@ -1,10 +1,11 @@
 # AORMS-Works
 
-This repository (named `MynaWorks` until the owner renames it `aorms-works`) holds **AORMS-Works**, the Windows application of the
-**AORMS Suite** for drafting, take-off and estimating, and the products it grew from. Suite plan: `HolagundiWorks/AORMS`, `docs/README.md`.
+This repository (`HolagundiWorks/AORMS-Works`, named `MynaWorks` until 1 December 2026) holds **AORMS-Works**, the Windows application of the
+**AORMS Suite** for drafting, take-off and estimating, and the products it grew from. Suite plan: `HolagundiWorks/AORMS-Hub`, `docs/README.md`.
 
-> **Names.** AORMS Suite products: AORMS-Hub (web; AORMS repository), **AORMS-Works** (this repository), AORMS-Mobile (Android),
-> AORMS-UI (design system; the MynaUI repository, which holds every design token), AORMS-AI (intelligence layer). AORMS-Works was called
+> **Names.** AORMS Suite products: AORMS-Hub (web; repository `AORMS-Hub`), **AORMS-Works** (this repository), AORMS-Mobile (Android;
+> `AORMS-Mobile`), AORMS-UI (design system; `AORMS-UI`, formerly MynaUI, which holds every design token), AORMS-AI (intelligence layer;
+> `AORMS-AI`), AORMS-Form (3D; `AORMS-Form`). AORMS-Works was called
 > **ACLAYS** from 30 November to 1 December 2026; documents written then have been updated to the current name. MynaCAD and MynaOps are
 > archived as products and stay here as the engine and reference source of AORMS-Works.
 
