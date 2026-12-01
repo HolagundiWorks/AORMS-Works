@@ -13,7 +13,7 @@ public sealed class LegacyImportException(string message, string? existing = nul
 }
 
 /// <summary>
-/// Bringing a project file from before ACLAYS (<c>.osp</c>) in (ACLAYS docs/ACLY-PROJECT-FILE.md, "Import of an .osp"): a copy beside it under the
+/// Bringing a project file from before the .acly format (<c>.osp</c>) in (AORMS-Works docs/ACLY-PROJECT-FILE.md, "Import of an .osp"): a copy beside it under the
 /// <c>.acly</c> name, checked before it takes the name. The contents are unchanged (same tables, format id, project ID and revision); the <c>.osp</c>
 /// is opened read-only and never written.
 /// </summary>

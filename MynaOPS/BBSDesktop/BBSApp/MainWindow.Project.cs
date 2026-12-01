@@ -132,7 +132,7 @@ public sealed partial class MainWindow
     {
         var picker = new Windows.Storage.Pickers.FileOpenPicker { ViewMode = Windows.Storage.Pickers.PickerViewMode.List, SuggestedStartLocation = Windows.Storage.Pickers.PickerLocationId.DocumentsLibrary };
         picker.FileTypeFilter.Add(OdpFile.Extension);
-        picker.FileTypeFilter.Add(OdpFile.LegacyExtension);      // a project from before ACLAYS: imported as a .acly copy
+        picker.FileTypeFilter.Add(OdpFile.LegacyExtension);      // a project from before the .acly format: imported as a .acly copy
         WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(this));
         var file = await picker.PickSingleFileAsync();
         if (file is not null) await OpenProjectFileAsync(file.Path);
@@ -236,7 +236,7 @@ public sealed partial class MainWindow
     internal void OpenProjectFile(string path, string? launcherDisplayName = null) => _ = OpenProjectFileAsync(path, launcherDisplayName);
 
     /// <summary>
-    /// Import an <c>.osp</c> (ACLAYS docs/ACLY-PROJECT-FILE.md, "Import of an .osp") after asking: a checked <c>.acly</c> copy beside it, the <c>.osp</c>
+    /// Import an <c>.osp</c> (AORMS-Works docs/ACLY-PROJECT-FILE.md, "Import of an .osp") after asking: a checked <c>.acly</c> copy beside it, the <c>.osp</c>
     /// left as it is. Returns the <c>.acly</c> to open, or null (cancelled or failed; the reason is shown). An <c>.acly</c> already there is offered instead.
     /// </summary>
     async Task<string?> ImportLegacyProjectAsync(string osp)
@@ -278,7 +278,7 @@ public sealed partial class MainWindow
     internal async Task OpenProjectFileAsync(string path, string? launcherDisplayName = null)
     {
         path = Path.GetFullPath(path);
-        // A project file from before ACLAYS (.osp) is never opened as a project: it is imported as a .acly copy, which then opens.
+        // A project file from before the .acly format (.osp) is never opened as a project: it is imported as a .acly copy, which then opens.
         if (OdpFile.LooksLikeLegacyPath(path))
         {
             if (await ImportLegacyProjectAsync(path) is { } acly) await OpenProjectFileAsync(acly, launcherDisplayName);

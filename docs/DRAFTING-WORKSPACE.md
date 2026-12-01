@@ -1,7 +1,7 @@
 # Drafting workspace on the open project
 
-> **2026-11-30:** this work now lives in [`ACLAYS/`](../ACLAYS/README.md): the shell code named here as MynaOps' (`BBSApp`, `Office.Shared`)
-> is in `ACLAYS/app`, the engine crates in `ACLAYS/engine`. MynaOps no longer has a Drafting tab (IMPLEMENTATION.md, decision O3).
+> **2026-11-30:** this work now lives in [`AORMS-Works/`](../AORMS-Works/README.md): the shell code named here as MynaOps' (`BBSApp`, `Office.Shared`)
+> is in `AORMS-Works/app`, the engine crates in `AORMS-Works/engine`. MynaOps no longer has a Drafting tab (IMPLEMENTATION.md, decision O3).
 
 Status: **design and first implementation (Phase 3, task 3.2); not run.** It needs Windows and `aad_host.dll`. What was built and what remains
 are at the end.
@@ -15,7 +15,7 @@ project without a project file, or no project, keeps the scratch drawing of mile
 ## Why
 
 The plan's first user milestone draws and measures a wall in the same window that prices it. A second MynaCAD process on the same file is the
-two-window arrangement ACLAYS replaces.
+two-window arrangement AORMS-Works replaces.
 
 ## Lifecycle
 
@@ -53,7 +53,7 @@ it (`ProjectLease.IsHeldByOther`). Before the drafting view existed no shell pro
 
 1. Open a project, show Drafting: the project's drawing opens; draw a wall; switch to Estimate and back: the wall, zoom and selection are there.
 2. Ctrl+S from Drafting and from Estimate: the drawing and the record are saved; reopening shows both.
-3. Start MynaCAD on the same project from Explorer while Drafting holds it: MynaCAD does not open it. Close ACLAYS, then MynaCAD opens it.
+3. Start MynaCAD on the same project from Explorer while Drafting holds it: MynaCAD does not open it. Close AORMS-Works, then MynaCAD opens it.
 4. With MynaCAD already open on the project, show Drafting: the message and Retry; close MynaCAD, Retry opens the drawing.
 5. Close the window with an unsaved drawing: asked; Cancel keeps both.
 

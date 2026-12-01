@@ -271,7 +271,7 @@ fn is_working_copy_of(path: &Path, source_name: &str) -> Option<bool> {
     Some(ours)
 }
 
-/// Carry an `.osp` working copy over to `acly` (ACLAYS `docs/ACLY-PROJECT-FILE.md`): a checked copy, kept when it is a working copy of
+/// Carry an `.osp` working copy over to `acly` (AORMS-Works `docs/ACLY-PROJECT-FILE.md`): a checked copy, kept when it is a working copy of
 /// `source_name`, removed otherwise. Does nothing when `acly` exists or `osp` does not; a failed copy leaves things as they were.
 #[cfg(not(target_arch = "wasm32"))]
 fn migrate_working_copy(osp: &Path, acly: &Path, source_name: &str) {
@@ -438,8 +438,8 @@ pub fn import_to(source: &str, out: &str) -> Result<OpenInfo, String> {
 /// is only ever read. `progress` receives one line per stage for the status bar.
 pub fn open_for_edit(path: &str, on_changed: OnChanged, progress: &dyn Fn(&str)) -> Result<Opened, String> {
     let src = Path::new(path);
-    // A project file from before ACLAYS (.osp) is never opened as a project: it is imported as a checked .acly copy beside it, which opens
-    // (ACLAYS docs/ACLY-PROJECT-FILE.md). The .osp is not written; an .acly already there is not overwritten ("open it instead").
+    // A project file from before the .acly format (.osp) is never opened as a project: it is imported as a checked .acly copy beside it, which opens
+    // (AORMS-Works docs/ACLY-PROJECT-FILE.md). The .osp is not written; an .acly already there is not overwritten ("open it instead").
     #[cfg(not(target_arch = "wasm32"))]
     if crate::cmd::file::is_legacy_container(path) {
         progress(&format!("Importing {}", file_name(src)));

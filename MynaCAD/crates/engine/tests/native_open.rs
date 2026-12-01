@@ -307,10 +307,10 @@ fn a_save_whose_backup_cannot_be_made_fails_and_leaves_the_file_as_it_was() {
     assert_eq!(aad_engine::backup::list(&native).len(), 2, "what the restore replaced is a backup too");
 }
 
-/// ACLAYS docs/ACLY-PROJECT-FILE.md: a working copy an earlier version left as `<name>.osp` (here with a saved edit) is carried over as the
+/// AORMS-Works docs/ACLY-PROJECT-FILE.md: a working copy an earlier version left as `<name>.osp` (here with a saved edit) is carried over as the
 /// `.acly` working copy, so the edit is not replaced by a fresh conversion, and the `.osp` is not written.
 #[test]
-fn an_osp_working_copy_from_before_aclays_is_carried_over_with_its_edits() {
+fn an_osp_working_copy_from_before_acly_is_carried_over_with_its_edits() {
     let d = dirs();
     let src = d.work.join("Plan.dxf");
     write_dxf(&src, 5);

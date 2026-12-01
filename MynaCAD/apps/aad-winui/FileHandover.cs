@@ -6,7 +6,7 @@ public enum HandoverKind
     /// <summary>Not a file MynaCAD hands over: the launch screen stays.</summary>
     None,
 
-    /// <summary>A project file (<c>.acly</c>, or an <c>.osp</c> from before ACLAYS that MynaOps imports): MynaOps opens it (adopting it first when needed). MynaCAD never opens it.</summary>
+    /// <summary>A project file (<c>.acly</c>, or an <c>.osp</c> from before the .acly format that MynaOps imports): MynaOps opens it (adopting it first when needed). MynaCAD never opens it.</summary>
     Project,
 
     /// <summary>A drawing (<c>.dwg</c>, <c>.dxf</c>): MynaOps asks where to import it (<c>--import-pick</c>).</summary>
@@ -26,7 +26,7 @@ public static class FileHandover
         }
         var ext = file.Trim().TrimEnd('"');
         ext = ext.Length > 0 ? System.IO.Path.GetExtension(ext) : "";
-        // A project file (.acly), or one from before ACLAYS (.osp), which MynaOps imports as a .acly (ACLAYS docs/ACLY-PROJECT-FILE.md).
+        // A project file (.acly), or one from before the .acly format (.osp), which MynaOps imports as a .acly (AORMS-Works docs/ACLY-PROJECT-FILE.md).
         if (string.Equals(ext, ".acly", StringComparison.OrdinalIgnoreCase) || string.Equals(ext, ".osp", StringComparison.OrdinalIgnoreCase))
         {
             return HandoverKind.Project;

@@ -1,5 +1,5 @@
 //! Drawing version history, kept in the project file (`.acly`) or, for a drawing that is not one, in a sidecar `<drawing>.history.acly`
-//! (a sidecar made before ACLAYS, `<drawing>.history.osp`, keeps being used, so no history is lost).
+//! (a sidecar made before the .acly format, `<drawing>.history.osp`, keeps being used, so no history is lost).
 //!
 //! Opaque payloads only: the engine supplies entity / definition / layout JSON bytes.
 //! Ids use kinds `0x40`–`0x45` so they never clash with take-off kinds 1–9.
@@ -871,7 +871,7 @@ mod tests {
     }
 
     #[test]
-    fn a_sidecar_from_before_aclays_keeps_being_used_until_a_new_one_exists() {
+    fn a_sidecar_from_before_acly_keeps_being_used_until_a_new_one_exists() {
         let dir = tempfile::tempdir().unwrap();
         let drawing = dir.path().join("house.dxf");
         let earlier = dir.path().join("house.dxf.history.osp");

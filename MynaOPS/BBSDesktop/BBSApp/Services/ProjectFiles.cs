@@ -15,7 +15,7 @@ namespace BBSApp.Services;
 public static class ProjectFiles
 {
     /// <summary>The project file: one SQLite file with the drawing, the take-off and the project (<see cref="OdpFile"/>).</summary>
-    public const string Extension = OdpFile.Extension;   // ".acly"; an ".osp" is imported, not opened (ACLAYS docs/ACLY-PROJECT-FILE.md)
+    public const string Extension = OdpFile.Extension;   // ".acly"; an ".osp" is imported, not opened (AORMS-Works docs/ACLY-PROJECT-FILE.md)
     public static bool IsOdp(string? path) =>
         !string.IsNullOrEmpty(path) && path.EndsWith(Extension, StringComparison.OrdinalIgnoreCase);
 

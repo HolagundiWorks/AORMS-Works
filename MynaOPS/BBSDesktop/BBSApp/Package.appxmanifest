@@ -35,7 +35,7 @@
           </uap:FileTypeAssociation>
         </uap:Extension>
         <uap:Extension Category="windows.fileTypeAssociation">
-          <uap:FileTypeAssociation Name="aclaysproject">
+          <uap:FileTypeAssociation Name="aormsworksproject">
             <uap:DisplayName>MynaOps project</uap:DisplayName>
             <uap:SupportedFileTypes>
               <uap:FileType>.acly</uap:FileType>

@@ -1,29 +1,29 @@
 # Windows run checklist
 
-Everything implemented on Linux (2026-11-29 and 2026-11-30) that still needs a Windows x64 machine, in the order to run it. ACLAYS builds from
-`ACLAYS/` alone ([ACLAYS/README.md](../ACLAYS/README.md)); MynaOps (section 4) is checked separately. Each item names the task in
+Everything implemented on Linux (2026-11-29 and 2026-11-30) that still needs a Windows x64 machine, in the order to run it. AORMS-Works builds from
+`AORMS-Works/` alone ([AORMS-Works/README.md](../AORMS-Works/README.md)); MynaOps (section 4) is checked separately. Each item names the task in
 [IMPLEMENTATION.md](IMPLEMENTATION.md) and the expected result. Record results in that page's task rows.
 
 Sections 1 and 2 (without MynaCAD's own `cargo xtask ci`) also run in the repository's CI on a Windows runner,
-`.github/workflows/aclays-ci.yml`; its results stand in for them when it passes. Section 3 is manual.
+`.github/workflows/aorms-works-ci.yml`; its results stand in for them when it passes. Section 3 is manual.
 
-## 1. Build (from `ACLAYS/`)
+## 1. Build (from `AORMS-Works/`)
 
-1. Drafting engine: from `ACLAYS/engine`, `cargo build --release -p aad-host` (gives `target/release/aad_host.dll`).
-2. Operations engine: from `ACLAYS/app` in a Developer PowerShell, `cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release`,
+1. Drafting engine: from `AORMS-Works/engine`, `cargo build --release -p aad-host` (gives `target/release/aad_host.dll`).
+2. Operations engine: from `AORMS-Works/app` in a Developer PowerShell, `cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release`,
    `cmake --build build`, then `build\bbs_tests.exe` (expected: 0 failures, as on Linux).
-3. The app: from `ACLAYS/app`, `dotnet build BBSApp/BBSApp.csproj -c Release -p:Platform=x64 -p:WindowsPackageType=None`. Expected: builds,
-   and `ACLAYS.exe` has `aad_host.dll` and `bbs_engine.dll` beside it (the project picks up both). The C# was only type-checked on Linux
+3. The app: from `AORMS-Works/app`, `dotnet build BBSApp/BBSApp.csproj -c Release -p:Platform=x64 -p:WindowsPackageType=None`. Expected: builds,
+   and `AORMS-Works.exe` has `aad_host.dll` and `bbs_engine.dll` beside it (the project picks up both). The C# was only type-checked on Linux
    without XAML; the XAML-generated names are compiled here for the first time.
-4. The installer: `powershell -ExecutionPolicy Bypass -File ACLAYS\installer\build-installer.ps1` gives `ACLAYS\artifacts\installer\ACLAYS-Setup-<v>.exe`.
+4. The installer: `powershell -ExecutionPolicy Bypass -File AORMS-Works\installer\build-installer.ps1` gives `AORMS-Works\artifacts\installer\AORMS-Works-Setup-<v>.exe`.
 
-## 2. Automated tests (from `ACLAYS/app`)
+## 2. Automated tests (from `AORMS-Works/app`)
 
 1. `dotnet test Office.Shared.Tests`. Expected: all pass. On Linux 301 pass and 11 fail, all Windows-only (named mutexes, Windows path hashing,
    `powershell.exe`, a CRLF fixture); those 11 should pass here.
 2. `dotnet test BBSApp.Logic.Tests`. Expected: 17 pass (as on Linux), including the reference estimate (`EstimateBaselineTests`).
 3. `dotnet test AQC.CadImport.Tests`. Expected: 110 pass.
-4. From `ACLAYS/engine`: `cargo test --workspace` (now including `aad-host`) and `cargo clippy --workspace -- -D warnings`.
+4. From `AORMS-Works/engine`: `cargo test --workspace` (now including `aad-host`) and `cargo clippy --workspace -- -D warnings`.
 
 ## 3. Manual checks in the shell
 
@@ -50,8 +50,8 @@ Sections 1 and 2 (without MynaCAD's own `cargo xtask ci`) also run in the reposi
 | 3.4 | Import a take-off, open the File menu; undo it; draw, then Undo in drawing | "Undo import of <drawing> (estimate rows: …)"; then disabled; the drawing edit undone, estimate untouched |
 | 4.4 | Save a changed drawing without recording the take-off, open Take-off | "measured before the drawing's last save" on that drawing; rows still importable |
 | R6 | Create a project in the wizard, open Estimate | No sample rows (no MW1); the start screen before any project still shows samples |
-| ACLAYS | Install ACLAYS on a machine with MynaOps and MynaCAD installed; double-click a `.acly`; File > Open an `.osp`; in MynaCAD open an `.osp` and a DWG with an old `.osp` working copy beside it | ACLAYS installs to `%LocalAppData%\Programs\ACLAYS` and MynaOps and MynaCAD stay installed and start; its first start copies MynaOps' settings to `%LocalAppData%\ACLAYS`; the `.acly` opens in ACLAYS; the `.osp` is imported as a `.acly` after the question (an existing `.acly` offered instead); MynaCAD imports it the same way and carries the working copy over with its edits |
-| O3 | Open one project in MynaOps and in ACLAYS at once; then in ACLAYS while MynaCAD has it | The second is refused as "open in another ACLAYS or MynaOps window"; with MynaCAD holding it, ACLAYS's Drafting page says MynaCAD has it open and ACLAYS does not ask MynaCAD to close |
+| AORMS-Works | Install AORMS-Works on a machine with MynaOps and MynaCAD installed; double-click a `.acly`; File > Open an `.osp`; in MynaCAD open an `.osp` and a DWG with an old `.osp` working copy beside it | AORMS-Works installs to `%LocalAppData%\Programs\AORMS-Works` and MynaOps and MynaCAD stay installed and start; its first start copies MynaOps' settings to `%LocalAppData%\AORMS-Works`; the `.acly` opens in AORMS-Works; the `.osp` is imported as a `.acly` after the question (an existing `.acly` offered instead); MynaCAD imports it the same way and carries the working copy over with its edits |
+| O3 | Open one project in MynaOps and in AORMS-Works at once; then in AORMS-Works while MynaCAD has it | The second is refused as "open in another AORMS-Works or MynaOps window"; with MynaCAD holding it, AORMS-Works's Drafting page says MynaCAD has it open and AORMS-Works does not ask MynaCAD to close |
 | 1.6 | Show and hide Drafting 50 times, open and close a project 20 times | No sustained growth in GDI/USER handles or private bytes |
 
 ## 4. MynaOps (from `MynaOPS/BBSDesktop`)

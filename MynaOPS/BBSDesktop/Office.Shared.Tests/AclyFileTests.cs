@@ -8,7 +8,7 @@ using Xunit;
 
 namespace Office.Shared.Tests;
 
-/// <summary>The project file is .acly; an .osp is imported as a .acly copy and never written (ACLAYS docs/ACLY-PROJECT-FILE.md).</summary>
+/// <summary>The project file is .acly; an .osp is imported as a .acly copy and never written (AORMS-Works docs/ACLY-PROJECT-FILE.md).</summary>
 [Collection("ops-first")]
 public sealed class AclyFileTests : OpsFirstTestBase
 {
@@ -18,7 +18,7 @@ public sealed class AclyFileTests : OpsFirstTestBase
         return Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path)));
     }
 
-    /// <summary>An .osp as MynaCAD or MynaOps wrote it before ACLAYS: a project file with a drawing, take-off and a record.</summary>
+    /// <summary>An .osp as MynaCAD or MynaOps wrote it before the .acly format: a project file with a drawing, take-off and a record.</summary>
     string LegacyProject(string name = "My House #1.osp")
     {
         var path = Project(name, drawing: "legacy drawing");

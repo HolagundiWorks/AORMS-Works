@@ -30,9 +30,9 @@ public sealed partial class OdpFile : IDisposable
 {
     public const string Format = SuiteWire.ProjectFileFormat;
     public const int Version = 1;
-    /// <summary>The project file's extension (ACLAYS docs/ACLY-PROJECT-FILE.md). Only the extension changed from <see cref="LegacyExtension"/>: the contents, <see cref="Format"/> included, are the same.</summary>
+    /// <summary>The project file's extension (AORMS-Works docs/ACLY-PROJECT-FILE.md). Only the extension changed from <see cref="LegacyExtension"/>: the contents, <see cref="Format"/> included, are the same.</summary>
     public const string Extension = ".acly";
-    /// <summary>The extension project files had before ACLAYS. Such a file is not opened as a project; it is imported (<see cref="LegacyProjectImport"/>).</summary>
+    /// <summary>The extension project files had before the .acly format. Such a file is not opened as a project; it is imported (<see cref="LegacyProjectImport"/>).</summary>
     public const string LegacyExtension = ".osp";
 
     // The same tables as aad-odp's SCHEMA; a test opens a file the Rust side wrote and checks they match.
@@ -72,7 +72,7 @@ CREATE INDEX IF NOT EXISTS change_revision ON change (revision);";
     /// <summary>True when the name ends in <c>.acly</c> (no file is touched).</summary>
     public static bool LooksLikeOdpPath(string? path) => !string.IsNullOrEmpty(path) && path.EndsWith(Extension, StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>True when the name ends in <c>.osp</c>, a project file from before ACLAYS that is imported, not opened (no file is touched).</summary>
+    /// <summary>True when the name ends in <c>.osp</c>, a project file from before the .acly format that is imported, not opened (no file is touched).</summary>
     public static bool LooksLikeLegacyPath(string? path) => !string.IsNullOrEmpty(path) && path.EndsWith(LegacyExtension, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>True when the file starts like SQLite (cheap check before <see cref="Open"/>).</summary>

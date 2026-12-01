@@ -21,7 +21,7 @@ public class FileHandoverTests
     [Theory]
     [InlineData(@"C:\p\house.acly", HandoverKind.Project)]
     [InlineData(@"C:\p\HOUSE.ACLY", HandoverKind.Project)]
-    [InlineData(@"C:\p\house.osp", HandoverKind.Project)]      // from before ACLAYS: MynaOps imports it
+    [InlineData(@"C:\p\house.osp", HandoverKind.Project)]      // from before the .acly format: MynaOps imports it
     [InlineData(@"C:\p\HOUSE.OSP", HandoverKind.Project)]
     [InlineData(@"C:\p\plan.dxf", HandoverKind.Drawing)]
     [InlineData(@"C:\p\plan.DWG", HandoverKind.Drawing)]

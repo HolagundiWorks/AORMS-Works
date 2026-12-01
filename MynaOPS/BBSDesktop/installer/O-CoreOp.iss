@@ -73,7 +73,7 @@ Source: "{#CadPayload}\*"; DestDir: "{localappdata}\Programs\O-Draft"; Flags: ig
 Root: HKCU; Subkey: "Software\Classes\.osp"; Flags: deletekey dontcreatekey
 Root: HKCU; Subkey: "Software\Classes\OSAS.Project"; Flags: deletekey dontcreatekey
 ; The project file (.acly) opens in MynaOps (the front door of the MynaOps and MynaCAD pair; docs/ops-first-workflow.md). Written without
-; createvalueifdoesntexist so an upgrade replaces what an earlier install left. ACLAYS installs its own association (ACLAYS.Project).
+; createvalueifdoesntexist so an upgrade replaces what an earlier install left. AORMS-Works installs its own association (AORMS-Works.Project).
 Root: HKCU; Subkey: "Software\Classes\.acly"; ValueType: string; ValueName: ""; ValueData: "MynaOps.Project"; Flags: uninsdeletevalue
 Root: HKCU; Subkey: "Software\Classes\MynaOps.Project"; ValueType: string; ValueName: ""; ValueData: "MynaOps project"; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\MynaOps.Project\shell"; ValueType: string; ValueName: ""; ValueData: "open"

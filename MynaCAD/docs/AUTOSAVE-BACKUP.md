@@ -1,6 +1,6 @@
 # Autosave, crash recovery and backups
 
-**ACLAYS (2026-11-30).** Project files and their backups are `.acly`. Backups an earlier version made (`<name> <UTC time> <reason>.osp` in the same folder) are still listed and can be restored: a restore copies their contents into the `.acly`. A drawing's history sidecar is `<drawing>.history.acly`; a `<drawing>.history.osp` an earlier version made keeps being used while no `.history.acly` exists, so no history is lost.
+**AORMS-Works (2026-11-30).** Project files and their backups are `.acly`. Backups an earlier version made (`<name> <UTC time> <reason>.osp` in the same folder) are still listed and can be restored: a restore copies their contents into the `.acly`. A drawing's history sidecar is `<drawing>.history.acly`; a `<drawing>.history.osp` an earlier version made keeps being used while no `.history.acly` exists, so no history is lost.
 
 Status: **implemented** in the engine and the host with headless tests (including a host process killed in the middle of editing). The shell part
 (status text, the restore question on start, File > Restore from Backup) is implemented in `apps/aad-winui` and compiles; it was not driven in a

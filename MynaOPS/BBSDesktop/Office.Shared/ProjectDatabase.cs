@@ -265,7 +265,7 @@ public static class ProjectDatabase
     /// <summary>The stamp and reason in a backup's file name, or null when the name is not a backup of a file with this stem (as MynaCAD parses it).</summary>
     public static (string Stamp, string Reason)? ParseBackupName(string stem, string name)
     {
-        // Backups are .acly; those made before ACLAYS are .osp and are still listed, so they can be restored (their contents are copied in).
+        // Backups are .acly; those made before the .acly format are .osp and are still listed, so they can be restored (their contents are copied in).
         var ext = name.EndsWith(OdpFile.Extension, StringComparison.Ordinal) ? OdpFile.Extension
             : name.EndsWith(OdpFile.LegacyExtension, StringComparison.Ordinal) ? OdpFile.LegacyExtension : null;
         if (ext is null || !name.StartsWith(stem + " ", StringComparison.Ordinal)) return null;

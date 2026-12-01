@@ -1,4 +1,4 @@
-//! The project file's extension and the import of a project file from before ACLAYS (ACLAYS `docs/ACLY-PROJECT-FILE.md`).
+//! The project file's extension and the import of a project file from before the .acly format (AORMS-Works `docs/ACLY-PROJECT-FILE.md`).
 //!
 //! A project file is `<name>.acly`. Only the extension changed: the contents (tables, `meta.format`, version, revision log) are those of the
 //! `.osp` files written before. An `.osp` is never opened as a project; [`import_legacy`] writes a checked `.acly` copy beside it and leaves the
@@ -13,7 +13,7 @@ use crate::{Error, FORMAT, Result, VERSION};
 
 /// The extension of a project file, without the dot.
 pub const EXTENSION: &str = "acly";
-/// The extension project files had before ACLAYS. Such a file is imported, not opened.
+/// The extension project files had before the .acly format. Such a file is imported, not opened.
 pub const LEGACY_EXTENSION: &str = "osp";
 
 fn has_extension(path: &Path, ext: &str) -> bool {
@@ -25,7 +25,7 @@ pub fn is_project_path(path: &Path) -> bool {
     has_extension(path, EXTENSION)
 }
 
-/// True for a project file from before ACLAYS (`.osp`). Nothing is read.
+/// True for a project file from before the .acly format (`.osp`). Nothing is read.
 pub fn is_legacy_path(path: &Path) -> bool {
     has_extension(path, LEGACY_EXTENSION)
 }
@@ -157,7 +157,7 @@ mod tests {
         crate::sha256_hex(&std::fs::read(path).unwrap())
     }
 
-    /// An `.osp` written the way both programs wrote project files before ACLAYS, with the log folded in: its path, project ID and revision.
+    /// An `.osp` written the way both programs wrote project files before the .acly format, with the log folded in: its path, project ID and revision.
     fn legacy_with_meta(dir: &Path, name: &str) -> (PathBuf, String, i64) {
         let path = dir.join(name);
         let mut odp = Odp::create(&path, "House").unwrap();

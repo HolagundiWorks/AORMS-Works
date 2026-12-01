@@ -2010,7 +2010,7 @@ public sealed partial class MainWindow : Window
             var picker = new FileOpenPicker();
             InitializeWithWindow.Initialize(picker, hwnd);
             picker.FileTypeFilter.Add(".acly");
-            picker.FileTypeFilter.Add(".osp");      // a project from before ACLAYS: opening it imports it as a .acly copy
+            picker.FileTypeFilter.Add(".osp");      // a project from before the .acly format: opening it imports it as a .acly copy
             picker.FileTypeFilter.Add(".dxf");
             picker.FileTypeFilter.Add(".dwg");
             var file = await picker.PickSingleFileAsync();

@@ -20,7 +20,7 @@ internal sealed class ViewportProbe : Form
 
     private ViewportProbe()
     {
-        Text = "ACLAYS viewport probe";
+        Text = "AORMS-Works viewport probe";
         Width = 960;
         Height = 640;
         var tabs = new TabControl { Dock = DockStyle.Fill };
@@ -83,7 +83,7 @@ internal sealed class ViewportProbe : Form
         bool present = File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, Library));
         if (args.Length == 1 && args[0] == "--check-library-file") return present ? 0 : 2;
         if (!present) {
-            MessageBox.Show("Place the Windows x64 aad_host.dll beside this executable.", "ACLAYS viewport probe");
+            MessageBox.Show("Place the Windows x64 aad_host.dll beside this executable.", "AORMS-Works viewport probe");
             return 2;
         }
         Application.EnableVisualStyles();

@@ -43,12 +43,12 @@ pub fn container() -> Option<&'static ContainerHooks> {
     CONTAINER.get()
 }
 
-/// True for a project file path (`.acly`; ACLAYS `docs/ACLY-PROJECT-FILE.md`). Kept as a string test so it builds for wasm too.
+/// True for a project file path (`.acly`; AORMS-Works `docs/ACLY-PROJECT-FILE.md`). Kept as a string test so it builds for wasm too.
 pub fn is_container(path: &str) -> bool {
     std::path::Path::new(path).extension().is_some_and(|e| e.eq_ignore_ascii_case("acly"))
 }
 
-/// True for a project file from before ACLAYS (`.osp`): it is imported as a `.acly` copy when opened, never opened as a project.
+/// True for a project file from before the .acly format (`.osp`): it is imported as a `.acly` copy when opened, never opened as a project.
 pub fn is_legacy_container(path: &str) -> bool {
     std::path::Path::new(path).extension().is_some_and(|e| e.eq_ignore_ascii_case("osp"))
 }
@@ -214,7 +214,7 @@ pub fn read_drawing_file(path: &str) -> std::result::Result<Prepared, String> {
         return read_container(path).map(prepare);
     }
     if is_legacy_container(path) {
-        return Err(format!("{path} is a project file from before ACLAYS: open it to import it as a .acly project first"));
+        return Err(format!("{path} is a project file from before the .acly format: open it to import it as a .acly project first"));
     }
     let hooks = io().ok_or_else(|| "file formats are not available in this build".to_string())?;
     let bytes = std::fs::read(path).map_err(|e| format!("{path}: {e}"))?;

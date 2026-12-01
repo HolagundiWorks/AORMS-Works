@@ -1,9 +1,9 @@
 # Project file writers and ownership
 
-> **2026-11-30:** this work now lives in [`ACLAYS/`](../ACLAYS/README.md): the shell code named here as MynaOps' (`BBSApp`, `Office.Shared`)
-> is in `ACLAYS/app`, the engine crates in `ACLAYS/engine`. MynaOps no longer has a Drafting tab (IMPLEMENTATION.md, decision O3).
+> **2026-11-30:** this work now lives in [`AORMS-Works/`](../AORMS-Works/README.md): the shell code named here as MynaOps' (`BBSApp`, `Office.Shared`)
+> is in `AORMS-Works/app`, the engine crates in `AORMS-Works/engine`. MynaOps no longer has a Drafting tab (IMPLEMENTATION.md, decision O3).
 
-Status: **inventory, Phase 2 task 2.1; gap 1 fixed by task 2.2, gap 2 by 2.4, gap 4 by 2.3.** Traced from source at ACLAYS 7d4e65f. No code was changed for this page. Owner decisions are marked
+Status: **inventory, Phase 2 task 2.1; gap 1 fixed by task 2.2, gap 2 by 2.4, gap 4 by 2.3.** Traced from source at AORMS-Works 7d4e65f. No code was changed for this page. Owner decisions are marked
 **Decision**. Line references are to that revision.
 
 ## The file

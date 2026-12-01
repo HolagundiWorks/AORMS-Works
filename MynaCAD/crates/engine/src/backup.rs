@@ -59,7 +59,7 @@ fn compact(utc: &str) -> String {
 }
 
 fn parse_name(file_stem: &str, name: &str) -> Option<(String, String)> {
-    // Backups are `.acly`; those made before ACLAYS are `.osp` and are still listed, so they can be restored (their contents are copied in).
+    // Backups are `.acly`; those made before the .acly format are `.osp` and are still listed, so they can be restored (their contents are copied in).
     let rest = name.strip_prefix(file_stem)?.strip_prefix(' ')?;
     let rest = rest.strip_suffix(".acly").or_else(|| rest.strip_suffix(".osp"))?;
     let (stamp, reason) = rest.split_once(' ').unwrap_or((rest, ""));

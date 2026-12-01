@@ -1,6 +1,6 @@
 # Opening a DWG or DXF: the native working copy
 
-**ACLAYS (2026-11-30).** The working copy is `<name>.acly` (ACLAYS `docs/ACLY-PROJECT-FILE.md`). A working copy an earlier version made, `<name>.osp` beside the source or in the cache, is carried over the first time the source is opened again: copied to `<name>.acly` with `aad_odp::legacy::import_legacy` (checked; the `.osp` is not written) and kept when it is this source's working copy, so its saved edits are not replaced by a fresh conversion. Opening an `.osp` project file imports it the same way and opens the `.acly`; an `.acly` already there is not overwritten ("open it instead").
+**AORMS-Works (2026-11-30).** The working copy is `<name>.acly` (AORMS-Works `docs/ACLY-PROJECT-FILE.md`). A working copy an earlier version made, `<name>.osp` beside the source or in the cache, is carried over the first time the source is opened again: copied to `<name>.acly` with `aad_odp::legacy::import_legacy` (checked; the `.osp` is not written) and kept when it is this source's working copy, so its saved edits are not replaced by a fresh conversion. Opening an `.osp` project file imports it the same way and opens the `.acly`; an `.acly` already there is not overwritten ("open it instead").
 
 Status: **implemented** in the engine, the host (`app.open`, the WinUI open path) and `aad-cli`, with tests, and measured on the two drawings
 below. The shell part (status text, the "source changed" question) is implemented in `apps/aad-winui` and compiles; it was not driven in a
