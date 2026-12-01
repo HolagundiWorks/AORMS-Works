@@ -1,0 +1,46 @@
+name: Windows viewport preview
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  viewport:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: engine
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Build and test the CAD host
+        working-directory: engine
+        run: |
+          cargo test --locked -p aorms-cad-host --lib
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo build --release --locked -p aorms-cad-host
+      - name: Test the take-off import
+        run: dotnet test app/AormsWorks.Takeoff.Tests -c Release
+      # A preview of the app with the drawing engine beside it, for the viewport navigation and display-scale checks
+      # (docs/WINDOWS-CHECKLIST.md).
+      - name: Publish the viewport preview
+        shell: pwsh
+        run: |
+          $hostDll = (Resolve-Path engine/target/release/aorms_cad_host.dll).Path
+          dotnet publish app/AormsWorks/AormsWorks.csproj -c Release -r win-x64 --self-contained true -p:Platform=x64 -p:WindowsPackageType=None "-p:AormsWorksCadHost=$hostDll" -o artifacts/viewport
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (!(Test-Path artifacts/viewport/AORMS-Works.exe)) { throw 'AORMS-Works executable missing' }
+          if (!(Test-Path artifacts/viewport/aorms_cad_host.dll)) { throw 'Drawing engine missing' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aorms-works-viewport-win-x64
+          path: artifacts/viewport
+          if-no-files-found: error
