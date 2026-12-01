@@ -1,0 +1,13 @@
+[package]
+name = "aorms-text"
+description = "AORMS-Works CAD text: the built-in single-stroke drafting font and TEXT/MTEXT layout"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+aorms-geometry = { workspace = true }
+skrifa = { workspace = true }

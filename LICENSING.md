@@ -1,17 +1,20 @@
 # Licensing
 
-Each product keeps the open source licence it already has. Nothing is relicensed.
+AORMS-Works is open source and dual-licensed by **Human Centric Works, Hospet**. You may use it under **either**:
 
-| What | Licence | Licence text |
+1. the **GNU Affero General Public License v3.0 or later** ([LICENSE](LICENSE)), or
+2. a **commercial licence** from Human Centric Works that lifts the AGPL's copyleft and network-source obligations, on the same terms as the
+   one offered for AORMS-Works. Contact: support@hcworks.in · https://hcworks.in
+
+The AGPL applies because AORMS-Works contains the AORMS-Works operations code (AGPL-3.0-or-later). Parts of it keep their own, permissive licences, and
+may be used on their own under them:
+
+| Part | Licence | Text |
 |---|---|---|
-| [AORMS-Works](AORMS-Works) as a whole (it contains the MynaOps operations code) | **AGPL-3.0-or-later**, or Human Centric Works' commercial licence on the same terms as MynaOps' | [AORMS-Works/LICENSE](AORMS-Works/LICENSE), [AORMS-Works/LICENSING.md](AORMS-Works/LICENSING.md) |
-| [AORMS-Works/engine](AORMS-Works/engine) (the drafting engine copy, `aad_host.dll`) | MIT OR Apache-2.0, as in MynaCAD | [AORMS-Works/engine/LICENSE-MIT](AORMS-Works/engine/LICENSE-MIT), [AORMS-Works/engine/LICENSE-APACHE](AORMS-Works/engine/LICENSE-APACHE) |
-| [AORMS-Works/app/O.Ui](AORMS-Works/app/O.Ui) | MIT, as in MynaUI | [AORMS-Works/app/O.Ui/LICENSE](AORMS-Works/app/O.Ui/LICENSE) |
-| [MynaOPS](MynaOPS) (shell, `Office.Shared`, `AQC.CadImport`, `bbs_engine`) | AGPL-3.0-or-later, or the commercial licence | [MynaOPS/LICENSE](MynaOPS/LICENSE), [MynaOPS/LICENSING.md](MynaOPS/LICENSING.md) |
-| [MynaCAD](MynaCAD) (engine, `aad_host.dll`, `aad-cli`, CAD shell) | MIT OR Apache-2.0 | [MynaCAD/LICENSE-MIT](MynaCAD/LICENSE-MIT), [MynaCAD/LICENSE-APACHE](MynaCAD/LICENSE-APACHE), [MynaCAD/NOTICE](MynaCAD/NOTICE) |
-| [MynaUI](MynaUI) (`O.Ui`) | MIT | [MynaUI/LICENSE](MynaUI/LICENSE) |
-| This repository's own files outside those folders (`docs/`, `tools/`, `prototype/`, `.github/`) | AGPL-3.0-or-later | [MynaOPS/LICENSE](MynaOPS/LICENSE) |
+| `engine/` (the drafting engine crates, `aorms_cad_host.dll`) | MIT OR Apache-2.0 | [engine/LICENSE-MIT](engine/LICENSE-MIT), [engine/LICENSE-APACHE](engine/LICENSE-APACHE), [engine/NOTICE](engine/NOTICE) |
+| `app/Aorms.Ui/` (shared WinUI controls) | MIT | [app/Aorms.Ui/LICENSE](app/Aorms.Ui/LICENSE) |
+| everything else in this folder | AGPL-3.0-or-later or commercial | [LICENSE](LICENSE) |
 
-MynaCAD, MynaUI and the AORMS-Works engine copy never contain or link AGPL code, and no MynaCAD or MynaUI project references MynaOps
-(`tools/check-layout.sh`). Third-party licences: `THIRD_PARTY_LICENSES.md` in MynaCAD and `AORMS-Works/engine` for Rust, `NOTICE` in MynaOPS and
-AORMS-Works for the .NET dependencies. The review behind this page and its open questions: [docs/LICENSING-REVIEW.md](docs/LICENSING-REVIEW.md).
+Rules that keep this true: no AGPL-licensed file is added under `engine/`, and the engine never
+links AGPL code. Third-party licences: [engine/THIRD_PARTY_LICENSES.md](engine/THIRD_PARTY_LICENSES.md) for the Rust dependencies,
+[engine/ATTRIBUTION.md](engine/ATTRIBUTION.md) for the engine's assets, [NOTICE](NOTICE) for the application's .NET dependencies.

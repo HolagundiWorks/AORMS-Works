@@ -1,0 +1,144 @@
+{
+  "fixture": "AormsWorks.Takeoff.Tests/fixtures/small-house.json",
+  "import": "18 to add, 4 to update, 0 unchanged, 0 flagged, 0 skipped, 0 no longer in the drawing",
+  "civil": [
+    {
+      "code": "MSN-BRICK-M3",
+      "category": "Masonry",
+      "description": "Masonry wall 230 mm (Brick)",
+      "unit": "m\u00B3",
+      "qty": "5.630",
+      "level": "Lvl1",
+      "mark": "MW-Lvl1-001"
+    },
+    {
+      "code": "MSN-BRICK-M3",
+      "category": "Masonry",
+      "description": "Masonry wall 230 mm (Brick)",
+      "unit": "m\u00B3",
+      "qty": "3.747",
+      "level": "Lvl1",
+      "mark": "MW-Lvl1-002"
+    },
+    {
+      "code": "MSN-BRICK-M2",
+      "category": "Masonry",
+      "description": "Masonry wall 114 mm (Brick)",
+      "unit": "m\u00B2",
+      "qty": "9.720",
+      "level": "Lvl1",
+      "mark": "MW-Lvl1-003"
+    },
+    {
+      "code": "SH-STD",
+      "category": "Shuttering",
+      "description": "Shuttering \u00B7 Slab (from RCC S-Lvl1-001)",
+      "unit": "m\u00B2",
+      "qty": "61.425",
+      "level": "Lvl1",
+      "mark": "S-Lvl1-001"
+    },
+    {
+      "code": "FL-VIT-600x600",
+      "category": "Flooring",
+      "description": "Flooring \u00B7 Vitrified tiles \u00B7 600\u00D7600",
+      "unit": "m\u00B2",
+      "qty": "22.500",
+      "level": "Lvl1",
+      "mark": "FL-Lvl1-001"
+    },
+    {
+      "code": "FL-VIT-600x600",
+      "category": "Flooring",
+      "description": "Flooring \u00B7 Vitrified tiles \u00B7 600\u00D7600",
+      "unit": "m\u00B2",
+      "qty": "9.000",
+      "level": "Lvl1",
+      "mark": "FL-Lvl1-002"
+    },
+    {
+      "code": "DR-WD-110x150-32-BB",
+      "category": "Doors",
+      "description": "Wood door \u00B7 frame 110\u00D7150 \u00B7 shutter 32 mm \u00B7 Block Board \u00B7 Varnish",
+      "unit": "m\u00B2",
+      "qty": "2.520",
+      "level": "Lvl1",
+      "mark": "D3"
+    },
+    {
+      "code": "WF-VARN",
+      "category": "Doors",
+      "description": "Door wood finish \u00B7 Varnish",
+      "unit": "m\u00B2",
+      "qty": "2.520",
+      "level": "Lvl1",
+      "mark": "D3"
+    },
+    {
+      "code": "DR-WD-110x150-32-BB",
+      "category": "Doors",
+      "description": "Wood door \u00B7 frame 110\u00D7150 \u00B7 shutter 32 mm \u00B7 Block Board \u00B7 Varnish",
+      "unit": "m\u00B2",
+      "qty": "3.780",
+      "level": "Lvl1",
+      "mark": "D2"
+    },
+    {
+      "code": "WF-VARN",
+      "category": "Doors",
+      "description": "Door wood finish \u00B7 Varnish",
+      "unit": "m\u00B2",
+      "qty": "3.780",
+      "level": "Lvl1",
+      "mark": "D2"
+    },
+    {
+      "code": "WN-AL-2.5T",
+      "category": "Windows",
+      "description": "System Aluminium window \u00B7 2.5 Track",
+      "unit": "m\u00B2",
+      "qty": "1.440",
+      "level": "Lvl1",
+      "mark": "W3"
+    },
+    {
+      "code": "WN-AL-2.5T",
+      "category": "Windows",
+      "description": "System Aluminium window \u00B7 2.5 Track",
+      "unit": "m\u00B2",
+      "qty": "0.270",
+      "level": "Lvl1",
+      "mark": "V1"
+    }
+  ],
+  "materials": [
+    {
+      "code": "MAT-BRICK",
+      "category": "Units",
+      "description": "Bricks (modular)",
+      "unit": "nos",
+      "qty": "5484.308",
+      "level": "",
+      "mark": ""
+    },
+    {
+      "code": "MAT-CEMENT",
+      "category": "Cement",
+      "description": "OPC / PPC (civil works)",
+      "unit": "bags (50kg)",
+      "qty": "17.218",
+      "level": "",
+      "mark": ""
+    },
+    {
+      "code": "MAT-SAND",
+      "category": "Sand",
+      "description": "Fine aggregate (civil)",
+      "unit": "m\u00B3",
+      "qty": "3.587",
+      "level": "",
+      "mark": ""
+    }
+  ],
+  "steel": []
+}

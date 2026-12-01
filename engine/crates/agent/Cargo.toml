@@ -1,0 +1,15 @@
+[package]
+name = "aorms-ai-tools"
+description = "AORMS-Works CAD agent tool layer: allow-listed, schema-validated tools a local language model can call"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+aorms-cad = { workspace = true }
+aorms-auditor = { workspace = true }
+aorms-ai-runtime = { workspace = true }
+serde_json = { workspace = true }

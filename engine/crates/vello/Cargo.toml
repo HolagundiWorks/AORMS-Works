@@ -1,0 +1,20 @@
+[package]
+name = "aorms-render-vello"
+description = "Optional Vello (vello_cpu) paper/plot PNG path behind AORMS_CANVAS=vello — L5 quality spike only"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+aorms-colour = { workspace = true }
+aorms-geometry = { workspace = true }
+aorms-render = { workspace = true }
+# Linebender Vello CPU (Apache-2.0 OR MIT). Not the interactive canvas; plot/paper PNG compare only.
+# Default features: std, png, text, u8_pipeline. Multithreading stays off (never-crash / wasm-friendly).
+vello_cpu = { version = "0.3", default-features = true }
+
+[dev-dependencies]
+aorms-drawing = { workspace = true }

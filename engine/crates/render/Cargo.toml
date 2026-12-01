@@ -1,0 +1,26 @@
+[package]
+name = "aorms-render"
+description = "AORMS-Works CAD rendering: display lists (linetypes, hatches, text, blocks, dimensions) and a CPU rasteriser"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+aorms-geometry = { workspace = true }
+aorms-colour = { workspace = true }
+aorms-drawing = { workspace = true }
+aorms-text = { workspace = true }
+tiny-skia = { workspace = true }
+rayon = { workspace = true }
+earcutr = { workspace = true }
+
+[dev-dependencies]
+criterion = { version = "0.5", default-features = false, features = ["cargo_bench_support"] }
+serde_json = { workspace = true }
+
+[[bench]]
+name = "render"
+harness = false

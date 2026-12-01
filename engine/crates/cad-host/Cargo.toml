@@ -1,0 +1,61 @@
+[package]
+name = "aorms-cad-host"
+description = "Windows shell host: a session, the canvas mesh, and the C ABI the WinUI app calls"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+dbg_macro = "warn"
+todo = "warn"
+too_many_arguments = "allow"
+type_complexity = "allow"
+
+[lib]
+name = "aorms_cad_host"
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "aorms-dwg-worker"
+path = "src/bin/dwg_worker.rs"
+
+[features]
+
+[dependencies]
+aorms-colour = { workspace = true }
+rayon = { workspace = true }
+aorms-cad = { workspace = true }
+aorms-text = { workspace = true }
+aorms-exchange = { workspace = true }
+aorms-project-file = { workspace = true }
+aorms-dwg = { workspace = true }
+aorms-geometry = { workspace = true }
+aorms-render = { workspace = true }
+aorms-render-vello = { workspace = true }
+aorms-ai-tools = { workspace = true }
+aorms-ai-runtime = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+# Loopback client for AORMS AI Core (local OLMo) when llama is not compiled in.
+ureq = { version = "2", default-features = false, features = ["json", "tls"] }
+pollster = "0.4"
+raw-window-handle = "0.6"
+wgpu = "30"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_System_LibraryLoader",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[dev-dependencies]
+acadrust = "0.6.3"
+aorms-dxf = { workspace = true }
