@@ -1,16 +1,16 @@
 //! Standard architectural layer tools carried over from the Holgundi Consulting Works AutoLISP
-//! toolkit (`hcwtools.lsp`, section 7 and 10): reset, info, lock / unlock, audit, overrides,
-//! move, schedule and legend, working on the 36-layer standard set that `hcwlayers` creates
+//! toolkit (TOQ-CAD-KIT, sections 7 and 10): reset, info, lock / unlock, audit, overrides,
+//! move, schedule and legend, working on the 36-layer standard set that `stdlayers` creates
 //! (`set: standard`). Purge, audit and layer states already exist as `purge`, `audit` and
-//! `layerstate.*`. Command ids keep the `hcw*` prefix for scripts.
+//! `layerstate.*`. Command ids are `std*`; the toolkit's earlier names still work (`cmd/legacy.rs`).
 
 use aorms_colour::Color;
 use aorms_drawing::{HAlign, Handle, Lineweight, VAlign};
 use aorms_geometry::Vec2;
 use serde_json::{Value, json};
 
+use super::archkit::{PRESENTATION_LAYERS, STANDARD_LAYERS, add_on, drawing_units, ensure_layer};
 use super::draw::make_text;
-use super::hcw::{PRESENTATION_LAYERS, STANDARD_LAYERS, add_on, drawing_units, ensure_layer};
 use super::helpers::{line, lwpoly, rect_vertices};
 use super::*;
 use crate::{Result, Session};
@@ -21,34 +21,34 @@ const MAX_OBJECTS: usize = 5_000_000;
 
 pub fn specs() -> Vec<CommandSpec> {
     vec![
-        CommandSpec::new("hcwreset", "Reset Standard Layers", run_reset)
+        CommandSpec::new("stdreset", "Reset Standard Layers", run_reset)
             .menu(&["Architecture", "Standard Layers", "Reset to Standard"])
             .params("{} → {created, updated} (creates missing standard layers and sets colour, linetype, lineweight and description of existing ones to the standard; on, frozen, locked and plot are left alone)"),
-        CommandSpec::new("hcwinfo", "Standard Layer Table", run_info)
+        CommandSpec::new("stdinfo", "Standard Layer Table", run_info)
             .menu(&["Architecture", "Standard Layers", "Layer Table"])
             .params("{} → {version, layers: [{name, aci, linetype, lineweight (mm), description, exists}]}")
             .noundo(),
-        CommandSpec::new("hcwlock", "Lock Layers by Prefix", |s, p| run_lock(s, p, true))
+        CommandSpec::new("stdlock", "Lock Layers by Prefix", |s, p| run_lock(s, p, true))
             .menu(&["Architecture", "Standard Layers", "Lock by Prefix"])
             .params("{prefix: e.g. \"E-\"} → {changed}"),
-        CommandSpec::new("hcwunlock", "Unlock Layers by Prefix", |s, p| run_lock(s, p, false))
+        CommandSpec::new("stdunlock", "Unlock Layers by Prefix", |s, p| run_lock(s, p, false))
             .menu(&["Architecture", "Standard Layers", "Unlock by Prefix"])
             .params("{prefix} → {changed}"),
-        CommandSpec::new("hcwaudit2", "Find Non-Standard Layers", run_audit2)
+        CommandSpec::new("stdaudit", "Find Non-Standard Layers", run_audit2)
             .menu(&["Architecture", "Standard Layers", "Find Non-Standard Layers"])
             .params("{moveTo?: an existing layer} → {layers: [{layer, count}], total, moved} (objects, in all spaces, that are not on a standard or presentation layer; with `moveTo` they all move to that layer)"),
-        CommandSpec::new("hcwbyblock", "Find Property Overrides", run_overrides)
+        CommandSpec::new("stdbyblock", "Find Property Overrides", run_overrides)
             .menu(&["Architecture", "Standard Layers", "Find Property Overrides"])
             .params("{} → {count, layers: [{layer, count}]} (objects with an explicit colour, linetype or lineweight instead of ByLayer)")
             .noundo(),
-        CommandSpec::new("hcwmove", "Move to Standard Layer", run_move)
+        CommandSpec::new("stdmove", "Move to Standard Layer", run_move)
             .menu(&["Architecture", "Standard Layers", "Move to Standard Layer"])
             .params("{handles?, layer: a layer name, or the number (from 0) of an entry in the standard table} → {moved, layer}"),
-        CommandSpec::new("hcwschedule", "Standard Layer Schedule", run_schedule)
+        CommandSpec::new("stdschedule", "Standard Layer Schedule", run_schedule)
             .menu(&["Architecture", "Standard Layers", "Layer Schedule (CSV)"])
             .params("{path?} → {count, csv?, path?} (Layer, ACI, Linetype, LW_mm, Description, InDrawing, ObjectCount for the 36 standard layers)")
             .noundo(),
-        CommandSpec::new("hcwlegend", "Standard Layer Legend", run_legend)
+        CommandSpec::new("stdlegend", "Standard Layer Legend", run_legend)
             .menu(&["Architecture", "Standard Layers", "Layer Legend"])
             .params("{at: [x, y] (bottom-left), units?: mm|cm|m|ft|in} → {rows} (swatch, line and name of each standard layer in two columns, sized as for metres at 1:1)"),
     ]
@@ -90,7 +90,7 @@ fn run_info(s: &mut Session, _p: &Value) -> Result<Value> {
 }
 
 fn run_lock(s: &mut Session, p: &Value, lock: bool) -> Result<Value> {
-    let cmd = if lock { "hcwlock" } else { "hcwunlock" };
+    let cmd = if lock { "stdlock" } else { "stdunlock" };
     let prefix = str_param(p, "prefix").filter(|v| !v.is_empty()).ok_or_else(|| bad(cmd, "`prefix` is required, e.g. \"E-\""))?;
     let mut changed = 0usize;
     for l in s.doc_mut()?.layers.iter_mut().filter(|l| l.name.starts_with(prefix)) {
@@ -132,7 +132,7 @@ fn run_audit2(s: &mut Session, p: &Value) -> Result<Value> {
     let mut moved = 0usize;
     if let Some(target) = str_param(p, "moveTo") {
         if s.doc()?.layer(target).is_none() {
-            return Err(bad("hcwaudit2", format!("no layer \"{target}\"; nothing was moved")));
+            return Err(bad("stdaudit", format!("no layer \"{target}\"; nothing was moved")));
         }
         for h in rogue.iter().filter(|h| !curves::is_locked(s, **h)).copied().collect::<Vec<_>>() {
             s.doc_mut()?.modify_entity(h, |e| e.common.layer = target.to_string())?;
@@ -166,21 +166,21 @@ fn run_overrides(s: &mut Session, _p: &Value) -> Result<Value> {
 fn run_move(s: &mut Session, p: &Value) -> Result<Value> {
     let target = match p.get("layer") {
         Some(Value::String(name)) => match name.parse::<usize>() {
-            Ok(i) => STANDARD_LAYERS.get(i).map(|l| l.0.to_string()).ok_or_else(|| bad("hcwmove", "layer number out of range"))?,
+            Ok(i) => STANDARD_LAYERS.get(i).map(|l| l.0.to_string()).ok_or_else(|| bad("stdmove", "layer number out of range"))?,
             Err(_) => name.clone(),
         },
         Some(Value::Number(n)) => {
             let i = n.as_u64().and_then(|i| usize::try_from(i).ok());
-            i.and_then(|i| STANDARD_LAYERS.get(i)).map(|l| l.0.to_string()).ok_or_else(|| bad("hcwmove", "layer number out of range"))?
+            i.and_then(|i| STANDARD_LAYERS.get(i)).map(|l| l.0.to_string()).ok_or_else(|| bad("stdmove", "layer number out of range"))?
         }
-        _ => return Err(bad("hcwmove", "`layer` is required")),
+        _ => return Err(bad("stdmove", "`layer` is required")),
     };
     if s.doc()?.layer(&target).is_none() {
-        return Err(bad("hcwmove", format!("no layer \"{target}\"; create the standard layers with hcwlayers")));
+        return Err(bad("stdmove", format!("no layer \"{target}\"; create the standard layers with stdlayers")));
     }
     let hs: Vec<Handle> = targets(s, p)?.into_iter().filter(|h| !curves::is_locked(s, *h)).collect();
     if hs.is_empty() {
-        return Err(bad("hcwmove", "select objects that are not on locked layers"));
+        return Err(bad("stdmove", "select objects that are not on locked layers"));
     }
     let d = s.doc_mut()?;
     let mut moved = 0usize;
@@ -217,11 +217,11 @@ fn run_schedule(s: &mut Session, p: &Value) -> Result<Value> {
         Some(_path) => {
             #[cfg(not(target_arch = "wasm32"))]
             {
-                std::fs::write(_path, &csv).map_err(|e| bad("hcwschedule", format!("{_path}: {e}")))?;
+                std::fs::write(_path, &csv).map_err(|e| bad("stdschedule", format!("{_path}: {e}")))?;
                 Ok(json!({ "count": STANDARD_LAYERS.len(), "path": _path }))
             }
             #[cfg(target_arch = "wasm32")]
-            Err(bad("hcwschedule", "paths are not available on the web; omit `path` to get the CSV text"))
+            Err(bad("stdschedule", "paths are not available on the web; omit `path` to get the CSV text"))
         }
         None => Ok(json!({ "count": STANDARD_LAYERS.len(), "csv": csv })),
     }
@@ -247,9 +247,9 @@ fn legend_row(s: &mut Session, name: &str, description: &str, at: Vec2, k: f64) 
 }
 
 fn run_legend(s: &mut Session, p: &Value) -> Result<Value> {
-    let at = point_req("hcwlegend", p, "at")?;
+    let at = point_req("stdlegend", p, "at")?;
     // The legend is laid out in metres; scale it to the drawing's units.
-    let k = 1.0 / drawing_units(s.doc()?, "hcwlegend", p)?.metres();
+    let k = 1.0 / drawing_units(s.doc()?, "stdlegend", p)?.metres();
     {
         let d = s.doc_mut()?;
         for (name, aci, lt, lw, desc) in STANDARD_LAYERS {
@@ -285,7 +285,7 @@ mod tests {
 
     fn session() -> Session {
         let mut s = Session::new();
-        s.execute("hcwlayers", &json!({})).unwrap();
+        s.execute("stdlayers", &json!({})).unwrap();
         s
     }
 
@@ -301,7 +301,7 @@ mod tests {
     #[test]
     fn info_lists_the_36_standard_layers() {
         let mut s = session();
-        let r = s.execute("hcwinfo", &json!({})).unwrap();
+        let r = s.execute("stdinfo", &json!({})).unwrap();
         assert_eq!(r["layers"].as_array().unwrap().len(), 36);
         assert_eq!(r["version"], json!("4.1"));
         assert!(r["layers"].as_array().unwrap().iter().all(|l| l["exists"] == json!(true)));
@@ -316,25 +316,25 @@ mod tests {
             l.locked = true;
         }
         s.doc_mut().unwrap().layers.retain(|l| l.name != "S-TREE");
-        let r = s.execute("hcwreset", &json!({})).unwrap();
+        let r = s.execute("stdreset", &json!({})).unwrap();
         assert_eq!(r["created"], json!(1));
         assert_eq!(r["updated"], json!(1));
         let wall = s.doc().unwrap().layer("A-WALL").unwrap();
         assert_eq!(wall.color, Color::from_aci(1));
         assert!(wall.locked, "the lock stays");
-        let again = s.execute("hcwreset", &json!({})).unwrap();
+        let again = s.execute("stdreset", &json!({})).unwrap();
         assert_eq!((again["created"].clone(), again["updated"].clone()), (json!(0), json!(0)));
     }
 
     #[test]
     fn lock_by_prefix_needs_a_prefix_and_counts_layers() {
         let mut s = session();
-        assert!(s.execute("hcwlock", &json!({})).is_err());
-        assert!(s.execute("hcwlock", &json!({ "prefix": "" })).is_err());
-        let r = s.execute("hcwlock", &json!({ "prefix": "E-" })).unwrap();
+        assert!(s.execute("stdlock", &json!({})).is_err());
+        assert!(s.execute("stdlock", &json!({ "prefix": "" })).is_err());
+        let r = s.execute("stdlock", &json!({ "prefix": "E-" })).unwrap();
         assert_eq!(r["changed"], json!(3));
         assert!(s.doc().unwrap().layer("E-WIRE").unwrap().locked);
-        s.execute("hcwunlock", &json!({ "prefix": "E-" })).unwrap();
+        s.execute("stdunlock", &json!({ "prefix": "E-" })).unwrap();
         assert!(!s.doc().unwrap().layer("E-WIRE").unwrap().locked);
     }
 
@@ -344,26 +344,26 @@ mod tests {
         line_on(&mut s, "A-WALL");
         line_on(&mut s, "MY-LAYER");
         line_on(&mut s, "MY-LAYER");
-        let r = s.execute("hcwaudit2", &json!({})).unwrap();
+        let r = s.execute("stdaudit", &json!({})).unwrap();
         assert_eq!(r["total"], json!(2));
         assert_eq!(r["layers"][0]["layer"], json!("MY-LAYER"));
         assert_eq!(r["moved"], json!(0));
-        assert!(s.execute("hcwaudit2", &json!({ "moveTo": "NOPE" })).is_err());
-        let r = s.execute("hcwaudit2", &json!({ "moveTo": "A-WALL" })).unwrap();
+        assert!(s.execute("stdaudit", &json!({ "moveTo": "NOPE" })).is_err());
+        let r = s.execute("stdaudit", &json!({ "moveTo": "A-WALL" })).unwrap();
         assert_eq!(r["moved"], json!(2));
-        assert_eq!(s.execute("hcwaudit2", &json!({})).unwrap()["total"], json!(0));
+        assert_eq!(s.execute("stdaudit", &json!({})).unwrap()["total"], json!(0));
     }
 
     #[test]
     fn move_takes_a_name_or_a_table_number() {
         let mut s = session();
         let h = line_on(&mut s, "A-WALL");
-        let r = s.execute("hcwmove", &json!({ "handles": [h], "layer": "6" })).unwrap();
+        let r = s.execute("stdmove", &json!({ "handles": [h], "layer": "6" })).unwrap();
         assert_eq!(r["layer"], json!("A-WALL"));
-        assert!(s.execute("hcwmove", &json!({ "handles": [h], "layer": "99" })).is_err());
-        assert!(s.execute("hcwmove", &json!({ "handles": [h], "layer": "UNKNOWN" })).is_err());
-        assert!(s.execute("hcwmove", &json!({ "handles": [h] })).is_err());
-        let r = s.execute("hcwmove", &json!({ "handles": [h], "layer": 0 })).unwrap();
+        assert!(s.execute("stdmove", &json!({ "handles": [h], "layer": "99" })).is_err());
+        assert!(s.execute("stdmove", &json!({ "handles": [h], "layer": "UNKNOWN" })).is_err());
+        assert!(s.execute("stdmove", &json!({ "handles": [h] })).is_err());
+        let r = s.execute("stdmove", &json!({ "handles": [h], "layer": 0 })).unwrap();
         assert_eq!(r["layer"], json!("AN-REF"));
     }
 
@@ -374,7 +374,7 @@ mod tests {
         line_on(&mut s, "A-DOOR");
         let hd = Handle::parse_hex(&h).unwrap();
         s.doc_mut().unwrap().modify_entity(hd, |e| e.common.color = Color::Index(1)).unwrap();
-        let r = s.execute("hcwbyblock", &json!({})).unwrap();
+        let r = s.execute("stdbyblock", &json!({})).unwrap();
         assert_eq!(r["count"], json!(1));
         assert_eq!(r["layers"][0]["layer"], json!("A-WALL"));
     }
@@ -384,7 +384,7 @@ mod tests {
         let mut s = session();
         line_on(&mut s, "A-WALL");
         line_on(&mut s, "A-WALL");
-        let r = s.execute("hcwschedule", &json!({})).unwrap();
+        let r = s.execute("stdschedule", &json!({})).unwrap();
         let csv = r["csv"].as_str().unwrap();
         assert!(csv.starts_with("Layer,ACI,Linetype,LW_mm,Description,InDrawing,ObjectCount\n"));
         assert!(csv.contains("A-WALL,1,Continuous,0.50,Walls - new and existing (cut); heaviest punch,Yes,2"));
@@ -394,9 +394,9 @@ mod tests {
     #[test]
     fn legend_draws_every_layer_once_and_needs_a_point() {
         let mut s = Session::new();
-        assert!(s.execute("hcwlegend", &json!({})).is_err());
+        assert!(s.execute("stdlegend", &json!({})).is_err());
         let before = s.doc().unwrap().model.iter().count();
-        let r = s.execute("hcwlegend", &json!({ "at": [0, 0], "units": "m" })).unwrap();
+        let r = s.execute("stdlegend", &json!({ "at": [0, 0], "units": "m" })).unwrap();
         assert_eq!(r["rows"], json!(36));
         let added = s.doc().unwrap().model.iter().count() - before;
         // per row: swatch + line + label; plus two titles, a border and a divider

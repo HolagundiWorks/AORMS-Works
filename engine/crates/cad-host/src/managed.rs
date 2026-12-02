@@ -46,7 +46,7 @@ pub fn refuse(command: &str, params: &Value) -> Option<String> {
         | "level.delete"
         | "level.setup"
         | "level.fromfloors"
-        | "hcwlayers"
+        | "stdlayers"
         | "sheetset.standard"
         | "sheetset.new"
         | "sheetset.delete"

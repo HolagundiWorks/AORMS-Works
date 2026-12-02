@@ -46,7 +46,7 @@ pub const MAX_TEXT: usize = 256;
 pub const MAX_LONG_TEXT: usize = 4096;
 pub const MAX_MAP_ENTRIES: usize = 64;
 pub const MAX_ITEMS_REPORT: usize = 256;
-/// Layer sets `hcwlayers` knows.
+/// Layer sets `stdlayers` knows.
 pub const LAYER_SETS: [&str; 3] = ["standard", "permit", "presentation"];
 /// Drawing units `drawing.units` knows.
 pub const UNITS: [&str; 5] = ["mm", "cm", "m", "in", "ft"];
@@ -196,7 +196,7 @@ pub struct Levels {
     pub items: Vec<LevelItem>,
 }
 
-/// `config.layer_sets`: which `hcwlayers` sets exist (`standard`, `permit`, `presentation`).
+/// `config.layer_sets`: which `stdlayers` sets exist (`standard`, `permit`, `presentation`).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct LayerSets {
     pub v: i64,
@@ -342,7 +342,7 @@ pub struct Proposal {
     pub levels: Vec<ProposalLevel>,
     #[serde(default)]
     pub tabs: Vec<ProposalTab>,
-    /// The `hcwlayers` sets whose layers all exist in the drawing.
+    /// The `stdlayers` sets whose layers all exist in the drawing.
     #[serde(default)]
     pub layer_sets: Vec<String>,
     #[serde(default)]

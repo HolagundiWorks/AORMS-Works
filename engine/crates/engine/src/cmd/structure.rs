@@ -1,5 +1,5 @@
-//! Structure and vertical circulation (the kit's HCWAXIS, HCWCOLUMN, HCWCOLSCHED, HCWLINTEL,
-//! AECSTAIR, HCWLIFT and HCWRAIL).
+//! Structure and vertical circulation (the toolkit's axis, column, column schedule,
+//! lintel, stair, lift and rail commands).
 //!
 //! * `grid.axis` draws a column grid from bay widths with numbered and lettered bubbles; the grid
 //!   is kept in the drawing so `column.place` can put a column on every intersection.
@@ -14,8 +14,8 @@ use aorms_drawing::{EntityKind, HAlign, VAlign};
 use aorms_geometry::Vec2;
 use serde_json::{Value, json};
 
+use super::archkit::{add_on, ensure_layer};
 use super::draw::make_text;
-use super::hcw::{add_on, ensure_layer};
 use super::helpers::{circle, line, lwpoly, rect_vertices};
 use super::*;
 use crate::annot::{self as ua};
@@ -32,19 +32,16 @@ pub fn specs() -> Vec<CommandSpec> {
     vec![
         CommandSpec::new("grid.axis", "Axis Grid", run_axis)
             .menu(&["Architecture", "Structure", "Axis Grid"])
-            .alias(&["hcwaxis"])
             .params("{origin?: [x,y], bays: [width,...] (along x), rows?: [width,...] (along y), extend? (default 1.5 m)} → {xs, ys}"),
         CommandSpec::new("column.place", "Place Columns", run_columns)
             .menu(&["Architecture", "Structure", "Place Columns"])
-            .alias(&["column", "hcwcolumn"])
+            .alias(&["column"])
             .params("{size: [w, h] | number, points?: [[x,y],...] (default every grid intersection), window?: [[x,y],[x,y]]} → {placed}"),
         CommandSpec::new("column.schedule", "Column Schedule", run_column_schedule)
             .menu(&["Architecture", "Structure", "Column Schedule"])
-            .alias(&["hcwcolsched"])
             .params("{at?, units?} → the `takeoff.columns` result for the columns on A-COL"),
         CommandSpec::new("lintel.draw", "Generate Lintel", run_lintel)
             .menu(&["Architecture", "Structure", "Generate Lintel"])
-            .alias(&["hcwlintel"])
             .params("{handles?: door/window block references (default all), bearing? (default 150 mm)} → {lintels}"),
         CommandSpec::new("stair.plan", "Stair", run_stair)
             .menu(&["Architecture", "Structure", "Stair"])
@@ -52,11 +49,9 @@ pub fn specs() -> Vec<CommandSpec> {
             .params("{at: [x,y], kind?: straight|dogleg (default straight), rise: floor-to-floor (drawing units), width (drawing units), going? (drawing units; default ~250 mm), riserMax? (drawing units; default ~175 mm), landing? (drawing units, dog-leg), waist? (drawing units; default ~150 mm)} → {risers, riser, going, run, concrete}"),
         CommandSpec::new("lift.shaft", "Lift Shaft", run_lift)
             .menu(&["Architecture", "Structure", "Lift Shaft"])
-            .alias(&["hcwlift"])
             .params("{at: [x,y] (lower-left of the clear shaft), width, depth (drawing units), wall? (drawing units; default ~230 mm), car?: [w, d] (default shaft less ~200 mm each way)} → {outer, shaft, car}"),
         CommandSpec::new("rail.draw", "Handrail", run_rail)
             .menu(&["Architecture", "Structure", "Handrail"])
-            .alias(&["hcwrail"])
             .params("{points: [[x,y],...], post? (spacing, drawing units; default ~1.2 m), size? (post size, drawing units; default ~50 mm)} → {posts}"),
     ]
 }

@@ -284,7 +284,7 @@ pub(crate) fn collect(s: &mut Session, p: &Value) -> Result<Collected> {
     };
     let d = s.doc()?;
     // Millimetres in one drawing unit, for the boxes.
-    let unit_mm = super::hcw::drawing_units(d, "bridge.export", &Value::Null)?.metres() * 1000.0;
+    let unit_mm = super::archkit::drawing_units(d, "bridge.export", &Value::Null)?.metres() * 1000.0;
     let mut items: Vec<Item> = Vec::new();
     let floors = project::floors(d);
     let level_explicit = str_param(p, "level").is_some();

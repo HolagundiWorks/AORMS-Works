@@ -376,7 +376,7 @@ pub static FORMS: &[Form] = &[
         ],
     },
     Form {
-        id: "hcwlayers",
+        id: "stdlayers",
         title: "Layer Sets",
         wrap: None,
         fields: &[field("set", "Layer set", Kind::Choice(&["standard", "permit", "presentation", "both", "all"])).def("standard")],

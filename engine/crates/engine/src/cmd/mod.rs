@@ -4,6 +4,7 @@
 mod aicards;
 mod annot;
 mod annotate;
+mod archkit;
 mod array;
 mod audit;
 pub(crate) mod bedit;
@@ -29,14 +30,13 @@ pub mod geodb;
 mod gripcmds;
 pub(crate) mod groups;
 mod hatch;
-mod hcw;
-mod hcwlayers;
 pub mod history;
 mod import;
 mod inquiry;
 pub mod layer;
 pub mod layermap;
 pub mod layout;
+mod legacy;
 mod legacytools;
 mod legend;
 mod levels;
@@ -73,6 +73,7 @@ pub mod smartblock;
 mod space;
 mod spatialq;
 mod spline_opts;
+mod stdlayers;
 mod structure;
 mod svgimport;
 mod symbols;
@@ -242,9 +243,9 @@ pub fn command_specs() -> &'static [CommandSpec] {
         v.extend(component::specs());
         v.extend(gripcmds::specs());
         v.extend(layer::specs());
-        v.extend(hcw::specs());
+        v.extend(archkit::specs());
         v.extend(texttools::specs());
-        v.extend(hcwlayers::specs());
+        v.extend(stdlayers::specs());
         v.extend(bplt::specs());
         v.extend(legacytools::specs());
         v.extend(layermap::specs());
@@ -305,14 +306,15 @@ pub fn command_specs() -> &'static [CommandSpec] {
 
 pub fn find_command(id: &str) -> Option<&'static CommandSpec> {
     let l = id.to_ascii_lowercase();
+    let l = legacy::current_id(&l);
     command_specs().iter().find(|c| c.id == l)
 }
 
 /// Resolve a typed name or alias (classic short names such as `L`, `C`, `PL`) to an id.
 pub fn resolve_alias(name: &str) -> String {
     let l = name.to_ascii_lowercase();
-    if find_command(&l).is_some() {
-        return l;
+    if let Some(c) = find_command(&l) {
+        return c.id.to_string();
     }
     command_specs().iter().find(|c| c.aliases.iter().any(|a| a.eq_ignore_ascii_case(&l))).map(|c| c.id.to_string()).unwrap_or(l)
 }
@@ -402,7 +404,7 @@ pub(crate) fn ok() -> Result<Value> {
 
 /// `(code, name)` of the room types the ROOM command knows (for the room form).
 pub fn room_types() -> Vec<(&'static str, &'static str)> {
-    hcw::room_types()
+    archkit::room_types()
 }
 
 /// A saved project value, for form prefill.

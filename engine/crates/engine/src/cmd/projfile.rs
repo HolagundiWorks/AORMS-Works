@@ -508,7 +508,7 @@ fn run_setup(s: &mut Session, p: &Value) -> Result<Value> {
         let info = json!({ "floor": f.name, "key": f.key, "elevation": f.elevation, "height": f.height, "category": Value::Null });
         make_file(s, &abs, imperial, &|s| {
             prep(s, "../project.aorms-works.json", info.clone())?;
-            s.execute("hcwlayers", &json!({ "set": "hcw" }))?;
+            s.execute("stdlayers", &json!({ "set": "standard" }))?;
             Ok(())
         })?;
         files.push(rel);
@@ -520,7 +520,7 @@ fn run_setup(s: &mut Session, p: &Value) -> Result<Value> {
             make_file(s, &abs, imperial, &|s| {
                 prep(s, "../../project.aorms-works.json", info.clone())?;
                 for (layer, aci, desc) in &c.2 {
-                    super::hcw::ensure_layer(s.doc_mut()?, layer, *aci, "Continuous", 18, desc);
+                    super::archkit::ensure_layer(s.doc_mut()?, layer, *aci, "Continuous", 18, desc);
                 }
                 if c.0 == "electrical" {
                     // The electrical layout starts with the kit's labels and tables layers too.

@@ -38,7 +38,7 @@ Trademarks
 AutoCAD and DWG are trademarks of Autodesk, Inc.
 
 TOQ-CAD-KIT
-The architectural tools in crates/engine/src/cmd/hcw.rs (layer sets, room types, room label and
+The architectural tools in crates/engine/src/cmd/archkit.rs (layer sets, room types, room label and
 area behaviour) are re-implemented in Rust from TOQ-CAD-KIT, Copyright (c) Holgundi Consulting
 Works, MIT License (https://github.com/HolagundiWorks/TOQ-CAD-KIT). No C# source is included.
 

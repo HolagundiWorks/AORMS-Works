@@ -1,4 +1,4 @@
-//! Walls, doors and windows (the kit's HCWWALL, HCWDOOR, HCWWINDOW and HCWCLEAN).
+//! Walls, doors and windows (the toolkit's wall, door, window and clean commands).
 //!
 //! * `wall.draw` draws the two faces of a wall (and the end caps) as lines on `A-WALL` along a
 //!   centre line given by points or by selected lines and polylines, with mitred corners.
@@ -16,7 +16,7 @@ use aorms_drawing::{Block, Common, Drawing, Entity, EntityKind, Handle, Insert, 
 use aorms_geometry::{Line, Vec2, Vec3};
 use serde_json::{Value, json};
 
-use super::hcw::{add_on, ensure_layer};
+use super::archkit::{add_on, ensure_layer};
 use super::helpers::{line, v3};
 use super::*;
 use crate::annot::{self as ua};
@@ -30,19 +30,18 @@ const DEDUCT: &str = "MEASURE-DEDUCT";
 pub fn specs() -> Vec<CommandSpec> {
     vec![
         CommandSpec::new("wall.draw", "Draw Wall", run_wall)
-            .alias(&["wall", "hcwwall"])
+            .alias(&["wall"])
             .params("{points?: [[x,y],...] | handles?: [lines, polylines], thickness? (drawing units; default ≈230 mm), closed?: bool, layer?: default A-WALL} → {lines}"),
         CommandSpec::new("wall.door", "Door", run_door)
             .menu(&["Architecture", "Walls and Openings", "Door"])
-            .alias(&["door", "hcwdoor"])
+            .alias(&["door"])
             .params("{at: [x,y], block? (plan block; width from its extents), angle?: degrees (default: the nearest wall line), width? (drawing units; default ≈900 mm) | name? (schedule entry), thickness? (drawing units), swing?: left|right, side?: up|down, openingType?: single|double|sliding|folding, openingHeight? (drawing units), sill? (drawing units), lintelMode?: standard|custom, head? (drawing units, custom), layer?, deduct?: bool} → {block, cut}"),
         CommandSpec::new("wall.window", "Window", run_window)
             .menu(&["Architecture", "Walls and Openings", "Window"])
-            .alias(&["window", "hcwwindow"])
+            .alias(&["window"])
             .params("{at: [x,y], block?, angle?, width? (drawing units; default ≈1200 mm) | name?, thickness? (drawing units), openingType?: fixed|casement|sliding|ventilator, openingHeight? (drawing units), sill? (drawing units), lintelMode?: standard|custom, head? (drawing units), layer?, deduct?: bool} → {block, cut}"),
         CommandSpec::new("wall.clean", "Clean Lines", run_clean)
             .menu(&["Architecture", "Walls and Openings", "Clean Lines"])
-            .alias(&["hcwclean"])
             .params("{handles?, layer?, tolerance?} → {erased, joined} (zero-length and duplicate lines go; lines that overlap on one line become one)"),
     ]
 }

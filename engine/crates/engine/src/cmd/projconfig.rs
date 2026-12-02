@@ -2,7 +2,7 @@
 //! proposal a legacy drawing offers for adoption: `project.config.propose`. Spec: `docs/ops-first-workflow.md` sections 4.4 and 4.5.
 //!
 //! `project.config.apply` is one engine step (one undo entry, "Project configuration") that is whole or nothing: every part runs through the existing
-//! commands (`drawing.units`, `project`, `floors`, `hcwlayers`, `level.new/set/delete`, `sheetset.new/set`, `sheet.scheme`); if a part fails the drawing and
+//! commands (`drawing.units`, `project`, `floors`, `stdlayers`, `level.new/set/delete`, `sheetset.new/set`, `sheet.scheme`); if a part fails the drawing and
 //! the selection are put back exactly as they were and the failure is reported. A change that is already in the drawing is not written again, so applying
 //! a configuration the drawing already has changes nothing and makes no undo entry. Nothing is ever deleted that has content: a level removed from the
 //! configuration that holds objects stays and is reported as an orphan.
@@ -301,9 +301,9 @@ fn apply_details(s: &mut Session, c: &ProjectConfig, rep: &mut Report) -> Result
 
 fn layer_set_names(set: &str) -> Vec<&'static str> {
     match set {
-        "standard" => super::hcw::STANDARD_LAYERS.iter().map(|l| l.0).collect(),
-        "permit" => super::hcw::PERMIT_LAYERS.iter().map(|l| l.0).collect(),
-        "presentation" => super::hcw::PRESENTATION_LAYERS.iter().map(|l| l.0).collect(),
+        "standard" => super::archkit::STANDARD_LAYERS.iter().map(|l| l.0).collect(),
+        "permit" => super::archkit::PERMIT_LAYERS.iter().map(|l| l.0).collect(),
+        "presentation" => super::archkit::PRESENTATION_LAYERS.iter().map(|l| l.0).collect(),
         _ => Vec::new(),
     }
 }
@@ -318,7 +318,7 @@ fn apply_layer_sets(s: &mut Session, ls: &cfg::LayerSets, rep: &mut Report) -> R
         if layer_set_present(s.doc()?, set) {
             rep.add("layer_sets", "ok", "");
         } else {
-            let r = call(s, "hcwlayers", &json!({ "set": set }))?;
+            let r = call(s, "stdlayers", &json!({ "set": set }))?;
             rep.add("layer_sets", "ok", format!("{set}: {} layers created", r["created"].as_u64().unwrap_or(0)));
         }
     }

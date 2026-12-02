@@ -1,5 +1,5 @@
 //! Project data kept in the drawing: details, structure defaults, floors, beam depths and levels
-//! (the kit's HCWPROJECT, HCWFLOORS, HCWBEAMS and HCWLEVELS). Stored in `Drawing::project` as JSON
+//! (the toolkit's project, floors, beams and levels commands). Stored in `Drawing::project` as JSON
 //! text and written to DXF/DWG with the drawing, so schedules and take-off read what is entered once.
 //!
 //! Slab thickness and beam depth (including slab) are project settings. Floor-to-floor, ceiling and
@@ -15,19 +15,15 @@ pub fn specs() -> Vec<CommandSpec> {
     vec![
         CommandSpec::new("project", "Project Settings", run_project)
             .menu(&["Architecture", "Project", "Project Settings"])
-            .alias(&["hcwproject"])
             .params("{details?: {title, owner, architect, engineer, pid, siteArea, plotUse, address, authority, date, location, summary}, slabMm?, beamMm?, structure?: {slabMm, beamMm}} → {details, structure, company, suite}. `company` is what the company file gave the drawing (name, address, phone, email, pan, gstin, coa_registration, architect_name, prepared_on), read only here: set it with `companyfile`. When `suite.refresh_only`, company-owned detail keys in `suite.locked_details` cannot be changed here — edit them in Studio and refresh."),
         CommandSpec::new("floors", "Floors", run_floors)
             .menu(&["Architecture", "Project", "Floors"])
-            .alias(&["hcwfloors"])
             .params("{count?: 1..60, floors?: [{name, floorToFloor?, ceiling?, lintel?, slab?, beam?}]} → {floors} (names in the dialog; heights default from project settings)"),
         CommandSpec::new("beams", "Beam Depth List", run_beams)
             .menu(&["Architecture", "Project", "Beam Depth List"])
-            .alias(&["hcwbeams"])
             .params("{depths?: [mm, ...]} → {depths}"),
         CommandSpec::new("levels", "Building Levels", run_levels)
             .menu(&["Architecture", "Project", "Building Levels"])
-            .alias(&["hcwlevels"])
             .params("{} → {levels: [{name, level, floorToFloor, ceiling, lintel, slab, beam}]} (finished floor levels in metres, from the plinth)")
             .noundo(),
         CommandSpec::new("site.origin", "Site Origin", run_site_origin)

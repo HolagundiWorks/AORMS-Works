@@ -75,7 +75,7 @@ fn managed_host_refuses_opening_applies_configuration_and_imports_inside_the_pro
         ("level.new", json!({ "name": "Roof" })),
         ("level.delete", json!({ "level": "First" })),
         ("level.set", json!({ "level": "First", "name": "Renamed" })),
-        ("hcwlayers", json!({ "set": "standard" })),
+        ("stdlayers", json!({ "set": "standard" })),
         ("sheetset.new", json!({ "name": "X" })),
         ("project", json!({ "details": { "title": "x" } })),
         ("project.wizard", json!({})),

@@ -1,15 +1,15 @@
-//! Levels, section and elevation markers, north and slope arrows (the kit's HCWLEVEL,
-//! HCWLEVELSCHED, HCWSECTION, HCWELEV, HCWNORTH and HCWSLOPE).
+//! Levels, section and elevation markers, north and slope arrows (the toolkit's level,
+//! level schedule, section, elevation, north and slope commands).
 //!
 //! Level marks keep their value in the project data so `level.schedule` can list them. Not
-//! implemented: drawing a building section from the plan (HCWSECTIONDRAW).
+//! implemented: drawing a building section from the plan (the toolkit's section drawing).
 
 use aorms_drawing::{HAlign, VAlign};
 use aorms_geometry::{PolyVertex, Vec2};
 use serde_json::{Value, json};
 
+use super::archkit::{add_on, ensure_layer};
 use super::draw::make_text;
-use super::hcw::{add_on, ensure_layer};
 use super::helpers::{circle, line, lwpoly};
 use super::takeoff::{table, table_ctx};
 use super::*;
@@ -25,27 +25,23 @@ pub fn specs() -> Vec<CommandSpec> {
     vec![
         CommandSpec::new("level.mark", "Level Mark", run_level)
             .menu(&["Architecture", "Levels and Sections", "Level Mark"])
-            .alias(&["hcwlevel"])
             .params("{at: [x,y], value?: metres | floor?: floor name (its finished level), offset?: metres} → {value, label}"),
         CommandSpec::new("level.schedule", "Level Schedule", run_level_schedule)
             .menu(&["Architecture", "Levels and Sections", "Level Schedule"])
-            .alias(&["hcwlevelsched"])
             .params("{at?: [x,y]} → {levels}"),
         CommandSpec::new("section.marker", "Section Marker", run_section)
             .menu(&["Architecture", "Levels and Sections", "Section Marker"])
-            .alias(&["section", "hcwsection"])
+            .alias(&["section"])
             .params("{p1, p2, label?: \"A\", side?: left|right (the way the section looks)}"),
         CommandSpec::new("elevation.marker", "Elevation Marker", run_elevation)
             .menu(&["Architecture", "Levels and Sections", "Elevation Marker"])
-            .alias(&["elevation", "hcwelev"])
+            .alias(&["elevation"])
             .params("{at: [x,y], number: text, sheet?: text, angle?: degrees (the way you look)}"),
         CommandSpec::new("north.arrow", "North Arrow", run_north)
             .menu(&["Architecture", "Symbols", "North Arrow"])
-            .alias(&["hcwnorth"])
             .params("{at: [x,y], angle?: degrees (default 90, up the sheet), size?}"),
         CommandSpec::new("slope.arrow", "Slope Arrow", run_slope)
             .menu(&["Architecture", "Symbols", "Slope Arrow"])
-            .alias(&["hcwslope"])
             .params("{p1, p2, text: \"1:100\" | \"2%\"}"),
     ]
 }

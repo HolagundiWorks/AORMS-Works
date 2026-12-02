@@ -38,7 +38,7 @@ use aorms_graph::formula;
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
 
-use super::hcw::{drawing_units, ensure_layer};
+use super::archkit::{drawing_units, ensure_layer};
 use super::helpers::{circle, line, lwpoly, v3};
 use super::*;
 use crate::{EngineError, Result, Session};
@@ -1118,7 +1118,7 @@ fn build(s: &mut Session, d: &Def, vals: &BTreeMap<String, f64>, stored: Option<
     let style = s.doc()?.header.str("TEXTSTYLE", "Standard");
     let doc = s.doc_mut()?;
     for ls in &d.layers {
-        super::hcw::ensure_layer(doc, &ls.name, ls.color, &ls.linetype, ls.lineweight, &ls.description);
+        super::archkit::ensure_layer(doc, &ls.name, ls.color, &ls.linetype, ls.lineweight, &ls.description);
     }
     let mut b = Block::new(&name);
     b.description = json!({ TAG: 1, "id": d.id, "params": params_json(vals) }).to_string();

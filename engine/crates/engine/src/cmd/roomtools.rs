@@ -1,5 +1,5 @@
 //! Room-label tools carried over from the Holgundi Consulting Works AutoLISP toolkit
-//! (`hcwtools.lsp`, section 11: MRELABEL, MAUDIT, MCHECK, MSCHEDULE, MTOTAL). They read what the
+//! (TOQ-CAD-KIT, section 11: MRELABEL, MAUDIT, MCHECK, MSCHEDULE, MTOTAL). They read what the
 //! `room` command draws: three centred texts on `ROOM-LABELS` (name, size, area) and, when the
 //! box is on, a closed polyline on `ROOM-RECT`.
 //!
@@ -12,7 +12,7 @@ use aorms_drawing::{Drawing, EntityKind, Handle};
 use aorms_geometry::Vec2;
 use serde_json::{Value, json};
 
-use super::hcw::{LABEL_LAYER, RECT_LAYER, room_name};
+use super::archkit::{LABEL_LAYER, RECT_LAYER, room_name};
 use super::*;
 use crate::{Result, Session};
 

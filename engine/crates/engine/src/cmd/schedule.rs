@@ -1,5 +1,5 @@
-//! Door and window schedule, the deduction map and the bill (the kit's HCWOPENSTD, HCWOPENSYNC,
-//! HCWOPENSCHED, MSCHED and the rates page). Stored in the drawing's project data as `schedule`:
+//! Door and window schedule, the deduction map and the bill (the toolkit's opening standard, sync and
+//! schedule commands, MSCHED and the rates page). Stored in the drawing's project data as `schedule`:
 //!
 //! ```json
 //! { "openings": [{"name","kind":"door|window|ventilator","type","length","height","sill","lintel","block","floor","count"}],
@@ -22,22 +22,20 @@ pub fn specs() -> Vec<CommandSpec> {
     vec![
         CommandSpec::new("schedule", "Schedules", run_schedule)
             .menu(&["Format", "Opening Schedule", "Edit…"])
-            .alias(&["msched", "hcwsched"])
+            .alias(&["msched"])
             .params("{openings?: [..], map?: {label: name}, rates?: {takeoff: {unit, rate}}} → {openings, map, rates, warnings} (set replaces the given parts)"),
         CommandSpec::new("openings.std", "Standard Openings", run_std)
             .menu(&["Format", "Opening Schedule", "Standard Openings"])
-            .alias(&["hcwopenstd"])
             .params("{} → {added} (doors D1 800, D2 900, D3 1200; windows W1 600 to W5 2000; ventilator V1 600)"),
         CommandSpec::new("openings.sync", "Update Opening Schedule", run_sync)
             .menu(&["Format", "Opening Schedule", "Update Schedule"])
-            .alias(&["hcwopensync"])
             .params("{} → {counts, mapped, ambiguous} (counts block references; maps measured openings to the entry of nearest length)"),
         CommandSpec::new("openings.deduct", "Repair Opening Deductions", run_deduct)
             .menu(&["Format", "Opening Schedule", "Repair Deductions"])
             .params("{} → {repaired}. Adds a MEASURE-DEDUCT line (take-off deduct mark) to scheduled or door/window blocks that have none."),
         CommandSpec::new("openings.table", "Opening Schedule Table", run_table)
             .menu(&["Format", "Opening Schedule", "Draw Opening Schedule"])
-            .alias(&["hcwopensched", "mschedtable"])
+            .alias(&["mschedtable"])
             .params("{at?: [x,y]} (draws the floors, openings and column tables on MEASURE-TABLE)"),
         CommandSpec::new("takeoff.rates", "Take-off Rates", run_rates)
             .menu(&["Architecture", "Take-off", "Rates"])

@@ -1,6 +1,6 @@
 <!--
   Bridge Fluent ThemeResource keys → the suite palette (Aorms.Ui tokens: neutrals, ink) and AORMS-Works's accent, Dusk.
-  Also hosts Hcw* brushes so shell XAML can use ThemeResource and follow dark/light.
+  Also hosts the Aorms* brushes so shell XAML can use ThemeResource and follow dark/light.
 -->
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"

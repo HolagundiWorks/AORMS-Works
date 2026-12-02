@@ -56,7 +56,7 @@ pub fn specs() -> Vec<CommandSpec> {
 // ---------------------------------------------------------------------------------------------
 // The built-in destination catalogue
 
-/// Built-in layers added for the mapper, beside the 36-layer standard set of the HCW toolkit port (which
+/// Built-in layers added for the mapper, beside the 36-layer standard set of the CAD toolkit port (which
 /// keeps its size): places an imported drawing's geometry often has no standard layer for. Name, ACI
 /// colour, linetype, lineweight (hundredths of mm), description; same discipline-prefix naming.
 pub(crate) const MAPPER_LAYERS: &[(&str, i16, &str, u16, &str)] = &[
@@ -114,7 +114,7 @@ pub(crate) fn destinations() -> Vec<Dest> {
             out.push(Dest { name, group: group_of(name), description, aci, linetype, lineweight });
         }
     };
-    for l in super::hcw::STANDARD_LAYERS {
+    for l in super::archkit::STANDARD_LAYERS {
         add(l.0, l.1, l.2, l.3, l.4);
     }
     for l in super::sheetstd::tab_layers() {
@@ -138,7 +138,7 @@ pub(crate) fn dest_of(name: &str) -> Option<Dest> {
 }
 
 pub(crate) fn ensure_dest(d: &mut Drawing, dest: &Dest) {
-    super::hcw::ensure_layer(d, dest.name, dest.aci, dest.linetype, dest.lineweight, dest.description);
+    super::archkit::ensure_layer(d, dest.name, dest.aci, dest.linetype, dest.lineweight, dest.description);
 }
 
 // ---------------------------------------------------------------------------------------------

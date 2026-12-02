@@ -47,7 +47,7 @@ fn layer_param(p: &Value) -> String {
 
 /// Millimetres in one drawing unit.
 pub(super) fn unit_mm(s: &Session, cmd: &str) -> Result<f64> {
-    let u = super::hcw::drawing_units(s.doc()?, cmd, &Value::Null)?.metres() * 1000.0;
+    let u = super::archkit::drawing_units(s.doc()?, cmd, &Value::Null)?.metres() * 1000.0;
     if u.is_finite() && u > 0.0 { Ok(u) } else { Err(bad(cmd, "the drawing units are not set; run `drawing.units` first")) }
 }
 

@@ -455,7 +455,7 @@ fn draw_table_on(s: &mut Session, layout: &str, at: Option<Vec2>, height_mm: f64
         let prev = s.layout_space();
         super::view::show_space(s, &layout_owned)?;
         let result = (|| -> Result<Vec<aorms_drawing::Handle>> {
-            super::hcw::ensure_layer(s.doc_mut()?, TABLE_LAYER, 7, "Continuous", 25, "Revision table");
+            super::archkit::ensure_layer(s.doc_mut()?, TABLE_LAYER, 7, "Continuous", 25, "Revision table");
             let mut hs = Vec::new();
             let mut y = at.y;
             for (ri, row) in std::iter::once(header.map(String::from)).chain(body.iter().cloned()).enumerate() {
@@ -470,21 +470,21 @@ fn draw_table_on(s: &mut Session, layout: &str, at: Option<Vec2>, height_mm: f64
                         0.0,
                         (HAlign::Left, VAlign::Middle),
                     );
-                    hs.push(super::hcw::add_on(s, TABLE_LAYER, kind)?);
+                    hs.push(super::archkit::add_on(s, TABLE_LAYER, kind)?);
                     x += w;
                 }
                 y -= rh;
             }
             for i in 0..=nrows {
                 let y = at.y - rh * i as f64;
-                hs.push(super::hcw::add_on(s, TABLE_LAYER, line(Vec2::new(at.x, y), Vec2::new(at.x + total, y)))?);
+                hs.push(super::archkit::add_on(s, TABLE_LAYER, line(Vec2::new(at.x, y), Vec2::new(at.x + total, y)))?);
             }
             let mut x = at.x;
             for w in std::iter::once(&0.0).chain(widths.iter()) {
                 x += w;
-                hs.push(super::hcw::add_on(s, TABLE_LAYER, line(Vec2::new(x, at.y), Vec2::new(x, bottom)))?);
+                hs.push(super::archkit::add_on(s, TABLE_LAYER, line(Vec2::new(x, at.y), Vec2::new(x, bottom)))?);
             }
-            hs.push(super::hcw::add_on(s, TABLE_LAYER, line(Vec2::new(at.x, at.y), Vec2::new(at.x, bottom)))?);
+            hs.push(super::archkit::add_on(s, TABLE_LAYER, line(Vec2::new(at.x, at.y), Vec2::new(at.x, bottom)))?);
             Ok(hs)
         })();
         let back = match prev {
@@ -566,7 +566,7 @@ fn run_clouds(s: &mut Session, p: &Value) -> Result<Value> {
         return Err(bad("revision.clouds", "`layer` must be 1..64 characters"));
     }
     let code = str_param(p, "code").unwrap_or("").to_string();
-    super::hcw::ensure_layer(s.doc_mut()?, &layer, 1, "Continuous", 25, "Revision clouds");
+    super::archkit::ensure_layer(s.doc_mut()?, &layer, 1, "Continuous", 25, "Revision clouds");
 
     let mut placed = Vec::new();
     for c in &clusters {

@@ -14,15 +14,13 @@ pub fn specs() -> Vec<CommandSpec> {
     vec![
         CommandSpec::new("layer", "Layers", run_list)
             .menu(&["Format", "Layers"])
-            .alias(&["la", "layers", "-layer"])
+            .alias(&["la", "layers"])
             .params("{showFor?: \"all\" | \"level\" | \"sheetSet\"} → layers (each with used, onLevel, onSheetSet), states, linetypes, scope: {level, sheetSet} (typed -LAYER: option prompts). `level` keeps the layers used on the active level and its sheet sets' annotation of it; `sheetSet` those used by the active sheet set's annotation or named with its prefix.")
             .interactive(|_| Ok(Box::new(prompts::LayerM::default()))),
         CommandSpec::new("layer.new", "New Layer", run_new)
             .menu(&["Format", "Layer Tools", "New Layer"])
-            .alias(&["-layer.new"])
             .params("{name, color?, linetype?, lineweight? (mm), current?: bool}"),
         CommandSpec::new("layer.set", "Set Layer Properties", run_set)
-            .alias(&["-layer.set"])
             .params("{name | names: [name, ...], on?, frozen?, locked?, plot?, color?, linetype?, lineweight?, transparency?, description?, newVpFreeze?, plotStyle? (named plot style), newName? (one layer only)} → null | {changed, skipped}. `names` applies the properties to every named layer in one undo step (a multiple selection in the Layer manager); freezing skips the current layer and says so, and any other problem changes nothing."),
         CommandSpec::new("layer.current", "Make Current", run_current)
             .menu(&["Format", "Layer Tools", "Make Current"])
@@ -30,7 +28,6 @@ pub fn specs() -> Vec<CommandSpec> {
             .params("{name}"),
         CommandSpec::new("layer.delete", "Delete Layer", run_delete)
             .menu(&["Format", "Layer Tools", "Delete Layer"])
-            .alias(&["-layer.delete"])
             .params("{name | names: [name, ...]} → null | {deleted, skipped}. `names` deletes every named layer that is empty (not 0, Defpoints, the current layer, or a layer with objects) in one undo step and lists the rest in `skipped`."),
         CommandSpec::new("laymcur", "Make Object's Layer Current", run_laymcur)
             .menu(&["Format", "Layer Tools", "Make Object's Layer Current"])

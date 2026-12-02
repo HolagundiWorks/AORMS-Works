@@ -74,7 +74,7 @@ fn stretch(s: &mut Session, cmd: &str, p: &Value) -> Result<Value> {
         super::walls::refit_opening(s, o, old_w)?;
     }
     let edited: Vec<_> = edits.iter().map(|(o, _)| *o).collect();
-    let _ = super::hcw::refit_rooms(s, &edited);
+    let _ = super::archkit::refit_rooms(s, &edited);
     Ok(json!({ "handle": h.hex(), "handles": edits.iter().map(|(o, _)| o.hex()).collect::<Vec<_>>() }))
 }
 

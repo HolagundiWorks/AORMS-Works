@@ -146,7 +146,7 @@ pub(super) fn run_import(s: &mut Session, p: &Value) -> Result<Value> {
         let (want_text, want_fills, want_weights, want_curves) =
             (bool_or(p, "text", true), bool_or(p, "fills", true), bool_or(p, "lineweights", true), bool_or(p, "curves", true));
         let unit_mm = {
-            let u = super::hcw::drawing_units(s.doc()?, CMD, &Value::Null)?.metres() * 1000.0;
+            let u = super::archkit::drawing_units(s.doc()?, CMD, &Value::Null)?.metres() * 1000.0;
             if u.is_finite() && u > 0.0 { u } else { return Err(bad(CMD, "the drawing units are not set; run `drawing.units` first")) }
         };
         let len = std::fs::metadata(path).map_err(|e| bad(CMD, format!("{path}: {e}")))?.len();

@@ -3,7 +3,7 @@
 //! linetype, lineweight) and a small set of plan symbols drawn in code.
 //!
 //! The layer names follow the discipline-letter and element-code pattern that ISO 13567 and the
-//! architectural layer set already in this program (`hcwlayers`) share: `E-POINT`, `P-FIXT`,
+//! architectural layer set already in this program (`stdlayers`) share: `E-POINT`, `P-FIXT`,
 //! `I-FURN`, `FC-PANL`. The table is this program's own; it has not been checked against the text of
 //! ISO 13567 (which is not freely available), so it is "in the style of" that standard, not a
 //! certified implementation. `sheetset.standard` applies it; the mapping stays editable per sheet
@@ -15,7 +15,7 @@ use aorms_drawing::{Block, Common, Drawing, Entity, EntityKind};
 use aorms_geometry::Vec3;
 use serde_json::{Value, json};
 
-use super::hcw::{STANDARD_LAYERS, ensure_layer};
+use super::archkit::{STANDARD_LAYERS, ensure_layer};
 use super::*;
 use crate::{Result, Session};
 

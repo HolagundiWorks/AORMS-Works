@@ -1,6 +1,6 @@
 //! The project wizard's one step: details, units, floors, layer sets, standard tabs and symbols
 //! applied to a new drawing together. It is the same work as `project`, `drawing.units`,
-//! `level.setup`, `hcwlayers` and `sheetset.standard`, run in order inside one undo step; if any part
+//! `level.setup`, `stdlayers` and `sheetset.standard`, run in order inside one undo step; if any part
 //! is refused the drawing is put back as it was. The window that collects the answers is the
 //! shell's; this command is what scripts and the control channel call too.
 
@@ -9,7 +9,7 @@ use serde_json::{Value, json};
 use super::*;
 use crate::{Result, Session};
 
-/// The architectural layer sets `hcwlayers` knows (`standard`, `permit`, `presentation`).
+/// The architectural layer sets `stdlayers` knows (`standard`, `permit`, `presentation`).
 const LAYER_SETS: [&str; 3] = ["standard", "permit", "presentation"];
 
 pub fn specs() -> Vec<CommandSpec> {
@@ -118,7 +118,7 @@ fn apply(s: &mut Session, p: &Value, edit: bool) -> Result<Value> {
     };
     let mut layers_created = 0u64;
     for set in &layer_sets {
-        layers_created += super::hcw::run_layers(s, &json!({ "set": set }))?["created"].as_u64().unwrap_or(0);
+        layers_created += super::archkit::run_layers(s, &json!({ "set": set }))?["created"].as_u64().unwrap_or(0);
     }
     let (mut sheet_sets, mut blocks_created) = (Vec::new(), 0usize);
     // An edit adds only the tabs the drawing lacks: a tab that exists keeps the mapping it has.

@@ -85,9 +85,9 @@ fn project_path(s: &Session) -> Option<std::path::PathBuf> {
 
 /// Every layer name of the app's fixed standard set.
 pub(crate) fn standard_layer_names() -> Vec<&'static str> {
-    let mut v: Vec<&'static str> = super::hcw::STANDARD_LAYERS.iter().map(|l| l.0).collect();
-    v.extend(super::hcw::PRESENTATION_LAYERS.iter().map(|l| l.0));
-    v.extend(super::hcw::PERMIT_LAYERS.iter().map(|l| l.0));
+    let mut v: Vec<&'static str> = super::archkit::STANDARD_LAYERS.iter().map(|l| l.0).collect();
+    v.extend(super::archkit::PRESENTATION_LAYERS.iter().map(|l| l.0));
+    v.extend(super::archkit::PERMIT_LAYERS.iter().map(|l| l.0));
     v.extend(super::legacytools::VH_LAYERS.iter().map(|l| l.0));
     v.extend(EXTRA_LAYERS.iter().map(|l| l.0));
     v.extend(super::layermap::MAPPER_LAYERS.iter().map(|l| l.0));
@@ -630,7 +630,7 @@ fn run_apply(s: &mut Session, p: &Value) -> Result<Value> {
         if d.layer(to).is_some() {
             continue;
         }
-        if let Some(l) = super::hcw::STANDARD_LAYERS.iter().find(|l| l.0 == to) {
+        if let Some(l) = super::archkit::STANDARD_LAYERS.iter().find(|l| l.0 == to) {
             super::legacytools::apply_layer(d, l.0, l.1, l.2, l.3, true);
         } else if let Some(l) = EXTRA_LAYERS.iter().find(|l| l.0 == to) {
             super::legacytools::apply_layer(d, l.0, l.1, l.2, l.3, true);

@@ -329,8 +329,8 @@ fn an_import_reports_the_layers_that_are_not_built_in() {
 #[test]
 fn the_added_built_in_layers_follow_the_naming_and_have_no_duplicates() {
     let mut s = Session::new();
-    s.execute("hcwlayers", &json!({})).unwrap();
-    assert_eq!(s.execute("hcwinfo", &json!({})).unwrap()["layers"].as_array().unwrap().len(), 36, "the toolkit's set keeps its size");
+    s.execute("stdlayers", &json!({})).unwrap();
+    assert_eq!(s.execute("stdinfo", &json!({})).unwrap()["layers"].as_array().unwrap().len(), 36, "the toolkit's set keeps its size");
     // Mapping onto an added layer creates it with its standard look.
     let added = ["A-ROOM", "A-ELEV", "A-SECT", "A-LIFT", "A-EXIST", "S-FOOT", "AN-TBLK"];
     for (i, name) in added.iter().enumerate() {

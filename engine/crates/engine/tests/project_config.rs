@@ -46,7 +46,7 @@ fn adopted() -> (Session, Value) {
     s.execute("drawing.units", &json!({ "units": "mm", "mode": "metadata" })).unwrap();
     s.execute("level.setup", &json!({ "floors": [{ "name": "Ground", "height": 3.0 }, { "name": "First", "height": 3.0 }, { "name": "Second", "height": 3.0 }], "sheetSets": false }))
         .unwrap();
-    s.execute("hcwlayers", &json!({ "set": "standard" })).unwrap();
+    s.execute("stdlayers", &json!({ "set": "standard" })).unwrap();
     s.execute("sheetset.new", &json!({ "name": "Working drawing", "layerPrefix": "W-", "layers": ["W-*"], "blocks": [] })).unwrap();
     s.execute("project", &json!({ "details": { "title": "Hospet House", "owner": "R. Rao" } })).unwrap();
     let c = config(json!({

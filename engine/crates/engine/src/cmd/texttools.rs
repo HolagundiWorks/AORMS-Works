@@ -1,5 +1,5 @@
 //! Text tools carried over from the Holgundi Consulting Works AutoLISP toolkit (the AccelDraw
-//! repository's `hcwtools.lsp`, written by the same authors), rebuilt as AORMS-Works CAD commands:
+//! repository's AutoLISP toolkit, written by the same authors), rebuilt as AORMS-Works CAD commands:
 //! FIXTXT / FIXTXTH (uniform height, no overlap), TXTALIGN, TXTDUP, TXTAUDIT, TXTEXPORT and
 //! TXTINC (copy and increment a numbered label).
 //!

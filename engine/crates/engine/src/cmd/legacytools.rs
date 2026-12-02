@@ -7,8 +7,8 @@ use aorms_drawing::{Drawing, EntityKind, HAlign, Handle, Layer, Lineweight, VAli
 use aorms_geometry::{Polyline, Vec2};
 use serde_json::{Value, json};
 
+use super::archkit::{add_on, drawing_units, ensure_layer};
 use super::draw::make_text;
-use super::hcw::{add_on, drawing_units, ensure_layer};
 use super::helpers::{lwpoly, rect_vertices};
 use super::*;
 use crate::{Result, Session};

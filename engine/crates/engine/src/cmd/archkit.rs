@@ -160,15 +160,15 @@ const ROOM_TYPES: &[(&str, &str)] = &[
 
 pub fn specs() -> Vec<CommandSpec> {
     vec![
-        CommandSpec::new("hcwlayers", "Architectural Layer Set", run_layers)
+        CommandSpec::new("stdlayers", "Architectural Layer Set", run_layers)
             .menu(&["Format", "Architectural Layer Set"])
-            .alias(&["hcwlayer", "archlayers", "stdlayers"])
+            .alias(&["archlayers"])
             .params(
-                "{set?: \"standard\"|\"permit\"|\"presentation\"|\"both\"|\"all\" (aliases: hcw→standard, bp→permit; default standard)} → {created, existing, set}",
+                "{set?: \"standard\"|\"permit\"|\"presentation\"|\"both\"|\"all\" (aliases: arch→standard, bp→permit; default standard)} → {created, existing, set}",
             ),
         CommandSpec::new("room", "Room Label", run_room)
             .menu(&["Architecture", "Rooms and Areas", "Room Label"])
-            .alias(&["hcwroom", "roomc"])
+            .alias(&["roomc"])
             .params(
                 "{p1, p2, name (room name or two-letter code), floorPrefix?, textHeight? (drawing units), rectangle?: bool, units?: mm|cm|m|ft|in}",
             )
@@ -178,7 +178,6 @@ pub fn specs() -> Vec<CommandSpec> {
             .params("{units?: mm|cm|m|ft|in (\"\": the drawing's), box?: bool (draw the room rectangle), textHeight?: drawing units (null: default), font?: family (\"\": the current text style)} → the settings (saved with the drawing; the ROOM command uses them; typed or from the menu it opens the dialog)"),
         CommandSpec::new("rarea", "Room Area", run_rarea)
             .menu(&["Architecture", "Rooms and Areas", "Room Area"])
-            .alias(&["hcwroomarea"])
             .params("{handles?: closed polylines, textHeight?, units?}")
             .interactive(|_| Ok(Box::new(SelectRun::single("rarea", "RAREA", "Select a closed polyline")))),
     ]
@@ -313,7 +312,8 @@ pub(crate) fn ensure_layer(d: &mut Drawing, name: &str, aci: i16, linetype: &str
 
 fn normalize_layer_set(raw: &str) -> Option<&'static str> {
     match raw.trim().to_ascii_lowercase().as_str() {
-        "standard" | "hcw" | "arch" => Some("standard"),
+        "standard" | "arch" => Some("standard"),
+        x if x == super::legacy::LEGACY_STANDARD_SET => Some("standard"),
         "permit" | "bp" | "bplt" => Some("permit"),
         "presentation" | "graphic" | "weights" => Some("presentation"),
         "both" => Some("both"),
@@ -324,7 +324,7 @@ fn normalize_layer_set(raw: &str) -> Option<&'static str> {
 
 pub(super) fn run_layers(s: &mut Session, p: &Value) -> Result<Value> {
     let set = normalize_layer_set(str_param(p, "set").unwrap_or("standard"))
-        .ok_or_else(|| bad("hcwlayers", "`set` must be standard, permit, presentation, both or all"))?;
+        .ok_or_else(|| bad("stdlayers", "`set` must be standard, permit, presentation, both or all"))?;
     let d = s.doc_mut()?;
     let (mut created, mut existing) = (0, 0);
     let mut count = |made: bool| if made { created += 1 } else { existing += 1 };
@@ -824,18 +824,18 @@ mod tests {
     #[test]
     fn layer_sets_are_created_once() {
         let mut s = Session::new();
-        let a = s.execute("hcwlayers", &json!({})).unwrap();
+        let a = s.execute("stdlayers", &json!({})).unwrap();
         assert_eq!(a["created"], STANDARD_LAYERS.len());
         assert_eq!(a["set"], "standard");
-        let b = s.execute("hcwlayers", &json!({"set": "both"})).unwrap();
+        let b = s.execute("stdlayers", &json!({"set": "both"})).unwrap();
         assert_eq!(b["created"], PERMIT_LAYERS.len());
         assert!(s.doc().unwrap().layer("A-WALL").is_some() && s.doc().unwrap().layer("BP-DOOR").is_some());
-        let c = s.execute("hcwlayers", &json!({"set": "presentation"})).unwrap();
+        let c = s.execute("stdlayers", &json!({"set": "presentation"})).unwrap();
         assert_eq!(c["created"], PRESENTATION_LAYERS.len());
         assert!(s.doc().unwrap().layer("G-HEAVY").is_some());
         // Legacy aliases still resolve.
-        assert_eq!(s.execute("hcwlayers", &json!({"set": "hcw"})).unwrap()["set"], "standard");
-        assert_eq!(s.execute("hcwlayers", &json!({"set": "bp"})).unwrap()["set"], "permit");
-        assert!(s.execute("hcwlayers", &json!({"set": "nope"})).is_err());
+        assert_eq!(s.execute("stdlayers", &json!({"set": super::legacy::LEGACY_STANDARD_SET})).unwrap()["set"], "standard");
+        assert_eq!(s.execute("stdlayers", &json!({"set": "bp"})).unwrap()["set"], "permit");
+        assert!(s.execute("stdlayers", &json!({"set": "nope"})).is_err());
     }
 }

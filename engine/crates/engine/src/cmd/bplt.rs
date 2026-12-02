@@ -1,5 +1,5 @@
 //! Building Permission Layer Tool (BPLT), carried over from the Holgundi Consulting Works
-//! AutoLISP toolkit (`hcwtools.lsp`, sections 6 and 9) for the BBMP BPAS / AutoPlan submission
+//! AutoLISP toolkit (TOQ-CAD-KIT, sections 6 and 9) for the BBMP BPAS / AutoPlan submission
 //! workflow: BPLTSTART (metres, layers, styles), BPLTLAYERS (legend), BPLTCOPY, BPLTCHECK,
 //! BPLTAREA, BPLTREPORT and BPLTTITLEBLOCK.
 //!
@@ -10,8 +10,8 @@ use aorms_drawing::{Drawing, EntityKind, HAlign, Handle, Layer, Lineweight, MTex
 use aorms_geometry::{Mat3, Polyline, Vec2};
 use serde_json::{Value, json};
 
+use super::archkit::{add_on, drawing_units};
 use super::draw::make_text;
-use super::hcw::{add_on, drawing_units};
 use super::helpers::{line, lwpoly, rect_vertices, v3};
 use super::*;
 use crate::{Result, Session};

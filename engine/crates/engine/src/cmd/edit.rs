@@ -54,7 +54,7 @@ pub fn specs() -> Vec<CommandSpec> {
             .enabled(clipboard::can_paste_orig)
             .interactive(|_| Ok(Box::new(PasteM { mode: PasteMode::Orig }))),
         CommandSpec::new("erase.selection", "Clear", run_clear).menu(&["Edit", "Clear"]).key("Delete").enabled(has_selection).params("{}"),
-        CommandSpec::new("selectall", "Select All", run_selectall).menu(&["Edit", "Select All"]).key("Cmd+A").alias(&["ai_selall"]).noundo(),
+        CommandSpec::new("selectall", "Select All", run_selectall).menu(&["Edit", "Select All"]).key("Cmd+A").noundo(),
         CommandSpec::new("ai_deselect", "Deselect All", run_deselect)
             .menu(&["Edit", "Deselect All"])
             .alias(&["deselect", "unselect"])

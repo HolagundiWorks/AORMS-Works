@@ -41,7 +41,7 @@ public sealed partial class MainWindow : Window, IAppCommandBus
         InitializeComponent();
         WireBottomShell();
         App.MainWindow = this;
-        // Opaque Fog canvas — no Mica/Acrylic (HCW pure neu; DESKTOP-WINUI-UX).
+        // Opaque Fog canvas — no Mica/Acrylic (AORMS-UI neutrals).
         SystemBackdrop = null;
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);

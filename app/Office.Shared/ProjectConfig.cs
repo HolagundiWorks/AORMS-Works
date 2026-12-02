@@ -107,7 +107,7 @@ public sealed record ConfigLevels
     public IReadOnlyList<ConfigLevelItem> Items { get; init; } = Array.Empty<ConfigLevelItem>();
 }
 
-/// <summary><c>config.layer_sets</c>: which hcwlayers sets exist (standard, permit, presentation).</summary>
+/// <summary><c>config.layer_sets</c>: which stdlayers sets exist (standard, permit, presentation).</summary>
 public sealed record ConfigLayerSets { public IReadOnlyList<string> Sets { get; init; } = Array.Empty<string>(); }
 
 /// <summary>One discipline tab (a sheet set). <see cref="Tid"/> is never reused.</summary>
