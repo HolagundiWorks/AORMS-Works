@@ -231,7 +231,7 @@ fn sheet_sets_and_their_annotation_survive_a_dxf_round_trip_with_the_sheet_view(
     s.execute("sheetset.activate", &json!({"set": "Plumbing"})).unwrap();
 
     let bytes = aorms_exchange::write(s.doc().unwrap(), "a.dxf").unwrap();
-    assert!(String::from_utf8_lossy(&bytes).contains("ODRAFT$ANN$"), "other CAD programs see the annotation as blocks");
+    assert!(String::from_utf8_lossy(&bytes).contains("AORMS$ANN$"), "other CAD programs see the annotation as blocks");
     let d = aorms_exchange::read(&bytes, "a.dxf").unwrap();
 
     let names: Vec<_> = d.sheet_sets.iter().map(|x| x.name.as_str()).collect();
@@ -245,8 +245,8 @@ fn sheet_sets_and_their_annotation_survive_a_dxf_round_trip_with_the_sheet_view(
     };
     assert_eq!((count("Electrical", "First"), count("Electrical", "Ground"), count("Plumbing", "Ground")), (1, 1, 0));
     assert_eq!(d.entity_count(), 2 + 2, "two walls and two notes, nothing lost or doubled");
-    assert!(d.blocks.keys().all(|k| !k.starts_with("ODRAFT$")), "the plumbing is hidden again");
-    assert!(d.layer("ODRAFT-STORES").is_none());
+    assert!(d.blocks.keys().all(|k| !k.starts_with("AORMS$")), "the plumbing is hidden again");
+    assert!(d.layer("AORMS-STORES").is_none());
 }
 
 #[test]

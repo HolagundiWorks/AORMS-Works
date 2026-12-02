@@ -108,7 +108,7 @@ public sealed class ProjectDatabasePage : Page
     Button Action(string label, Func<Task> run, bool primary, bool always = false)
     {
         var b = new Button { Content = label };
-        if (Application.Current.Resources.TryGetValue(primary ? "HcwPrimaryButton" : "HcwGhostButton", out var s) && s is Style st) b.Style = st;
+        if (Application.Current.Resources.TryGetValue(primary ? "AormsPrimaryButton" : "AormsGhostButton", out var s) && s is Style st) b.Style = st;
         b.Click += async (_, _) => await run();
         if (!always) _actions.Add(b);
         return b;

@@ -5,7 +5,7 @@ Start with [README.md](README.md). Ecosystem rules (names, boundaries, design) a
 - **Names.** Only AORMS Suite names. Engines are AORMS Geometry, Drawing, CAD, Render, Exchange, Text, Colour, Takeoff, Graph, Project File,
   CAD Host, Auditor and the AI runtime and tools (crates `aorms-*`); .NET projects `AormsWorks`, `AormsWorks.Takeoff`, `Office.Shared`,
   `Office.Ai`, `Aorms.Ui`. Earlier values that existing files still carry are read only through `engine/crates/odp/src/legacy.rs`,
-  `engine/crates/param/src/schema.rs` (`LEGACY_WALL_TYPE`), `app/Office.Shared/LegacyFiles.cs` (with `SuiteWire.Env` for the earlier
+  `engine/crates/param/src/schema.rs` (`LEGACY_WALL_TYPE`), `engine/crates/io/src/levels_file.rs` (`LEGACY_PREFIX`), `app/Office.Shared/LegacyFiles.cs` (with `SuiteWire.Env` for the earlier
   environment variable names), `LegacyProjectImport.cs` with `OdpFile.LegacyExtension`, `BridgeFile.LegacyFormat` and `LegacySourcePrefix`
   and the header fallback in `engine/crates/doc/src/header.rs`, and are listed in AORMS-Hub `docs/LEGACY-NAMES.md`; nothing writes them. Comments and
   documents say "the earlier extension" rather than naming it.

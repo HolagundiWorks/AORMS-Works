@@ -1790,11 +1790,11 @@ public sealed partial class ElementPage : Page
 
     private void ApplySheetTheme()
     {
-        SheetGridBrush = ThemeBrush("HcwEdgeBrush", Windows.UI.Color.FromArgb(255, 216, 222, 232));
-        SheetHeaderBg = ThemeBrush("HcwSoftBrush", Windows.UI.Color.FromArgb(255, 238, 242, 248));
-        SheetCellBg = ThemeBrush("HcwWhiteBrush", Windows.UI.Color.FromArgb(255, 255, 255, 255));
-        SheetHeaderFg = ThemeBrush("HcwInkBrush", Windows.UI.Color.FromArgb(255, 26, 35, 50));
-        SheetCellFg = ThemeBrush("HcwInkBrush", Windows.UI.Color.FromArgb(255, 26, 35, 50));
+        SheetGridBrush = ThemeBrush("AormsEdgeBrush", Windows.UI.Color.FromArgb(255, 216, 222, 232));
+        SheetHeaderBg = ThemeBrush("AormsSoftBrush", Windows.UI.Color.FromArgb(255, 238, 242, 248));
+        SheetCellBg = ThemeBrush("AormsWhiteBrush", Windows.UI.Color.FromArgb(255, 255, 255, 255));
+        SheetHeaderFg = ThemeBrush("AormsInkBrush", Windows.UI.Color.FromArgb(255, 26, 35, 50));
+        SheetCellFg = ThemeBrush("AormsInkBrush", Windows.UI.Color.FromArgb(255, 26, 35, 50));
         SheetReadonlyBg = ThemeBrush("SubtleFillColorSecondaryBrush", Windows.UI.Color.FromArgb(255, 241, 245, 250));
         SheetActiveRowBg = ThemeBrush("SubtleFillColorSecondaryBrush", Windows.UI.Color.FromArgb(255, 241, 245, 250));
     }

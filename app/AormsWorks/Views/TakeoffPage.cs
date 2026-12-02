@@ -126,7 +126,7 @@ public sealed class TakeoffPage : Page
     {
         var label = b.Content as string ?? "";
         AutomationProperties.SetName(b, label);
-        var ink = Application.Current.Resources.TryGetValue("HcwInkBrush", out var inkRes) && inkRes is Brush inkBr
+        var ink = Application.Current.Resources.TryGetValue("AormsInkBrush", out var inkRes) && inkRes is Brush inkBr
             ? inkBr
             : new SolidColorBrush(Microsoft.UI.Colors.Black);
         b.Content = new TextBlock
@@ -140,9 +140,9 @@ public sealed class TakeoffPage : Page
         b.Padding = new Thickness(12, 0, 12, 0);
         b.CornerRadius = Aorms.Ui.SuiteScale.CornerControl;
         b.VerticalAlignment = VerticalAlignment.Center;
-        if (Application.Current.Resources.TryGetValue("HcwRibbonButton", out var style) && style is Style s)
+        if (Application.Current.Resources.TryGetValue("AormsRibbonButton", out var style) && style is Style s)
             b.Style = s;
-        else if (Application.Current.Resources.TryGetValue("HcwGhostButton", out var ghost) && ghost is Style gs)
+        else if (Application.Current.Resources.TryGetValue("AormsGhostButton", out var ghost) && ghost is Style gs)
             b.Style = gs;
     }
 
@@ -152,7 +152,7 @@ public sealed class TakeoffPage : Page
         Height = 16,
         Margin = new Thickness(6, 0, 6, 0),
         VerticalAlignment = VerticalAlignment.Center,
-        Background = Application.Current.Resources.TryGetValue("HcwEdgeBrush", out var edge) && edge is Brush br ? br : new SolidColorBrush(Microsoft.UI.Colors.Gray),
+        Background = Application.Current.Resources.TryGetValue("AormsEdgeBrush", out var edge) && edge is Brush br ? br : new SolidColorBrush(Microsoft.UI.Colors.Gray),
     };
 
     /// <summary>The take-off is read from the open project file, the one AORMS-Works drafting records into.</summary>

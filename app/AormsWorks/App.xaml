@@ -9,8 +9,8 @@
                 <ResourceDictionary Source="ms-appx:///Aorms.Ui/Themes/SuiteColors.xaml"/>
                 <ResourceDictionary Source="ms-appx:///Aorms.Ui/Themes/SuiteAccent.Sand.xaml"/>
                 <ResourceDictionary Source="ms-appx:///Aorms.Ui/Themes/SuiteStyles.xaml"/>
-                <ResourceDictionary Source="ms-appx:///Themes/OUiTheme.xaml"/>
-                <ResourceDictionary Source="ms-appx:///Themes/OUiFluentBridge.xaml"/>
+                <ResourceDictionary Source="ms-appx:///Themes/AormsTheme.xaml"/>
+                <ResourceDictionary Source="ms-appx:///Themes/AormsFluentBridge.xaml"/>
                 <ResourceDictionary Source="ms-appx:///Themes/FluentTokens.xaml"/>
             </ResourceDictionary.MergedDictionaries>
             <ResourceDictionary.ThemeDictionaries>

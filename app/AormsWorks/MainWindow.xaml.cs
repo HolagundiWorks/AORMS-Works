@@ -358,8 +358,8 @@ public sealed partial class MainWindow : Window, IAppCommandBus
             Width = size + 6,
             Height = size + 6,
             CornerRadius = new CornerRadius(2),
-            Background = BrushRes("HcwSoftBrush", Color.FromArgb(255, 0xEC, 0xEE, 0xF2)),
-            BorderBrush = BrushRes("HcwEdgeBrush", Color.FromArgb(255, 0xD0, 0xD4, 0xDC)),
+            Background = BrushRes("AormsSoftBrush", Color.FromArgb(255, 0xEC, 0xEE, 0xF2)),
+            BorderBrush = BrushRes("AormsEdgeBrush", Color.FromArgb(255, 0xD0, 0xD4, 0xDC)),
             BorderThickness = new Thickness(1),
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
@@ -368,7 +368,7 @@ public sealed partial class MainWindow : Window, IAppCommandBus
                 Text = text,
                 FontSize = text.Length > 1 ? size * 0.55 : size * 0.7,
                 FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
-                Foreground = BrushRes("HcwInkBrush", Color.FromArgb(255, 0x14, 0x15, 0x17)),
+                Foreground = BrushRes("AormsInkBrush", Color.FromArgb(255, 0x14, 0x15, 0x17)),
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
                 Margin = new Thickness(0, -1, 0, 0)
@@ -404,7 +404,7 @@ public sealed partial class MainWindow : Window, IAppCommandBus
         {
             var id = tab.Id;
             var open = id == _activeTab;
-            var button = RibbonTabButton(tab.Title, open, joinsBrush: BrushRes("HcwWhiteBrush", Color.FromArgb(255, 255, 255, 255)));
+            var button = RibbonTabButton(tab.Title, open, joinsBrush: BrushRes("AormsWhiteBrush", Color.FromArgb(255, 255, 255, 255)));
             button.Click += (_, _) => SelectTab(id);
             MainRibbonTabs.Children.Add(button);
         }
@@ -413,7 +413,7 @@ public sealed partial class MainWindow : Window, IAppCommandBus
         {
             var tag = cmd.Tag;
             var open = string.Equals(tag, _activeTag, StringComparison.OrdinalIgnoreCase);
-            var button = RibbonTabButton(cmd.Label, open, joinsBrush: BrushRes("HcwFogBrush", Color.FromArgb(255, 0xF4, 0xF5, 0xF7)));
+            var button = RibbonTabButton(cmd.Label, open, joinsBrush: BrushRes("AormsFogBrush", Color.FromArgb(255, 0xF4, 0xF5, 0xF7)));
             button.Click += (_, _) =>
             {
                 Navigate(tag);
@@ -426,11 +426,11 @@ public sealed partial class MainWindow : Window, IAppCommandBus
         if (section?.Id == "project")
         {
             var on = SyncStatusService.RealtimeOn;
-            var toggle = RibbonTabButton(on ? "Realtime sync: on" : "Realtime sync: off", false, joinsBrush: BrushRes("HcwFogBrush", Color.FromArgb(255, 0xF4, 0xF5, 0xF7)));
+            var toggle = RibbonTabButton(on ? "Realtime sync: on" : "Realtime sync: off", false, joinsBrush: BrushRes("AormsFogBrush", Color.FromArgb(255, 0xF4, 0xF5, 0xF7)));
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(toggle, "Ribbon.SyncToggle");
             toggle.Click += async (_, _) => await SetRealtimeSyncAsync(!SyncStatusService.RealtimeOn);
             SubRibbonTabs.Children.Add(toggle);
-            var now = RibbonTabButton("Sync now", false, joinsBrush: BrushRes("HcwFogBrush", Color.FromArgb(255, 0xF4, 0xF5, 0xF7)));
+            var now = RibbonTabButton("Sync now", false, joinsBrush: BrushRes("AormsFogBrush", Color.FromArgb(255, 0xF4, 0xF5, 0xF7)));
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(now, "Ribbon.SyncNow");
             now.Click += async (_, _) => await SyncNowAsync();
             SubRibbonTabs.Children.Add(now);
@@ -440,9 +440,9 @@ public sealed partial class MainWindow : Window, IAppCommandBus
     /// <summary>One text tab. Open: the colour of what is below it, edges on three sides, taller by the ribbon line.</summary>
     private static Button RibbonTabButton(string text, bool open, Brush joinsBrush)
     {
-        var edge = BrushRes("HcwEdgeBrush", Color.FromArgb(255, 0xD0, 0xD4, 0xDC));
-        var ink = BrushRes("HcwInkBrush", Color.FromArgb(255, 0x14, 0x15, 0x17));
-        var muted = BrushRes("HcwMutedBrush", Color.FromArgb(255, 0x5A, 0x60, 0x6B));
+        var edge = BrushRes("AormsEdgeBrush", Color.FromArgb(255, 0xD0, 0xD4, 0xDC));
+        var ink = BrushRes("AormsInkBrush", Color.FromArgb(255, 0x14, 0x15, 0x17));
+        var muted = BrushRes("AormsMutedBrush", Color.FromArgb(255, 0x5A, 0x60, 0x6B));
         var button = new Button
         {
             Content = new TextBlock

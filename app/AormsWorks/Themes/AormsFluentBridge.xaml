@@ -30,19 +30,19 @@
             <SolidColorBrush x:Key="SystemControlHighlightAccentBrush" Color="#9E78D8"/>
             <SolidColorBrush x:Key="AcrylicInAppFillColorDefaultBrush" Color="#000000"/>
             <SolidColorBrush x:Key="AcrylicBackgroundFillColorDefaultBrush" Color="#000000"/>
-            <SolidColorBrush x:Key="HcwFogBrush" Color="#000000"/>
-            <SolidColorBrush x:Key="HcwSoftBrush" Color="#000000"/>
-            <SolidColorBrush x:Key="HcwWhiteBrush" Color="#000000"/>
-            <SolidColorBrush x:Key="HcwInkBrush" Color="#FFFFFF"/>
-            <SolidColorBrush x:Key="HcwMutedBrush" Color="#B8B8B8"/>
-            <SolidColorBrush x:Key="HcwEdgeBrush" Color="#333333"/>
-            <SolidColorBrush x:Key="HcwAccentBrush" Color="#5630A0"/>
-            <SolidColorBrush x:Key="HcwAccentEdgeBrush" Color="#5630A0"/>
-            <SolidColorBrush x:Key="HcwAccentTextBrush" Color="#9E78D8"/>
-            <SolidColorBrush x:Key="HcwOnAccentBrush" Color="#FFFFFF"/>
-            <SolidColorBrush x:Key="HcwDangerBrush" Color="#F87171"/>
-            <SolidColorBrush x:Key="HcwNeuDarkBrush" Color="#00000000"/>
-            <SolidColorBrush x:Key="HcwNeuLightBrush" Color="#00000000"/>
+            <SolidColorBrush x:Key="AormsFogBrush" Color="#000000"/>
+            <SolidColorBrush x:Key="AormsSoftBrush" Color="#000000"/>
+            <SolidColorBrush x:Key="AormsWhiteBrush" Color="#000000"/>
+            <SolidColorBrush x:Key="AormsInkBrush" Color="#FFFFFF"/>
+            <SolidColorBrush x:Key="AormsMutedBrush" Color="#B8B8B8"/>
+            <SolidColorBrush x:Key="AormsEdgeBrush" Color="#333333"/>
+            <SolidColorBrush x:Key="AormsAccentBrush" Color="#5630A0"/>
+            <SolidColorBrush x:Key="AormsAccentEdgeBrush" Color="#5630A0"/>
+            <SolidColorBrush x:Key="AormsAccentTextBrush" Color="#9E78D8"/>
+            <SolidColorBrush x:Key="AormsOnAccentBrush" Color="#FFFFFF"/>
+            <SolidColorBrush x:Key="AormsDangerBrush" Color="#F87171"/>
+            <SolidColorBrush x:Key="AormsNeuDarkBrush" Color="#00000000"/>
+            <SolidColorBrush x:Key="AormsNeuLightBrush" Color="#00000000"/>
             <CornerRadius x:Key="ControlCornerRadius">2</CornerRadius>
             <CornerRadius x:Key="OverlayCornerRadius">2</CornerRadius>
         </ResourceDictionary>
@@ -69,19 +69,19 @@
             <SolidColorBrush x:Key="SystemControlHighlightAccentBrush" Color="#5630A0"/>
             <SolidColorBrush x:Key="AcrylicInAppFillColorDefaultBrush" Color="#FFFFFF"/>
             <SolidColorBrush x:Key="AcrylicBackgroundFillColorDefaultBrush" Color="#FFFFFF"/>
-            <SolidColorBrush x:Key="HcwFogBrush" Color="#FFFFFF"/>
-            <SolidColorBrush x:Key="HcwSoftBrush" Color="#FFFFFF"/>
-            <SolidColorBrush x:Key="HcwWhiteBrush" Color="#FFFFFF"/>
-            <SolidColorBrush x:Key="HcwInkBrush" Color="#000000"/>
-            <SolidColorBrush x:Key="HcwMutedBrush" Color="#4D4D4D"/>
-            <SolidColorBrush x:Key="HcwEdgeBrush" Color="#D9D9D9"/>
-            <SolidColorBrush x:Key="HcwAccentBrush" Color="#5630A0"/>
-            <SolidColorBrush x:Key="HcwAccentEdgeBrush" Color="#5630A0"/>
-            <SolidColorBrush x:Key="HcwAccentTextBrush" Color="#5630A0"/>
-            <SolidColorBrush x:Key="HcwOnAccentBrush" Color="#FFFFFF"/>
-            <SolidColorBrush x:Key="HcwDangerBrush" Color="#C42B1C"/>
-            <SolidColorBrush x:Key="HcwNeuDarkBrush" Color="#00000000"/>
-            <SolidColorBrush x:Key="HcwNeuLightBrush" Color="#00000000"/>
+            <SolidColorBrush x:Key="AormsFogBrush" Color="#FFFFFF"/>
+            <SolidColorBrush x:Key="AormsSoftBrush" Color="#FFFFFF"/>
+            <SolidColorBrush x:Key="AormsWhiteBrush" Color="#FFFFFF"/>
+            <SolidColorBrush x:Key="AormsInkBrush" Color="#000000"/>
+            <SolidColorBrush x:Key="AormsMutedBrush" Color="#4D4D4D"/>
+            <SolidColorBrush x:Key="AormsEdgeBrush" Color="#D9D9D9"/>
+            <SolidColorBrush x:Key="AormsAccentBrush" Color="#5630A0"/>
+            <SolidColorBrush x:Key="AormsAccentEdgeBrush" Color="#5630A0"/>
+            <SolidColorBrush x:Key="AormsAccentTextBrush" Color="#5630A0"/>
+            <SolidColorBrush x:Key="AormsOnAccentBrush" Color="#FFFFFF"/>
+            <SolidColorBrush x:Key="AormsDangerBrush" Color="#C42B1C"/>
+            <SolidColorBrush x:Key="AormsNeuDarkBrush" Color="#00000000"/>
+            <SolidColorBrush x:Key="AormsNeuLightBrush" Color="#00000000"/>
             <CornerRadius x:Key="ControlCornerRadius">2</CornerRadius>
             <CornerRadius x:Key="OverlayCornerRadius">2</CornerRadius>
         </ResourceDictionary>
@@ -108,19 +108,19 @@
             <SolidColorBrush x:Key="SystemControlHighlightAccentBrush" Color="#9E78D8"/>
             <SolidColorBrush x:Key="AcrylicInAppFillColorDefaultBrush" Color="#000000"/>
             <SolidColorBrush x:Key="AcrylicBackgroundFillColorDefaultBrush" Color="#000000"/>
-            <SolidColorBrush x:Key="HcwFogBrush" Color="#000000"/>
-            <SolidColorBrush x:Key="HcwSoftBrush" Color="#000000"/>
-            <SolidColorBrush x:Key="HcwWhiteBrush" Color="#000000"/>
-            <SolidColorBrush x:Key="HcwInkBrush" Color="#FFFFFF"/>
-            <SolidColorBrush x:Key="HcwMutedBrush" Color="#B8B8B8"/>
-            <SolidColorBrush x:Key="HcwEdgeBrush" Color="#333333"/>
-            <SolidColorBrush x:Key="HcwAccentBrush" Color="#5630A0"/>
-            <SolidColorBrush x:Key="HcwAccentEdgeBrush" Color="#5630A0"/>
-            <SolidColorBrush x:Key="HcwAccentTextBrush" Color="#9E78D8"/>
-            <SolidColorBrush x:Key="HcwOnAccentBrush" Color="#FFFFFF"/>
-            <SolidColorBrush x:Key="HcwDangerBrush" Color="#F87171"/>
-            <SolidColorBrush x:Key="HcwNeuDarkBrush" Color="#00000000"/>
-            <SolidColorBrush x:Key="HcwNeuLightBrush" Color="#00000000"/>
+            <SolidColorBrush x:Key="AormsFogBrush" Color="#000000"/>
+            <SolidColorBrush x:Key="AormsSoftBrush" Color="#000000"/>
+            <SolidColorBrush x:Key="AormsWhiteBrush" Color="#000000"/>
+            <SolidColorBrush x:Key="AormsInkBrush" Color="#FFFFFF"/>
+            <SolidColorBrush x:Key="AormsMutedBrush" Color="#B8B8B8"/>
+            <SolidColorBrush x:Key="AormsEdgeBrush" Color="#333333"/>
+            <SolidColorBrush x:Key="AormsAccentBrush" Color="#5630A0"/>
+            <SolidColorBrush x:Key="AormsAccentEdgeBrush" Color="#5630A0"/>
+            <SolidColorBrush x:Key="AormsAccentTextBrush" Color="#9E78D8"/>
+            <SolidColorBrush x:Key="AormsOnAccentBrush" Color="#FFFFFF"/>
+            <SolidColorBrush x:Key="AormsDangerBrush" Color="#F87171"/>
+            <SolidColorBrush x:Key="AormsNeuDarkBrush" Color="#00000000"/>
+            <SolidColorBrush x:Key="AormsNeuLightBrush" Color="#00000000"/>
             <CornerRadius x:Key="ControlCornerRadius">2</CornerRadius>
             <CornerRadius x:Key="OverlayCornerRadius">2</CornerRadius>
         </ResourceDictionary>

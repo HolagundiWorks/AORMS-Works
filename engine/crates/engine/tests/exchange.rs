@@ -60,7 +60,7 @@ fn each_level_and_each_annotated_sheet_set_becomes_a_plain_dxf() {
     for (name, d) in [("ground", &ground), ("first", &first), ("electrical", &electrical)] {
         assert!(d.levels.is_empty() && d.sheet_sets.is_empty(), "{name}: no level or sheet-set data");
         assert!(d.layouts.iter().all(|l| l.entities.is_empty()), "{name}: no layout content or viewports");
-        assert!(d.blocks.keys().all(|k| !k.starts_with("ODRAFT$")), "{name}: no plumbing blocks");
+        assert!(d.blocks.keys().all(|k| !k.starts_with("AORMS$")), "{name}: no plumbing blocks");
     }
     assert!(electrical.model.iter().any(|e| e.common.layer == "E-TEXT"), "the note keeps its sheet-set layer");
 

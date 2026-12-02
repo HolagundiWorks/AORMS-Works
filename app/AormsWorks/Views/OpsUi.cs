@@ -42,7 +42,7 @@ internal static class OpsUi
     public static Button Button(string label, bool primary, string automationId, Action click)
     {
         var b = new Button { Content = label };
-        if (StyleOf(primary ? "HcwPrimaryButton" : "HcwGhostButton") is { } st) b.Style = st;
+        if (StyleOf(primary ? "AormsPrimaryButton" : "AormsGhostButton") is { } st) b.Style = st;
         AutomationProperties.SetAutomationId(b, automationId);
         AutomationProperties.SetName(b, label);
         b.Click += (_, _) => click();
@@ -135,7 +135,7 @@ internal abstract class OpsWindow : Window
         SystemBackdrop = null;
         Root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         Root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        Root.Background = Aorms.Ui.SuiteAppearance.TryBrush("HcwFogBrush") ?? (Brush)Application.Current.Resources["HcwFogBrush"];
+        Root.Background = Aorms.Ui.SuiteAppearance.TryBrush("AormsFogBrush") ?? (Brush)Application.Current.Resources["AormsFogBrush"];
         Grid.SetRow(Footer, 1);
         Root.Children.Add(Footer);
         Content = Root;

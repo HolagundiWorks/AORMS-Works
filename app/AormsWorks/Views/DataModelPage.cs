@@ -99,8 +99,8 @@ public sealed class DataModelPage : Page
 
         var side = new Border
         {
-            Background = Res("HcwSoftBrush"),
-            BorderBrush = Res("HcwEdgeBrush"),
+            Background = Res("AormsSoftBrush"),
+            BorderBrush = Res("AormsEdgeBrush"),
             BorderThickness = new Thickness(1, 0, 0, 0),
             Child = new ScrollViewer { Content = BuildInspector() },
         };
@@ -166,8 +166,8 @@ public sealed class DataModelPage : Page
 
         return new Border
         {
-            Background = Res("HcwSoftBrush"),
-            BorderBrush = Res("HcwEdgeBrush"),
+            Background = Res("AormsSoftBrush"),
+            BorderBrush = Res("AormsEdgeBrush"),
             BorderThickness = new Thickness(0, 0, 0, 1),
             Child = new ScrollViewer
             {
@@ -208,7 +208,7 @@ public sealed class DataModelPage : Page
         return g;
     }
 
-    static Border Divider() => new() { Width = 1, Margin = new Thickness(8, 4, 8, 4), Background = Res("HcwEdgeBrush") };
+    static Border Divider() => new() { Width = 1, Margin = new Thickness(8, 4, 8, 4), Background = Res("AormsEdgeBrush") };
 
     Button RibbonButton(string label, string glyph, string tip, Action? click)
     {
@@ -224,7 +224,7 @@ public sealed class DataModelPage : Page
             BorderThickness = new Thickness(0),
             CornerRadius = new CornerRadius(4),
         };
-        if (Application.Current.Resources.TryGetValue("HcwGhostButton", out var style) && style is Style s) b.Style = s;
+        if (Application.Current.Resources.TryGetValue("AormsGhostButton", out var style) && style is Style s) b.Style = s;
         b.Height = 52;
         b.MinHeight = 52;
         ToolTipService.SetToolTip(b, tip);
@@ -406,8 +406,8 @@ public sealed class DataModelPage : Page
             Width = NodeW,
             Height = NodeH(c),
             CornerRadius = new CornerRadius(4),
-            Background = Res("HcwWhiteBrush"),
-            BorderBrush = ReferenceEquals(_selComp, c) ? Rgb(255, 170, 60) : Res("HcwEdgeBrush"),
+            Background = Res("AormsWhiteBrush"),
+            BorderBrush = ReferenceEquals(_selComp, c) ? Rgb(255, 170, 60) : Res("AormsEdgeBrush"),
             BorderThickness = new Thickness(ReferenceEquals(_selComp, c) ? 2 : 1),
         };
         ToolTipService.SetToolTip(node, $"{c.Display} ({ComponentCatalog.Group(c.GroupKey)?.Display})\n{c.Note}{Materials(c)}");
@@ -437,7 +437,7 @@ public sealed class DataModelPage : Page
         for (var i = 0; i < c.Inputs.Count; i++)
         {
             var at = InPortAt(c, i);
-            var dot = new Ellipse { Width = Port * 2, Height = Port * 2, Fill = Res("HcwWhiteBrush"), Stroke = MeasureBrush(c.Inputs[i].Measure), StrokeThickness = 3, IsHitTestVisible = false };
+            var dot = new Ellipse { Width = Port * 2, Height = Port * 2, Fill = Res("AormsWhiteBrush"), Stroke = MeasureBrush(c.Inputs[i].Measure), StrokeThickness = 3, IsHitTestVisible = false };
             Canvas.SetLeft(dot, at.X - Port);
             Canvas.SetTop(dot, at.Y - Port);
             _surface.Children.Add(dot);
@@ -447,7 +447,7 @@ public sealed class DataModelPage : Page
         {
             var at = OutPortAt(c, j);
             var port = c.Outputs[j];
-            var dot = new Ellipse { Width = Port * 2, Height = Port * 2, Fill = MeasureBrush(port.Measure), Stroke = Res("HcwWhiteBrush"), StrokeThickness = 2 };
+            var dot = new Ellipse { Width = Port * 2, Height = Port * 2, Fill = MeasureBrush(port.Measure), Stroke = Res("AormsWhiteBrush"), StrokeThickness = 2 };
             ToolTipService.SetToolTip(dot, $"{port.Name} ({MeasureInfo.Colour(port.Measure)}, {MeasureInfo.Unit(port.Measure)}): drag to a {MeasureInfo.Colour(port.Measure)} input");
             var key = c.Key;
             var index = j;

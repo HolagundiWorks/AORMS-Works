@@ -1,18 +1,15 @@
 namespace Aorms.Ui;
 
-/// <summary>The apps of the suite. Each has its own name and accent colour.</summary>
+/// <summary>The apps of the AORMS Suite that use this library.</summary>
 public enum SuiteApp
 {
-    /// <summary>AORMS-Hub: the office. Orange. Identifier remains AORMS-Hub.</summary>
-    Studio,
+    /// <summary>AORMS-Hub: the office.</summary>
+    Hub,
 
-    /// <summary>AORMS-Works: quantities and costing. Wild Sand. Identifier remains AORMS-Works.</summary>
-    Metra,
+    /// <summary>AORMS-Works: drafting, take-off, estimating and billing.</summary>
+    Works,
 
-    /// <summary>AORMS-Works drafting: drafting. Dark Slate Blue (Mirage). Identifier remains AORMS-Works.</summary>
-    Draft,
-
-    /// <summary>AORMS-Form: 3D and BIM form. Deep Sea Green. Planned. Identifier remains AORMS-Form.</summary>
+    /// <summary>AORMS-Form: 3D and BIM form.</summary>
     Form,
 }
 
@@ -20,43 +17,33 @@ public enum SuiteApp
 public static class SuiteBrand
 {
     public const string Short = "AORMS";
-    public const string FullName = "Open Source Architecture Suit";
+    public const string FullName = "AORMS Suite";
 
-    /// <summary>User-visible name of the hub. The install folder and ticket stay <c>AORMS-Hub</c>.</summary>
     public const string Hub = "AORMS-Hub";
-
-    /// <summary>User-visible name of the quantities app. Identifiers stay <c>AORMS-Works</c>.</summary>
-    public const string Quantities = "AORMS-Works";
-
-    /// <summary>User-visible name of the drafting app. Identifiers stay <c>AORMS-Works</c>.</summary>
-    public const string Drafting = "AORMS-Works drafting";
-
-    /// <summary>User-visible name of the planned form app. Identifiers stay <c>AORMS-Form</c>.</summary>
+    public const string Works = "AORMS-Works";
+    public const string Mobile = "AORMS-Mobile";
     public const string FormName = "AORMS-Form";
 
     public static string Name(SuiteApp app) => app switch
     {
-        SuiteApp.Studio => Hub,
-        SuiteApp.Metra => Quantities,
+        SuiteApp.Hub => Hub,
         SuiteApp.Form => FormName,
-        _ => Drafting,
+        _ => Works,
     };
 
     /// <summary>What the app is for, in a few words.</summary>
     public static string Purpose(SuiteApp app) => app switch
     {
-        SuiteApp.Studio => "Office and project management",
-        SuiteApp.Metra => "Quantities, estimates and billing",
+        SuiteApp.Hub => "Office and project management",
         SuiteApp.Form => "3D and BIM form",
-        _ => "Drafting",
+        _ => "Drafting, take-off and estimating",
     };
 
-    /// <summary>The name of the accent: the middle part of the SuiteAccent.* and SuiteLight.* file names.</summary>
+    /// <summary>The name of the accent: the middle part of the SuiteAccent.* and SuiteLight.* file names. The AORMS-UI tokens replace these.</summary>
     public static string Accent(SuiteApp app) => app switch
     {
-        SuiteApp.Studio => "Orange",
-        SuiteApp.Metra => "Sand",
+        SuiteApp.Hub => "Orange",
         SuiteApp.Form => "Sea",
-        _ => "Mirage",
+        _ => "Sand",
     };
 }

@@ -2,9 +2,9 @@
 //! round-trip").
 //!
 //! The file stays an ordinary DXF: the first level in tab order is model space, every other level
-//! is a block `ODRAFT$LVL$<id>`, a sheet set's annotation of a level is a block
-//! `ODRAFT$ANN$<set>$<level>`, one INSERT of each such block sits in model space on the frozen,
-//! non-plotting layer `ODRAFT-STORES` (so `PURGE` elsewhere keeps the blocks), and the level and
+//! is a block `AORMS$LVL$<id>`, a sheet set's annotation of a level is a block
+//! `AORMS$ANN$<set>$<level>`, one INSERT of each such block sits in model space on the frozen,
+//! non-plotting layer `AORMS-STORES` (so `PURGE` elsewhere keeps the blocks), and the level and
 //! sheet-set records ride in the project data under `levels2`. Reading reverses this. Damaged or
 //! missing metadata never fails the open: the file then loads as one level and the blocks stay
 //! blocks.
@@ -21,10 +21,71 @@ use aorms_geometry::Vec2;
 use serde::{Deserialize, Serialize};
 
 const KEY: &str = "levels2";
-const STORES_LAYER: &str = "ODRAFT-STORES";
-const BLOCK_PREFIX: &str = "ODRAFT$LVL$";
-const ANN_PREFIX: &str = "ODRAFT$ANN$";
-const VIEW_PREFIX: &str = "ODRAFT$VIEW$";
+const STORES_LAYER: &str = "AORMS-STORES";
+const BLOCK_PREFIX: &str = "AORMS$LVL$";
+const ANN_PREFIX: &str = "AORMS$ANN$";
+const VIEW_PREFIX: &str = "AORMS$VIEW$";
+/// The prefix of these block and layer names in drawings saved before the rename (owner answer D-3; listed in AORMS-Hub
+/// `docs/LEGACY-NAMES.md`). Read through [`adopt_earlier_names`], never written.
+const LEGACY_PREFIX: &str = "ODRAFT";
+const CURRENT_PREFIX: &str = "AORMS";
+
+/// The current name for a block (`<earlier>$…`) or the store layer (`<earlier>-STORES`) written with the earlier prefix.
+fn current_name(name: &str) -> Option<String> {
+    let rest = name.strip_prefix(LEGACY_PREFIX)?;
+    (rest.starts_with('$') || rest.eq_ignore_ascii_case("-STORES")).then(|| format!("{CURRENT_PREFIX}{rest}"))
+}
+
+/// Rename the level, view and annotation blocks and the store layer of a drawing saved before the rename, and every reference to
+/// them, so it reads like a drawing saved now. A name that is already taken is left as it is.
+fn adopt_earlier_names(d: &mut Drawing) {
+    let old: Vec<String> = d.blocks.keys().filter(|k| current_name(k).is_some()).cloned().collect();
+    for name in old {
+        let Some(new) = current_name(&name) else { continue };
+        if d.blocks.contains_key(&new) {
+            continue;
+        }
+        if let Some(mut b) = d.blocks.remove(&name) {
+            std::sync::Arc::make_mut(&mut b).name = new.clone();
+            d.blocks.insert(new, b);
+        }
+    }
+    fn fix(store: &mut EntityStore) {
+        let handles: Vec<_> = store
+            .iter()
+            .filter(|e| current_name(&e.common.layer).is_some() || matches!(&e.kind, EntityKind::Insert(i) if current_name(&i.block).is_some()))
+            .map(|e| e.handle)
+            .collect();
+        for h in handles {
+            store.modify(h, |e| {
+                if let Some(l) = current_name(&e.common.layer) {
+                    e.common.layer = l;
+                }
+                if let EntityKind::Insert(i) = &mut e.kind
+                    && let Some(b) = current_name(&i.block)
+                {
+                    i.block = b;
+                }
+            });
+        }
+    }
+    fix(&mut d.model);
+    for b in d.blocks.values_mut() {
+        if b.entities
+            .iter()
+            .any(|e| current_name(&e.common.layer).is_some() || matches!(&e.kind, EntityKind::Insert(i) if current_name(&i.block).is_some()))
+        {
+            fix(&mut std::sync::Arc::make_mut(b).entities);
+        }
+    }
+    if !d.layers.iter().any(|l| l.name.eq_ignore_ascii_case(STORES_LAYER)) {
+        for l in d.layers.iter_mut() {
+            if let Some(n) = current_name(&l.name) {
+                l.name = n;
+            }
+        }
+    }
+}
 
 #[derive(Serialize, Deserialize)]
 struct Meta {
@@ -308,7 +369,8 @@ pub(crate) fn from_file(mut d: Drawing) -> Drawing {
     d.load_compose_from_project();
     let Some(text) = d.project.get(KEY).cloned() else { return d };
     d.project.remove(KEY);
-    let damaged = "This file has level data that could not be read, so it opened as a single level; the other levels stay in the file as blocks named ODRAFT$LVL$.";
+    adopt_earlier_names(&mut d);
+    let damaged = "This file has level data that could not be read, so it opened as a single level; the other levels stay in the file as blocks named AORMS$LVL$.";
     let Ok(meta) = serde_json::from_str::<Meta>(&text) else {
         d.project.insert(LEVELS_NOTE_KEY.into(), damaged.into());
         return d;
@@ -465,7 +527,7 @@ mod tests {
     fn levels_survive_a_write_and_read_with_handles_names_and_the_active_tab() {
         let (d, hs) = three_levels();
         let bytes = crate::write_dxf(&d);
-        assert!(bytes.contains("ODRAFT$LVL$"), "other CAD programs see the levels as blocks");
+        assert!(bytes.contains("AORMS$LVL$"), "other CAD programs see the levels as blocks");
         let r = crate::read_dxf(bytes.as_bytes()).unwrap();
         let names: Vec<_> = r.levels.iter().map(|l| (l.name.as_str(), l.elevation)).collect();
         assert_eq!(names, [("Ground", 0.0), ("First", 3000.0), ("Roof", 6000.0)]);
@@ -474,7 +536,7 @@ mod tests {
         assert_eq!((count("Ground"), count("First"), count("Roof")), (1, 2, 0));
         assert!(r.model.contains(hs[1]) && r.model.contains(hs[2]), "handles are kept");
         assert!(r.level_store(r.level_by_name("Ground").unwrap().id).unwrap().contains(hs[0]));
-        assert!(r.block("ODRAFT$LVL$2").is_none() && r.layer(STORES_LAYER).is_none(), "file plumbing is hidden again");
+        assert!(r.block("AORMS$LVL$2").is_none() && r.layer(STORES_LAYER).is_none(), "file plumbing is hidden again");
         assert!(!r.project.contains_key(KEY));
         assert_eq!(r.level_by_name("Ground").unwrap().traces.len(), 1);
         assert_eq!(r.entity_count(), 3);
@@ -485,13 +547,29 @@ mod tests {
     }
 
     #[test]
+    fn a_drawing_saved_with_the_earlier_block_names_reads_the_same() {
+        let (d, hs) = three_levels();
+        let bytes = crate::write_dxf(&d).replace("AORMS$", "ODRAFT$").replace("AORMS-STORES", "ODRAFT-STORES");
+        assert!(!bytes.contains("AORMS$") && bytes.contains("ODRAFT$LVL$"));
+        let r = crate::read_dxf(bytes.as_bytes()).unwrap();
+        let names: Vec<_> = r.levels.iter().map(|l| l.name.as_str()).collect();
+        assert_eq!(names, ["Ground", "First", "Roof"]);
+        let count = |n: &str| r.level_store(r.level_by_name(n).unwrap().id).unwrap().len();
+        assert_eq!((count("Ground"), count("First"), count("Roof")), (1, 2, 0));
+        assert!(r.model.contains(hs[1]) && r.model.contains(hs[2]));
+        assert!(r.blocks.keys().all(|k| !k.starts_with("ODRAFT") && !k.starts_with("AORMS$")), "file plumbing is hidden again");
+        assert!(r.layers.iter().all(|l| !l.name.eq_ignore_ascii_case("ODRAFT-STORES") && !l.name.eq_ignore_ascii_case(STORES_LAYER)));
+        assert!(crate::write_dxf(&r).contains("AORMS$LVL$"), "saved again with the current names");
+    }
+
+    #[test]
     fn a_single_level_or_no_levels_writes_exactly_as_before() {
         let mut d = Drawing::new_metric();
         line(&mut d, 0.0);
         let plain = crate::write_dxf(&d);
         d.materialize_levels("Only", 0.0, 0.0).unwrap();
         assert_eq!(crate::write_dxf(&d), plain);
-        assert!(!plain.contains("levels2") && !plain.contains("ODRAFT"));
+        assert!(!plain.contains("levels2") && !plain.contains("AORMS$"));
     }
 
     #[test]
@@ -533,7 +611,7 @@ mod tests {
         for (i, w) in cases.into_iter().enumerate() {
             let r = from_file(w);
             assert!(r.levels.is_empty(), "case {i} loads as a single level");
-            assert!(r.block("ODRAFT$LVL$2").is_some(), "case {i}: the blocks stay ordinary blocks");
+            assert!(r.block("AORMS$LVL$2").is_some(), "case {i}: the blocks stay ordinary blocks");
             assert!(r.project.contains_key(LEVELS_NOTE_KEY), "case {i}: the user is told");
         }
     }
@@ -542,7 +620,7 @@ mod tests {
     fn a_missing_level_block_gives_an_empty_level() {
         let (d, _) = three_levels();
         let mut w = to_file(&d).into_owned();
-        w.blocks.remove("ODRAFT$LVL$2");
+        w.blocks.remove("AORMS$LVL$2");
         let r = from_file(w);
         assert_eq!(r.levels.len(), 3);
         assert_eq!(r.level_store(r.level_by_name("First").unwrap().id).unwrap().len(), 0);
@@ -594,7 +672,7 @@ mod tests {
         let first = r.level_by_name("First").unwrap().id;
         assert_eq!(r.annotation_store(r.active_sheet.unwrap(), first).map(EntityStore::len), Some(1));
         assert_eq!(r.entity_count(), d.entity_count());
-        assert!(r.blocks.keys().all(|k| !k.starts_with("ODRAFT$")));
+        assert!(r.blocks.keys().all(|k| !k.starts_with("AORMS$")));
         assert!(r.sheet_seed >= 2 && r.level_seed >= 3, "ids are never reused after a reopen");
     }
 
@@ -701,7 +779,7 @@ mod tests {
     fn views_round_trip_through_blocks_and_the_project_record() {
         let d = with_views();
         let bytes = crate::write_dxf(&d);
-        assert!(bytes.contains("ODRAFT$VIEW$"), "other CAD programs see a view as a block");
+        assert!(bytes.contains("AORMS$VIEW$"), "other CAD programs see a view as a block");
         let r = crate::read_dxf(bytes.as_bytes()).unwrap();
         assert_eq!(r.view_spaces.len(), 2);
         let sec = r.view_space_by_name("Section A-A").unwrap();
@@ -715,7 +793,7 @@ mod tests {
         );
         assert_eq!(r.levels.len(), 3);
         assert_eq!(r.entity_count(), d.entity_count(), "no object is lost or doubled");
-        assert!(r.block("ODRAFT$VIEW$4").is_none() && !r.project.contains_key(KEY));
+        assert!(r.block("AORMS$VIEW$4").is_none() && !r.project.contains_key(KEY));
         let again = crate::read_dxf(crate::write_dxf(&r).as_bytes()).unwrap();
         assert_eq!(again.view_spaces.len(), 2);
         assert_eq!(again.entity_count(), d.entity_count());

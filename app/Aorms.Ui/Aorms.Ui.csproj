@@ -13,7 +13,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <Version>0.1.0</Version>
-    <Description>O-UI — shared WinUI themes, marks, and suite chrome for AORMS apps (assembly Aorms.Ui).</Description>
+    <Description>AORMS-UI — shared WinUI themes, marks and suite chrome for AORMS Suite apps (assembly Aorms.Ui).</Description>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.26100.1742" />

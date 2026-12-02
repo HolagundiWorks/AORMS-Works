@@ -494,7 +494,7 @@ fn run_review(s: &mut Session, p: &Value) -> Result<Value> {
         let _ = if clear {
             aorms_takeoff::store::review_clear(&conn, &key).map(|_| ())
         } else {
-            aorms_takeoff::store::review_set(&conn, &key, state.as_deref().unwrap_or(""), &note, "tren", "")
+            aorms_takeoff::store::review_set(&conn, &key, state.as_deref().unwrap_or(""), &note, "aorms-works", "")
         };
     }
     let _ = &note;

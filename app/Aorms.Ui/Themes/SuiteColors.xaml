@@ -11,7 +11,7 @@
     <Color x:Key="SuiteSidebar">#FFFFFF</Color>
     <Color x:Key="SuiteSurface">#FFFFFF</Color>
     <Color x:Key="SuiteInk">#000000</Color>
-    <!-- Was #64748B, then #546B88 (4.52:1 on BG, the edge of AA); Midnight soft is in the brand and has headroom. -->
+    <!-- Was #64748B, then #546B88 (4.52:1 on BG, the edge of AA); the brand's soft blue has headroom. -->
     <Color x:Key="SuiteInkSoft">#4D4D4D</Color>
     <Color x:Key="SuiteEdge">#D9D9D9</Color>
     <!-- Was #94A3B8 (2.12:1 on BG — WCAG 1.4.11 fail). Darkened for ≥3:1 non-text contrast. -->

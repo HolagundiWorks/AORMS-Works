@@ -110,34 +110,34 @@
 
                     <!-- Excel-style sheet: suite tokens (follows dark/light) -->
                     <Border x:Name="SheetBorder" Grid.Row="1" Padding="0"
-                            Background="{ThemeResource HcwWhiteBrush}"
-                            BorderBrush="{ThemeResource HcwEdgeBrush}"
+                            Background="{ThemeResource AormsWhiteBrush}"
+                            BorderBrush="{ThemeResource AormsEdgeBrush}"
                             BorderThickness="1"
                             CornerRadius="4">
                         <ScrollViewer x:Name="SheetHScroll"
-                                      Background="{ThemeResource HcwWhiteBrush}"
+                                      Background="{ThemeResource AormsWhiteBrush}"
                                       HorizontalScrollBarVisibility="Auto"
                                       VerticalScrollBarVisibility="Disabled"
                                       HorizontalScrollMode="Enabled"
                                       VerticalScrollMode="Disabled"
                                       SizeChanged="SheetHScroll_SizeChanged">
-                            <Grid x:Name="SheetWide" Background="{ThemeResource HcwWhiteBrush}">
+                            <Grid x:Name="SheetWide" Background="{ThemeResource AormsWhiteBrush}">
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto"/>
                                     <RowDefinition Height="*"/>
                                 </Grid.RowDefinitions>
-                                <Border BorderBrush="{ThemeResource HcwEdgeBrush}" BorderThickness="0,0,0,1"
-                                        Background="{ThemeResource HcwSoftBrush}">
+                                <Border BorderBrush="{ThemeResource AormsEdgeBrush}" BorderThickness="0,0,0,1"
+                                        Background="{ThemeResource AormsSoftBrush}">
                                     <Grid x:Name="SheetHeader"/>
                                 </Border>
                                 <ScrollViewer x:Name="SheetVScroll" Grid.Row="1"
-                                              Background="{ThemeResource HcwWhiteBrush}"
+                                              Background="{ThemeResource AormsWhiteBrush}"
                                               VerticalScrollBarVisibility="Auto"
                                               VerticalScrollMode="Enabled"
                                               HorizontalScrollBarVisibility="Disabled"
                                               HorizontalScrollMode="Disabled"
                                               AutomationProperties.Name="Element datasheet">
-                                    <StackPanel x:Name="SheetRowsHost" Background="{ThemeResource HcwWhiteBrush}"/>
+                                    <StackPanel x:Name="SheetRowsHost" Background="{ThemeResource AormsWhiteBrush}"/>
                                 </ScrollViewer>
                             </Grid>
                         </ScrollViewer>
@@ -207,27 +207,27 @@
                         </StackPanel>
                     </Grid>
                     <Border Grid.Row="1" Padding="0"
-                            Background="{ThemeResource HcwWhiteBrush}"
-                            BorderBrush="{ThemeResource HcwEdgeBrush}"
+                            Background="{ThemeResource AormsWhiteBrush}"
+                            BorderBrush="{ThemeResource AormsEdgeBrush}"
                             BorderThickness="1"
                             CornerRadius="4">
                         <ScrollViewer HorizontalScrollBarVisibility="Auto"
                                       VerticalScrollBarVisibility="Disabled"
                                       HorizontalScrollMode="Enabled"
                                       VerticalScrollMode="Disabled">
-                            <Grid Background="{ThemeResource HcwWhiteBrush}">
+                            <Grid Background="{ThemeResource AormsWhiteBrush}">
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto"/>
                                     <RowDefinition Height="*"/>
                                 </Grid.RowDefinitions>
-                                <Border BorderBrush="{ThemeResource HcwEdgeBrush}" BorderThickness="0,0,0,1"
-                                        Background="{ThemeResource HcwSoftBrush}">
+                                <Border BorderBrush="{ThemeResource AormsEdgeBrush}" BorderThickness="0,0,0,1"
+                                        Background="{ThemeResource AormsSoftBrush}">
                                     <Grid x:Name="DeductSheetHeader"/>
                                 </Border>
                                 <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
                                               VerticalScrollMode="Enabled"
                                               HorizontalScrollBarVisibility="Disabled">
-                                    <StackPanel x:Name="DeductSheetRowsHost" Background="{ThemeResource HcwWhiteBrush}"/>
+                                    <StackPanel x:Name="DeductSheetRowsHost" Background="{ThemeResource AormsWhiteBrush}"/>
                                 </ScrollViewer>
                             </Grid>
                         </ScrollViewer>
