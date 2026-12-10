@@ -3,6 +3,8 @@
 **AORMS-Works**, part of the AORMS Suite. One Windows x64 application for drafting, quantity take-off, estimating and
 billing on one project file (`.acly`, [docs/ACLY-PROJECT-FILE.md](docs/ACLY-PROJECT-FILE.md)).
 
+See the [AORMS Suite naming standards](https://github.com/HolagundiWorks/AORMS-Hub/blob/main/docs/ecosystem/BRANDING-STANDARDS.md) for current product and service names.
+
 Its drawing is the **Drafting page** of its own window (Ctrl+0), drawn by the AORMS CAD engine (`aorms_cad_host.dll`); showing the drawing,
 importing a DWG/DXF and taking the take-off all happen there. It installs as `AORMS-Works.exe` in `%LocalAppData%\Programs\AORMS-Works`
 with its settings in `%LocalAppData%\AORMS-Works`. Two AORMS-Works windows never write one project at once: each takes the project's leases
