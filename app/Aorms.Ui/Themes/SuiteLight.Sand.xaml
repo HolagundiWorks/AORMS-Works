@@ -6,6 +6,8 @@
         <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="ms-appx:///Aorms.Ui/Themes/SuiteColors.xaml"/>
         <ResourceDictionary Source="ms-appx:///Aorms.Ui/Themes/SuiteAccent.Sand.xaml"/>
+        <!-- AORMS-UI token snapshot 443e68129f9e313065057254e38d41cb380e7631. -->
+        <ResourceDictionary Source="ms-appx:///Aorms.Ui/Themes/AormsTokens.Light.xaml"/>
     </ResourceDictionary.MergedDictionaries>
     <StaticResource x:Key="AppBackgroundColor" ResourceKey="SuiteBackground"/>
     <StaticResource x:Key="SidebarBackgroundColor" ResourceKey="SuiteSidebar"/>
@@ -15,8 +17,8 @@
     <StaticResource x:Key="BrandAccentColor" ResourceKey="SuiteAccent"/>
     <StaticResource x:Key="BrandAccentAccessibleColor" ResourceKey="SuiteAccentText"/>
     <StaticResource x:Key="BorderSubtleColor" ResourceKey="SuiteEdge"/>
-    <StaticResource x:Key="BorderStrongColor" ResourceKey="SuiteEdgeStrong"/>
-    <StaticResource x:Key="FocusIndicatorColor" ResourceKey="SuiteInk"/>
+    <StaticResource x:Key="BorderStrongColor" ResourceKey="AormsRuleStrongColor"/>
+    <StaticResource x:Key="FocusIndicatorColor" ResourceKey="AormsFocusColor"/>
     <StaticResource x:Key="EmphasisFillColor" ResourceKey="SuiteAccent"/>
     <StaticResource x:Key="EmphasisHoverColor" ResourceKey="SuiteAccentHover"/>
     <StaticResource x:Key="EmphasisPressedColor" ResourceKey="SuiteAccentPressed"/>
