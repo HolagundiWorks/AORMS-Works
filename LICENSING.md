@@ -12,7 +12,7 @@ may be used on their own under them:
 | Part | Licence | Text |
 |---|---|---|
 | `engine/` (the drafting engine crates, `aorms_cad_host.dll`) | MIT OR Apache-2.0 | [engine/LICENSE-MIT](engine/LICENSE-MIT), [engine/LICENSE-APACHE](engine/LICENSE-APACHE), [engine/NOTICE](engine/NOTICE) |
-| `app/Aorms.Ui/` (shared WinUI controls) | MIT | [app/Aorms.Ui/LICENSE](app/Aorms.Ui/LICENSE) |
+| AORMS-UI (shared WinUI controls) | MIT | [AORMS-UI licence](https://github.com/HolagundiWorks/AORMS-UI/blob/master/LICENSE) |
 | everything else in this folder | AGPL-3.0-or-later or commercial | [LICENSE](LICENSE) |
 
 Rules that keep this true: no AGPL-licensed file is added under `engine/`, and the engine never

@@ -31,6 +31,11 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: HolagundiWorks/AORMS-UI
+          ref: eb82b5e48f6f59b8cac20d728ad3708b3d7d140f
+          path: .aorms-ui
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
@@ -60,6 +65,11 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: HolagundiWorks/AORMS-UI
+          ref: eb82b5e48f6f59b8cac20d728ad3708b3d7d140f
+          path: .aorms-ui
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
@@ -67,6 +77,14 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
+
+      - name: Check local theme aliases
+        shell: pwsh
+        run: |
+          if (Test-Path app/Aorms.Ui) { throw 'Use the shared AORMS-UI checkout.' }
+          if (Select-String -Path app/AormsWorks/Themes/AormsFluentBridge.xaml -Pattern '#[0-9A-Fa-f]{6,8}') {
+            throw 'Use shared palette resources in the theme bridge.'
+          }
 
       - name: Build the drawing engine (aorms_cad_host.dll)
         working-directory: engine

@@ -18,6 +18,8 @@
     <Platforms>x64</Platforms>
     <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
     <UseWinUI>true</UseWinUI>
+    <AormsUiProject Condition="'$(AormsUiProject)' == '' and Exists('$(MSBuildThisFileDirectory)..\..\.aorms-ui\Aorms.Ui\Aorms.Ui.csproj')">$(MSBuildThisFileDirectory)..\..\.aorms-ui\Aorms.Ui\Aorms.Ui.csproj</AormsUiProject>
+    <AormsUiProject Condition="'$(AormsUiProject)' == ''">$(MSBuildThisFileDirectory)..\..\..\AORMS-UI\Aorms.Ui\Aorms.Ui.csproj</AormsUiProject>
     <!-- Single-project MSIX (Microsoft Store / sideload) -->
     <WindowsPackageType>MSIX</WindowsPackageType>
     <EnableMsixTooling>true</EnableMsixTooling>
@@ -119,7 +121,7 @@
   </Target>
 
   <ItemGroup>
-    <ProjectReference Include="..\Aorms.Ui\Aorms.Ui.csproj" />
+    <ProjectReference Include="$(AormsUiProject)" />
     <ProjectReference Include="..\AormsWorks.Takeoff\AormsWorks.Takeoff.csproj" />
     <ProjectReference Include="..\Office.Shared\Office.Shared.csproj" />
   </ItemGroup>

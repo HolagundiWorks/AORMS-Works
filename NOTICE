@@ -10,7 +10,7 @@ Parts under their own licences
 ------------------------------
 - engine/ (drafting engine): MIT OR Apache-2.0 - see engine/LICENSE-MIT, engine/LICENSE-APACHE, engine/NOTICE;
   Rust dependencies in engine/THIRD_PARTY_LICENSES.md; assets in engine/ATTRIBUTION.md
-- app/Aorms.Ui/ (shared WinUI controls): MIT - see app/Aorms.Ui/LICENSE
+- AORMS-UI (shared WinUI controls): MIT - see https://github.com/HolagundiWorks/AORMS-UI/blob/master/LICENSE
 
 Third-party notices
 -------------------
