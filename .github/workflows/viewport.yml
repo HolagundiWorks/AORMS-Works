@@ -14,6 +14,11 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: HolagundiWorks/AORMS-UI
+          ref: eb82b5e48f6f59b8cac20d728ad3708b3d7d140f
+          path: .aorms-ui
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
